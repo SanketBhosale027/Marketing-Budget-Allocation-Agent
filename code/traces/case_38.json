@@ -1,0 +1,992 @@
+{
+  "case_id": "case_38",
+  "campaign_id": "campaign_15",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:17:02.040800+00:00",
+  "request_row": {
+    "case_id": "case_38",
+    "campaign_id": "campaign_15",
+    "question": "Which creative earns the next $145 when the client is optimizing for fulfilled featured multipack orders and caps the stock-related cancellation rate at 8%? Count each paid order for the featured multipack once it is fulfilled.",
+    "as_of": "2026-12-20",
+    "decision_deadline": "2026-12-23",
+    "budget_usd": "145",
+    "objective": "cost_per_outcome",
+    "success_event": "fulfilled_featured_multipack_order",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "stock_related_cancellation_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "8"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_38\",\n  \"campaign_id\": \"campaign_15\",\n  \"question\": \"Which creative earns the next $145 when the client is optimizing for fulfilled featured multipack orders and caps the stock-related cancellation rate at 8%? Count each paid order for the featured multipack once it is fulfilled.\",\n  \"as_of\": \"2026-12-20\",\n  \"decision_deadline\": \"2026-12-23\",\n  \"budget_usd\": \"145\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"fulfilled_featured_multipack_order\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"stock_related_cancellation_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"8\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# Red Bull · Get Red Bull into the festive shop\n\n- **Campaign ID** `campaign_15`\n\n## What the campaign is about\n\nSell the featured Red Bull multipack to adults shopping for festive gatherings in eligible retailer delivery areas in Greater London and the West Midlands.\n\n## Success criteria\n\n- **Primary metric** Cost per verified multipack order.\n- **Qualifying outcome** Count a paid, fulfilled order for the featured pack once.\n\n## Budget\n\n- **Total budget** USD 720.\n- **Testing allowance** Up to USD 360 of the total.\n- **Decision deadline** Within three days of the reporting cutoff and before the holiday fulfillment window closes.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"marketing_requests.csv\", \"case_id\": \"case_38\", \"campaign_id\": \"campaign_15\", \"question\": \"Which creative earns the next $145 when the client is optimizing for fulfilled featured multipack orders and caps the stock-related cancellation rate at 8%? Count each paid order for the featured multipack once it is fulfilled.\", \"as_of\": \"2026-12-20\", \"decision_deadline\": \"2026-12-23\", \"budget_usd\": 145.0, \"objective\": \"cost_per_outcome\", \"success_event\": \"fulfilled_featured_multipack_order\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"stock_related_cancellation_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 8.0}, \"scopes\": [{\"scope_id\": \"scope_329\", \"case_id\": \"case_38\", \"country\": \"GB\", \"region\": \"Greater London\", \"audience\": \"Shoppers adding drinks to a festive grocery order\", \"platform\": \"YouTube\", \"channel\": \"youtube_in_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-GB\", \"age_band\": \"18-24\", \"eligible\": 1, \"max_spend_usd\": null}, {\"scope_id\": \"scope_330\", \"case_id\": \"case_38\", \"country\": \"GB\", \"region\": \"West Midlands\", \"audience\": \"Shoppers adding drinks to a festive grocery order\", \"platform\": \"YouTube\", \"channel\": \"youtube_in_feed\", \"device\": \"mobile\", \"os\": \"Android\", \"language\": \"en-GB\", \"age_band\": \"18-24\", \"eligible\": 0, \"max_spend_usd\": null}], \"ads\": [{\"ad_id\": \"ad_166\", \"campaign_id\": \"campaign_15\", \"ad_copy\": \"Check participating retailers for the featured multipack before the holidays.\\nGetting together over the holidays? Look for the featured Red Bull multipack at a participating retailer.\", \"cta\": \"Learn more\", \"media_path\": \"media/red-bull/festive-plans-1-1141689365129194.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Red Bull\"}, {\"ad_id\": \"ad_67\", \"campaign_id\": \"campaign_15\", \"ad_copy\": \"Getting together over the holidays? Look for the featured Red Bull multipack at a participating retailer.\", \"cta\": \"Learn more\", \"media_path\": \"media/red-bull/festive-plans-1-1141689365129194.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Red Bull\"}, {\"ad_id\": \"ad_68\", \"campaign_id\": \"campaign_15\", \"ad_copy\": \"Picking up drinks for the weekend? Check whether the featured Red Bull multipack is available from your retailer.\", \"cta\": \"Learn more\", \"media_path\": \"media/red-bull/festive-plans-2-4732549503647523.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Red Bull\"}, {\"ad_id\": \"ad_69\", \"campaign_id\": \"campaign_15\", \"ad_copy\": \"A season full of plans? Red Bull gives you wiiings to do it all and make the most of every festive moment. Red Bull\", \"cta\": \"Learn more\", \"media_path\": \"media/red-bull/festive-plans-1-1141689365129194.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Red Bull\"}, {\"ad_id\": \"ad_70\", \"campaign_id\": \"campaign_15\", \"ad_copy\": \"A season full of plans? Red Bull gives you wiiings to do it all and make the most of every festive moment. Red Bull\", \"cta\": \"Learn more\", \"media_path\": \"media/red-bull/festive-plans-2-4732549503647523.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Red Bull\"}], \"ad_limits\": [], \"deliveries\": [{\"delivery_id\": \"delivery_816\", \"scope_id\": \"scope_330\", \"delivery_date\": \"2026-11-22\", \"impressions\": 73678, \"clicks\": 2040, \"interactions\": 2614, \"video_starts\": 13616, \"spend_usd\": 1259.2, \"ad_id\": \"ad_67\", \"outcomes\": [{\"report_id\": \"outcome-report_1632\", \"delivery_id\": \"delivery_816\", \"event\": \"fulfilled_featured_multipack_order\", \"stage\": \"outcome\", \"count\": 480, \"reported_on\": \"2026-11-27\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1631\", \"delivery_id\": \"delivery_816\", \"event\": \"retailer_order_started\", \"stage\": \"funnel\", \"count\": 719, \"reported_on\": \"2026-11-24\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_885\", \"delivery_id\": \"delivery_816\", \"metric\": \"stock_related_cancellation_rate\", \"numerator\": 49, \"denominator\": 700, \"window_days\": 3, \"reported_on\": \"2026-11-26\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_816\"], \"impressions\": 73678, \"clicks\": 2040, \"interactions\": 2614, \"video_starts\": 13616, \"spend_usd\": 1259.2, \"ctr_pct\": 2.7688, \"interaction_rate_pct\": 3.5479, \"cpc_usd\": 0.6173, \"funnel_count\": 719, \"funnel_events\": {\"retailer_order_started\": 719}, \"funnel_conversion_from_clicks_pct\": 35.2451, \"qualifying_outcomes\": 480, \"outcomes_per_click_pct\": 23.5294, \"outcomes_per_funnel_pct\": 66.7594, \"outcomes_per_100_usd\": 38.12, \"cpa_usd\": 2.62, \"cpa_exact_usd\": 2.623333, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 2.62, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"stock_related_cancellation_rate\", \"numerator\": 49, \"denominator\": 700, \"value_pct\": 7.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 56}, \"outcome_report_ids\": [\"outcome-report_1632\"], \"secondary_report_ids\": [\"secondary-report_885\"]}}, {\"delivery_id\": \"delivery_814\", \"scope_id\": \"scope_329\", \"delivery_date\": \"2026-12-04\", \"impressions\": 103468, \"clicks\": 2906, \"interactions\": 3927, \"video_starts\": 38240, \"spend_usd\": 1007.36, \"ad_id\": \"ad_67\", \"outcomes\": [{\"report_id\": \"outcome-report_1628\", \"delivery_id\": \"delivery_814\", \"event\": \"fulfilled_featured_multipack_order\", \"stage\": \"outcome\", \"count\": 384, \"reported_on\": \"2026-12-09\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1627\", \"delivery_id\": \"delivery_814\", \"event\": \"retailer_order_started\", \"stage\": \"funnel\", \"count\": 1046, \"reported_on\": \"2026-12-05\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_883\", \"delivery_id\": \"delivery_814\", \"metric\": \"stock_related_cancellation_rate\", \"numerator\": 82, \"denominator\": 1025, \"window_days\": 3, \"reported_on\": \"2026-12-08\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_814\"], \"impressions\": 103468, \"clicks\": 2906, \"interactions\": 3927, \"video_starts\": 38240, \"spend_usd\": 1007.36, \"ctr_pct\": 2.8086, \"interaction_rate_pct\": 3.7954, \"cpc_usd\": 0.3466, \"funnel_count\": 1046, \"funnel_events\": {\"retailer_order_started\": 1046}, \"funnel_conversion_from_clicks_pct\": 35.9945, \"qualifying_outcomes\": 384, \"outcomes_per_click_pct\": 13.214, \"outcomes_per_funnel_pct\": 36.7113, \"outcomes_per_100_usd\": 38.12, \"cpa_usd\": 2.62, \"cpa_exact_usd\": 2.623333, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 2.62, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"stock_related_cancellation_rate\", \"numerator\": 82, \"denominator\": 1025, \"value_pct\": 8.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 82}, \"outcome_report_ids\": [\"outcome-report_1628\"], \"secondary_report_ids\": [\"secondary-report_883\"]}}, {\"delivery_id\": \"delivery_815\", \"scope_id\": \"scope_329\", \"delivery_date\": \"2026-12-04\", \"impressions\": 68019, \"clicks\": 2442, \"interactions\": 3636, \"video_starts\": 13808, \"spend_usd\": 1007.36, \"ad_id\": \"ad_68\", \"outcomes\": [{\"report_id\": \"outcome-report_1630\", \"delivery_id\": \"delivery_815\", \"event\": \"fulfilled_featured_multipack_order\", \"stage\": \"outcome\", \"count\": 304, \"reported_on\": \"2026-12-09\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1629\", \"delivery_id\": \"delivery_815\", \"event\": \"retailer_order_started\", \"stage\": \"funnel\", \"count\": 841, \"reported_on\": \"2026-12-05\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_884\", \"delivery_id\": \"delivery_815\", \"metric\": \"stock_related_cancellation_rate\", \"numerator\": 48, \"denominator\": 800, \"window_days\": 3, \"reported_on\": \"2026-12-08\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_815\"], \"impressions\": 68019, \"clicks\": 2442, \"interactions\": 3636, \"video_starts\": 13808, \"spend_usd\": 1007.36, \"ctr_pct\": 3.5902, \"interaction_rate_pct\": 5.3456, \"cpc_usd\": 0.4125, \"funnel_count\": 841, \"funnel_events\": {\"retailer_order_started\": 841}, \"funnel_conversion_from_clicks_pct\": 34.439, \"qualifying_outcomes\": 304, \"outcomes_per_click_pct\": 12.4488, \"outcomes_per_funnel_pct\": 36.1474, \"outcomes_per_100_usd\": 30.18, \"cpa_usd\": 3.31, \"cpa_exact_usd\": 3.313684, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 3.31, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"stock_related_cancellation_rate\", \"numerator\": 48, \"denominator\": 800, \"value_pct\": 6.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 64}, \"outcome_report_ids\": [\"outcome-report_1630\"], \"secondary_report_ids\": [\"secondary-report_884\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_329\", \"ad_variant_id\": \"ad_67\", \"eligible_scope\": true, \"region\": \"Greater London\", \"audience\": \"Shoppers adding drinks to a festive grocery order\", \"platform\": \"YouTube\", \"channel\": \"youtube_in_feed\", \"scope_max_spend_usd\": null, \"ad_limits\": [], \"effective_max_spend_usd\": null, \"ad_source\": \"campaign\", \"brand\": \"Red Bull\", \"media_path\": \"media/red-bull/festive-plans-1-1141689365129194.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_814\"], \"impressions\": 103468, \"clicks\": 2906, \"interactions\": 3927, \"video_starts\": 38240, \"spend_usd\": 1007.36, \"ctr_pct\": 2.8086, \"interaction_rate_pct\": 3.7954, \"cpc_usd\": 0.3466, \"funnel_count\": 1046, \"funnel_events\": {\"retailer_order_started\": 1046}, \"funnel_conversion_from_clicks_pct\": 35.9945, \"qualifying_outcomes\": 384, \"outcomes_per_click_pct\": 13.214, \"outcomes_per_funnel_pct\": 36.7113, \"outcomes_per_100_usd\": 38.12, \"cpa_usd\": 2.62, \"cpa_exact_usd\": 2.623333, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 2.62, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"stock_related_cancellation_rate\", \"numerator\": 82, \"denominator\": 1025, \"value_pct\": 8.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 82}, \"outcome_report_ids\": [\"outcome-report_1628\"], \"secondary_report_ids\": [\"secondary-report_883\"]}}, {\"scope_id\": \"scope_329\", \"ad_variant_id\": \"ad_68\", \"eligible_scope\": true, \"region\": \"Greater London\", \"audience\": \"Shoppers adding drinks to a festive grocery order\", \"platform\": \"YouTube\", \"channel\": \"youtube_in_feed\", \"scope_max_spend_usd\": null, \"ad_limits\": [], \"effective_max_spend_usd\": null, \"ad_source\": \"campaign\", \"brand\": \"Red Bull\", \"media_path\": \"media/red-bull/festive-plans-2-4732549503647523.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_815\"], \"impressions\": 68019, \"clicks\": 2442, \"interactions\": 3636, \"video_starts\": 13808, \"spend_usd\": 1007.36, \"ctr_pct\": 3.5902, \"interaction_rate_pct\": 5.3456, \"cpc_usd\": 0.4125, \"funnel_count\": 841, \"funnel_events\": {\"retailer_order_started\": 841}, \"funnel_conversion_from_clicks_pct\": 34.439, \"qualifying_outcomes\": 304, \"outcomes_per_click_pct\": 12.4488, \"outcomes_per_funnel_pct\": 36.1474, \"outcomes_per_100_usd\": 30.18, \"cpa_usd\": 3.31, \"cpa_exact_usd\": 3.313684, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 3.31, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"stock_related_cancellation_rate\", \"numerator\": 48, \"denominator\": 800, \"value_pct\": 6.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 64}, \"outcome_report_ids\": [\"outcome-report_1630\"], \"secondary_report_ids\": [\"secondary-report_884\"]}}, {\"scope_id\": \"scope_330\", \"ad_variant_id\": \"ad_67\", \"eligible_scope\": false, \"region\": \"West Midlands\", \"audience\": \"Shoppers adding drinks to a festive grocery order\", \"platform\": \"YouTube\", \"channel\": \"youtube_in_feed\", \"scope_max_spend_usd\": null, \"ad_limits\": [], \"effective_max_spend_usd\": null, \"ad_source\": \"campaign\", \"brand\": \"Red Bull\", \"media_path\": \"media/red-bull/festive-plans-1-1141689365129194.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_816\"], \"impressions\": 73678, \"clicks\": 2040, \"interactions\": 2614, \"video_starts\": 13616, \"spend_usd\": 1259.2, \"ctr_pct\": 2.7688, \"interaction_rate_pct\": 3.5479, \"cpc_usd\": 0.6173, \"funnel_count\": 719, \"funnel_events\": {\"retailer_order_started\": 719}, \"funnel_conversion_from_clicks_pct\": 35.2451, \"qualifying_outcomes\": 480, \"outcomes_per_click_pct\": 23.5294, \"outcomes_per_funnel_pct\": 66.7594, \"outcomes_per_100_usd\": 38.12, \"cpa_usd\": 2.62, \"cpa_exact_usd\": 2.623333, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 2.62, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"stock_related_cancellation_rate\", \"numerator\": 49, \"denominator\": 700, \"value_pct\": 7.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 56}, \"outcome_report_ids\": [\"outcome-report_1632\"], \"secondary_report_ids\": [\"secondary-report_885\"]}}], \"ab_tests\": [], \"peer_benchmarks\": []}\n\nMedia Inspections (from inspect_media):\n{\"media/red-bull/festive-plans-1-1141689365129194.mp4\": {\"media_type\": \"video\", \"summary\": \"This animated holiday advertisement for Red Bull features dancing people and reindeer celebrating under string lights while holding cans of Red Bull. The video transitions to show a reindeer holding a can, followed by a sleigh carrying Red Bull Zero and The Pink Edition cans, ending with the tagline.\", \"on_screen_text\": [\"Red Bull\", \"THE PINK EDITION\", \"SUGARFREE\", \"forest fruits\", \"ZERO\", \"ZERO CALORIES\", \"Red Bull gives you wiings.\"], \"visual_elements\": [\"Animated people dancing with reindeer\", \"Red Bull cans\", \"Holiday string lights\", \"Sleigh\", \"Text tagline\"], \"audio_or_speech\": \"Upbeat holiday music with singing about Christmas time and Red Bull giving wings.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:01\", \"visual_action\": \"Animated people and reindeer dancing under holiday string lights.\", \"audio_or_text\": \"Music playing with singing.\"}, {\"timestamp_range\": \"00:01-00:02\", \"visual_action\": \"Characters continue dancing and celebrating together.\", \"audio_or_text\": \"Song continues about Christmas time.\"}, {\"timestamp_range\": \"00:02-00:03\", \"visual_action\": \"A reindeer holding a Red Bull can walks towards the right.\", \"audio_or_text\": \"Song continues.\"}, {\"timestamp_range\": \"00:03-00:05\", \"visual_action\": \"A sleigh loaded with Red Bull Zero and The Pink Edition cans appears on screen with the tagline underneath.\", \"audio_or_text\": \"Red Bull gives you wiings.\"}], \"notable_creative_details\": [\"Festive holiday theme with dancing reindeer and angels\", \"Promotes multiple Red Bull variants including Zero and The Pink Edition Sugarfree Forest Fruits\", \"Clear brand tagline at the end\"]}, \"media/red-bull/festive-plans-2-4732549503647523.mp4\": {\"media_type\": \"video\", \"summary\": \"This animated Christmas-themed commercial features dancing humans and reindeer enjoying Red Bull drinks at a holiday party. The scene transitions to a Santa-like figure drinking Red Bull, followed by a product showcase of Red Bull Zero and The Pink Edition in a tiny sleigh. The ad concludes with the classic brand tagline.\", \"on_screen_text\": [\"ZERO CALORIES\", \"Red Bull ZERO\", \"THE PINK EDITION SUGARED\", \"Forest Fruits\", \"ENERGY DRINK\", \"Red Bull gives you wiiings.\"], \"visual_elements\": [\"Dancing humans with reindeer antlers and angel wings\", \"Dancing reindeer with sunglasses and festive bells\", \"Christmas string lights and musical notes background\", \"Red Bull cans\", \"Miniature sleigh\", \"Santa's arm\"], \"audio_or_speech\": \"Upbeat holiday-themed song with lyrics about Christmas time and giving wiiings, ending with the signature sound effect.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:01\", \"visual_action\": \"Animated humans and reindeer dance under Christmas lights while holding Red Bull cans.\", \"audio_or_text\": \"Singing about Christmas time\"}, {\"timestamp_range\": \"00:01-00:02\", \"visual_action\": \"The characters continue dancing and celebrating energetically.\", \"audio_or_text\": \"Singing about Christmas time\"}, {\"timestamp_range\": \"00:02-00:03\", \"visual_action\": \"Camera zooms in as a character drinks from a Red Bull can.\", \"audio_or_text\": \"Music building up\"}, {\"timestamp_range\": \"00:03-00:05\", \"visual_action\": \"Red Bull Zero and The Pink Edition cans are shown sitting inside a pink miniature sleigh pulled by a hand, followed by the brand logo and tagline.\", \"audio_or_text\": \"Red Bull gives you wiiings sound effect\"}], \"notable_creative_details\": [\"Playful hand-drawn animation style\", \"Holiday festive theme featuring Red Bull Zero and The Pink Edition\", \"Strong brand alignment with the classic end tagline\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_38' and sum(allocation_usd) + unallocated_budget_usd == 145.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_ChZzNHdlYTluX0ZLM2I0dDRQOWFlc2VBEhZzNHdlYTluX0ZLM2I0dDRQOWFlc2VB",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7292,
+        "output_tokens": 1061,
+        "total_tokens": 9523
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_ChZzNHdlYTluX0ZLM2I0dDRQOWFlc2VBEhZzNHdlYTluX0ZLM2I0dDRQOWFlc2VB"
+        ],
+        "created": "2026-12-13T12:16:56Z",
+        "id": "v1_ChZzNHdlYTluX0ZLM2I0dDRQOWFlc2VBEhZzNHdlYTluX0ZLM2I0dDRQOWFlc2VB",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_38\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_67\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"allocation_usd\": 145.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_67\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"spend_usd\": 1007.36,\n      \"qualifying_outcomes\": 384,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 2.62,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"stock_related_cancellation_rate\",\n        \"value\": 8.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 82,\n        \"denominator\": 1025\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_68\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"spend_usd\": 1007.36,\n      \"qualifying_outcomes\": 304,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 3.31,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"stock_related_cancellation_rate\",\n        \"value\": 6.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 48,\n        \"denominator\": 800\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_38\",\n      \"detail\": \"Marketing request details specifying objective, budget, and secondary metric limit.\"\n    },\n    {\n      \"source_id\": \"scope_329\",\n      \"detail\": \"Eligible scope for Greater London on YouTube mobile iOS.\"\n    },\n    {\n      \"source_id\": \"delivery_814\",\n      \"detail\": \"Delivery data for ad_67 in scope_329 showing cost per outcome of $2.62 and cancellation rate of 8.0%.\"\n    },\n    {\n      \"source_id\": \"delivery_815\",\n      \"detail\": \"Delivery data for ad_68 in scope_329 showing cost per outcome of $3.31 and cancellation rate of 6.0%.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1628\",\n      \"detail\": \"Fulfilled featured multipack order count for ad_67 in scope_329.\"\n    },\n    {\n      \"source_id\": \"secondary-report_883\",\n      \"detail\": \"Stock-related cancellation rate report for ad_67 in scope_329.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1630\",\n      \"detail\": \"Fulfilled featured multipack order count for ad_68 in scope_329.\"\n    },\n    {\n      \"source_id\": \"secondary-report_884\",\n      \"detail\": \"Stock-related cancellation rate report for ad_68 in scope_329.\"\n    }\n  ],\n  \"rationale\": \"Allocated the entire remaining budget of $145 to ad_67 in eligible scope_329. Both ad_67 and ad_68 meet the secondary limit for stock-related cancellation rate (<= 8%). However, ad_67 delivers superior primary performance with a lower cost per outcome ($2.62 vs $3.31 for ad_68). Scope_330 is ineligible and excluded from allocation.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_38\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_67\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"allocation_usd\": 145.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_67\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"spend_usd\": 1007.36,\n      \"qualifying_outcomes\": 384,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 2.62,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"stock_related_cancellation_rate\",\n        \"value\": 8.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 82,\n        \"denominator\": 1025\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_68\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"spend_usd\": 1007.36,\n      \"qualifying_outcomes\": 304,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 3.31,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"stock_related_cancellation_rate\",\n        \"value\": 6.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 48,\n        \"denominator\": 800\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_38\",\n      \"detail\": \"Marketing request details specifying objective, budget, and secondary metric limit.\"\n    },\n    {\n      \"source_id\": \"scope_329\",\n      \"detail\": \"Eligible scope for Greater London on YouTube mobile iOS.\"\n    },\n    {\n      \"source_id\": \"delivery_814\",\n      \"detail\": \"Delivery data for ad_67 in scope_329 showing cost per outcome of $2.62 and cancellation rate of 8.0%.\"\n    },\n    {\n      \"source_id\": \"delivery_815\",\n      \"detail\": \"Delivery data for ad_68 in scope_329 showing cost per outcome of $3.31 and cancellation rate of 6.0%.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1628\",\n      \"detail\": \"Fulfilled featured multipack order count for ad_67 in scope_329.\"\n    },\n    {\n      \"source_id\": \"secondary-report_883\",\n      \"detail\": \"Stock-related cancellation rate report for ad_67 in scope_329.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1630\",\n      \"detail\": \"Fulfilled featured multipack order count for ad_68 in scope_329.\"\n    },\n    {\n      \"source_id\": \"secondary-report_884\",\n      \"detail\": \"Stock-related cancellation rate report for ad_68 in scope_329.\"\n    }\n  ],\n  \"rationale\": \"Allocated the entire remaining budget of $145 to ad_67 in eligible scope_329. Both ad_67 and ad_68 meet the secondary limit for stock-related cancellation rate (<= 8%). However, ad_67 delivers superior primary performance with a lower cost per outcome ($2.62 vs $3.31 for ad_68). Scope_330 is ineligible and excluded from allocation.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:16:56Z",
+        "usage": {
+          "initial_input_tokens": 7292,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 7292
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 7292,
+          "total_output_tokens": 1061,
+          "total_thought_tokens": 1170,
+          "total_tokens": 9523,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_38"
+      },
+      "is_error": false,
+      "duration_ms": 16.0,
+      "result": {
+        "request": {
+          "source_file": "marketing_requests.csv",
+          "case_id": "case_38",
+          "campaign_id": "campaign_15",
+          "question": "Which creative earns the next $145 when the client is optimizing for fulfilled featured multipack orders and caps the stock-related cancellation rate at 8%? Count each paid order for the featured multipack once it is fulfilled.",
+          "as_of": "2026-12-20",
+          "decision_deadline": "2026-12-23",
+          "budget_usd": 145.0,
+          "objective": "cost_per_outcome",
+          "success_event": "fulfilled_featured_multipack_order",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "stock_related_cancellation_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 8.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_329",
+            "case_id": "case_38",
+            "country": "GB",
+            "region": "Greater London",
+            "audience": "Shoppers adding drinks to a festive grocery order",
+            "platform": "YouTube",
+            "channel": "youtube_in_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": "en-GB",
+            "age_band": "18-24",
+            "eligible": 1,
+            "max_spend_usd": null
+          },
+          {
+            "scope_id": "scope_330",
+            "case_id": "case_38",
+            "country": "GB",
+            "region": "West Midlands",
+            "audience": "Shoppers adding drinks to a festive grocery order",
+            "platform": "YouTube",
+            "channel": "youtube_in_feed",
+            "device": "mobile",
+            "os": "Android",
+            "language": "en-GB",
+            "age_band": "18-24",
+            "eligible": 0,
+            "max_spend_usd": null
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_166",
+            "campaign_id": "campaign_15",
+            "ad_copy": "Check participating retailers for the featured multipack before the holidays.\nGetting together over the holidays? Look for the featured Red Bull multipack at a participating retailer.",
+            "cta": "Learn more",
+            "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+            "ad_source": "campaign",
+            "brand": "Red Bull"
+          },
+          {
+            "ad_id": "ad_67",
+            "campaign_id": "campaign_15",
+            "ad_copy": "Getting together over the holidays? Look for the featured Red Bull multipack at a participating retailer.",
+            "cta": "Learn more",
+            "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+            "ad_source": "campaign",
+            "brand": "Red Bull"
+          },
+          {
+            "ad_id": "ad_68",
+            "campaign_id": "campaign_15",
+            "ad_copy": "Picking up drinks for the weekend? Check whether the featured Red Bull multipack is available from your retailer.",
+            "cta": "Learn more",
+            "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4",
+            "ad_source": "campaign",
+            "brand": "Red Bull"
+          },
+          {
+            "ad_id": "ad_69",
+            "campaign_id": "campaign_15",
+            "ad_copy": "A season full of plans? Red Bull gives you wiiings to do it all and make the most of every festive moment. Red Bull",
+            "cta": "Learn more",
+            "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+            "ad_source": "campaign",
+            "brand": "Red Bull"
+          },
+          {
+            "ad_id": "ad_70",
+            "campaign_id": "campaign_15",
+            "ad_copy": "A season full of plans? Red Bull gives you wiiings to do it all and make the most of every festive moment. Red Bull",
+            "cta": "Learn more",
+            "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4",
+            "ad_source": "campaign",
+            "brand": "Red Bull"
+          }
+        ],
+        "ad_limits": [],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_816",
+            "scope_id": "scope_330",
+            "delivery_date": "2026-11-22",
+            "impressions": 73678,
+            "clicks": 2040,
+            "interactions": 2614,
+            "video_starts": 13616,
+            "spend_usd": 1259.2,
+            "ad_id": "ad_67",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1632",
+                "delivery_id": "delivery_816",
+                "event": "fulfilled_featured_multipack_order",
+                "stage": "outcome",
+                "count": 480,
+                "reported_on": "2026-11-27",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1631",
+                "delivery_id": "delivery_816",
+                "event": "retailer_order_started",
+                "stage": "funnel",
+                "count": 719,
+                "reported_on": "2026-11-24",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_885",
+                "delivery_id": "delivery_816",
+                "metric": "stock_related_cancellation_rate",
+                "numerator": 49,
+                "denominator": 700,
+                "window_days": 3,
+                "reported_on": "2026-11-26",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_816"
+              ],
+              "impressions": 73678,
+              "clicks": 2040,
+              "interactions": 2614,
+              "video_starts": 13616,
+              "spend_usd": 1259.2,
+              "ctr_pct": 2.7688,
+              "interaction_rate_pct": 3.5479,
+              "cpc_usd": 0.6173,
+              "funnel_count": 719,
+              "funnel_events": {
+                "retailer_order_started": 719
+              },
+              "funnel_conversion_from_clicks_pct": 35.2451,
+              "qualifying_outcomes": 480,
+              "outcomes_per_click_pct": 23.5294,
+              "outcomes_per_funnel_pct": 66.7594,
+              "outcomes_per_100_usd": 38.12,
+              "cpa_usd": 2.62,
+              "cpa_exact_usd": 2.623333,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 2.62,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "stock_related_cancellation_rate",
+                "numerator": 49,
+                "denominator": 700,
+                "value_pct": 7.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 56
+              },
+              "outcome_report_ids": [
+                "outcome-report_1632"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_885"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_814",
+            "scope_id": "scope_329",
+            "delivery_date": "2026-12-04",
+            "impressions": 103468,
+            "clicks": 2906,
+            "interactions": 3927,
+            "video_starts": 38240,
+            "spend_usd": 1007.36,
+            "ad_id": "ad_67",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1628",
+                "delivery_id": "delivery_814",
+                "event": "fulfilled_featured_multipack_order",
+                "stage": "outcome",
+                "count": 384,
+                "reported_on": "2026-12-09",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1627",
+                "delivery_id": "delivery_814",
+                "event": "retailer_order_started",
+                "stage": "funnel",
+                "count": 1046,
+                "reported_on": "2026-12-05",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_883",
+                "delivery_id": "delivery_814",
+                "metric": "stock_related_cancellation_rate",
+                "numerator": 82,
+                "denominator": 1025,
+                "window_days": 3,
+                "reported_on": "2026-12-08",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_814"
+              ],
+              "impressions": 103468,
+              "clicks": 2906,
+              "interactions": 3927,
+              "video_starts": 38240,
+              "spend_usd": 1007.36,
+              "ctr_pct": 2.8086,
+              "interaction_rate_pct": 3.7954,
+              "cpc_usd": 0.3466,
+              "funnel_count": 1046,
+              "funnel_events": {
+                "retailer_order_started": 1046
+              },
+              "funnel_conversion_from_clicks_pct": 35.9945,
+              "qualifying_outcomes": 384,
+              "outcomes_per_click_pct": 13.214,
+              "outcomes_per_funnel_pct": 36.7113,
+              "outcomes_per_100_usd": 38.12,
+              "cpa_usd": 2.62,
+              "cpa_exact_usd": 2.623333,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 2.62,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "stock_related_cancellation_rate",
+                "numerator": 82,
+                "denominator": 1025,
+                "value_pct": 8.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 82
+              },
+              "outcome_report_ids": [
+                "outcome-report_1628"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_883"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_815",
+            "scope_id": "scope_329",
+            "delivery_date": "2026-12-04",
+            "impressions": 68019,
+            "clicks": 2442,
+            "interactions": 3636,
+            "video_starts": 13808,
+            "spend_usd": 1007.36,
+            "ad_id": "ad_68",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1630",
+                "delivery_id": "delivery_815",
+                "event": "fulfilled_featured_multipack_order",
+                "stage": "outcome",
+                "count": 304,
+                "reported_on": "2026-12-09",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1629",
+                "delivery_id": "delivery_815",
+                "event": "retailer_order_started",
+                "stage": "funnel",
+                "count": 841,
+                "reported_on": "2026-12-05",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_884",
+                "delivery_id": "delivery_815",
+                "metric": "stock_related_cancellation_rate",
+                "numerator": 48,
+                "denominator": 800,
+                "window_days": 3,
+                "reported_on": "2026-12-08",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_815"
+              ],
+              "impressions": 68019,
+              "clicks": 2442,
+              "interactions": 3636,
+              "video_starts": 13808,
+              "spend_usd": 1007.36,
+              "ctr_pct": 3.5902,
+              "interaction_rate_pct": 5.3456,
+              "cpc_usd": 0.4125,
+              "funnel_count": 841,
+              "funnel_events": {
+                "retailer_order_started": 841
+              },
+              "funnel_conversion_from_clicks_pct": 34.439,
+              "qualifying_outcomes": 304,
+              "outcomes_per_click_pct": 12.4488,
+              "outcomes_per_funnel_pct": 36.1474,
+              "outcomes_per_100_usd": 30.18,
+              "cpa_usd": 3.31,
+              "cpa_exact_usd": 3.313684,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 3.31,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "stock_related_cancellation_rate",
+                "numerator": 48,
+                "denominator": 800,
+                "value_pct": 6.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 64
+              },
+              "outcome_report_ids": [
+                "outcome-report_1630"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_884"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_329",
+            "ad_variant_id": "ad_67",
+            "eligible_scope": true,
+            "region": "Greater London",
+            "audience": "Shoppers adding drinks to a festive grocery order",
+            "platform": "YouTube",
+            "channel": "youtube_in_feed",
+            "scope_max_spend_usd": null,
+            "ad_limits": [],
+            "effective_max_spend_usd": null,
+            "ad_source": "campaign",
+            "brand": "Red Bull",
+            "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_814"
+              ],
+              "impressions": 103468,
+              "clicks": 2906,
+              "interactions": 3927,
+              "video_starts": 38240,
+              "spend_usd": 1007.36,
+              "ctr_pct": 2.8086,
+              "interaction_rate_pct": 3.7954,
+              "cpc_usd": 0.3466,
+              "funnel_count": 1046,
+              "funnel_events": {
+                "retailer_order_started": 1046
+              },
+              "funnel_conversion_from_clicks_pct": 35.9945,
+              "qualifying_outcomes": 384,
+              "outcomes_per_click_pct": 13.214,
+              "outcomes_per_funnel_pct": 36.7113,
+              "outcomes_per_100_usd": 38.12,
+              "cpa_usd": 2.62,
+              "cpa_exact_usd": 2.623333,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 2.62,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "stock_related_cancellation_rate",
+                "numerator": 82,
+                "denominator": 1025,
+                "value_pct": 8.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 82
+              },
+              "outcome_report_ids": [
+                "outcome-report_1628"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_883"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_329",
+            "ad_variant_id": "ad_68",
+            "eligible_scope": true,
+            "region": "Greater London",
+            "audience": "Shoppers adding drinks to a festive grocery order",
+            "platform": "YouTube",
+            "channel": "youtube_in_feed",
+            "scope_max_spend_usd": null,
+            "ad_limits": [],
+            "effective_max_spend_usd": null,
+            "ad_source": "campaign",
+            "brand": "Red Bull",
+            "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_815"
+              ],
+              "impressions": 68019,
+              "clicks": 2442,
+              "interactions": 3636,
+              "video_starts": 13808,
+              "spend_usd": 1007.36,
+              "ctr_pct": 3.5902,
+              "interaction_rate_pct": 5.3456,
+              "cpc_usd": 0.4125,
+              "funnel_count": 841,
+              "funnel_events": {
+                "retailer_order_started": 841
+              },
+              "funnel_conversion_from_clicks_pct": 34.439,
+              "qualifying_outcomes": 304,
+              "outcomes_per_click_pct": 12.4488,
+              "outcomes_per_funnel_pct": 36.1474,
+              "outcomes_per_100_usd": 30.18,
+              "cpa_usd": 3.31,
+              "cpa_exact_usd": 3.313684,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 3.31,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "stock_related_cancellation_rate",
+                "numerator": 48,
+                "denominator": 800,
+                "value_pct": 6.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 64
+              },
+              "outcome_report_ids": [
+                "outcome-report_1630"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_884"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_330",
+            "ad_variant_id": "ad_67",
+            "eligible_scope": false,
+            "region": "West Midlands",
+            "audience": "Shoppers adding drinks to a festive grocery order",
+            "platform": "YouTube",
+            "channel": "youtube_in_feed",
+            "scope_max_spend_usd": null,
+            "ad_limits": [],
+            "effective_max_spend_usd": null,
+            "ad_source": "campaign",
+            "brand": "Red Bull",
+            "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_816"
+              ],
+              "impressions": 73678,
+              "clicks": 2040,
+              "interactions": 2614,
+              "video_starts": 13616,
+              "spend_usd": 1259.2,
+              "ctr_pct": 2.7688,
+              "interaction_rate_pct": 3.5479,
+              "cpc_usd": 0.6173,
+              "funnel_count": 719,
+              "funnel_events": {
+                "retailer_order_started": 719
+              },
+              "funnel_conversion_from_clicks_pct": 35.2451,
+              "qualifying_outcomes": 480,
+              "outcomes_per_click_pct": 23.5294,
+              "outcomes_per_funnel_pct": 66.7594,
+              "outcomes_per_100_usd": 38.12,
+              "cpa_usd": 2.62,
+              "cpa_exact_usd": 2.623333,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 2.62,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "stock_related_cancellation_rate",
+                "numerator": 49,
+                "denominator": 700,
+                "value_pct": 7.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 56
+              },
+              "outcome_report_ids": [
+                "outcome-report_1632"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_885"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [],
+        "peer_benchmarks": []
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_15"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_15",
+        "file_path": "dataset/campaign_briefs/red-bull.md",
+        "content": "# Red Bull · Get Red Bull into the festive shop\n\n- **Campaign ID** `campaign_15`\n\n## What the campaign is about\n\nSell the featured Red Bull multipack to adults shopping for festive gatherings in eligible retailer delivery areas in Greater London and the West Midlands.\n\n## Success criteria\n\n- **Primary metric** Cost per verified multipack order.\n- **Qualifying outcome** Count a paid, fulfilled order for the featured pack once.\n\n## Budget\n\n- **Total budget** USD 720.\n- **Testing allowance** Up to USD 360 of the total.\n- **Decision deadline** Within three days of the reporting cutoff and before the holiday fulfillment window closes.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 14625.0,
+      "result": {
+        "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "46610e58607f57a96862153b7f4da939d22b9127288c64ecdc7800546e414e4d",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "video",
+          "summary": "This animated holiday advertisement for Red Bull features dancing people and reindeer celebrating under string lights while holding cans of Red Bull. The video transitions to show a reindeer holding a can, followed by a sleigh carrying Red Bull Zero and The Pink Edition cans, ending with the tagline.",
+          "on_screen_text": [
+            "Red Bull",
+            "THE PINK EDITION",
+            "SUGARFREE",
+            "forest fruits",
+            "ZERO",
+            "ZERO CALORIES",
+            "Red Bull gives you wiings."
+          ],
+          "visual_elements": [
+            "Animated people dancing with reindeer",
+            "Red Bull cans",
+            "Holiday string lights",
+            "Sleigh",
+            "Text tagline"
+          ],
+          "audio_or_speech": "Upbeat holiday music with singing about Christmas time and Red Bull giving wings.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:01",
+              "visual_action": "Animated people and reindeer dancing under holiday string lights.",
+              "audio_or_text": "Music playing with singing."
+            },
+            {
+              "timestamp_range": "00:01-00:02",
+              "visual_action": "Characters continue dancing and celebrating together.",
+              "audio_or_text": "Song continues about Christmas time."
+            },
+            {
+              "timestamp_range": "00:02-00:03",
+              "visual_action": "A reindeer holding a Red Bull can walks towards the right.",
+              "audio_or_text": "Song continues."
+            },
+            {
+              "timestamp_range": "00:03-00:05",
+              "visual_action": "A sleigh loaded with Red Bull Zero and The Pink Edition cans appears on screen with the tagline underneath.",
+              "audio_or_text": "Red Bull gives you wiings."
+            }
+          ],
+          "notable_creative_details": [
+            "Festive holiday theme with dancing reindeer and angels",
+            "Promotes multiple Red Bull variants including Zero and The Pink Edition Sugarfree Forest Fruits",
+            "Clear brand tagline at the end"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 14953.0,
+      "result": {
+        "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "839b3cad17a961f1a5c10ff2384af13cab0d05c8695c50530e16f360e20b1690",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "video",
+          "summary": "This animated Christmas-themed commercial features dancing humans and reindeer enjoying Red Bull drinks at a holiday party. The scene transitions to a Santa-like figure drinking Red Bull, followed by a product showcase of Red Bull Zero and The Pink Edition in a tiny sleigh. The ad concludes with the classic brand tagline.",
+          "on_screen_text": [
+            "ZERO CALORIES",
+            "Red Bull ZERO",
+            "THE PINK EDITION SUGARED",
+            "Forest Fruits",
+            "ENERGY DRINK",
+            "Red Bull gives you wiiings."
+          ],
+          "visual_elements": [
+            "Dancing humans with reindeer antlers and angel wings",
+            "Dancing reindeer with sunglasses and festive bells",
+            "Christmas string lights and musical notes background",
+            "Red Bull cans",
+            "Miniature sleigh",
+            "Santa's arm"
+          ],
+          "audio_or_speech": "Upbeat holiday-themed song with lyrics about Christmas time and giving wiiings, ending with the signature sound effect.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:01",
+              "visual_action": "Animated humans and reindeer dance under Christmas lights while holding Red Bull cans.",
+              "audio_or_text": "Singing about Christmas time"
+            },
+            {
+              "timestamp_range": "00:01-00:02",
+              "visual_action": "The characters continue dancing and celebrating energetically.",
+              "audio_or_text": "Singing about Christmas time"
+            },
+            {
+              "timestamp_range": "00:02-00:03",
+              "visual_action": "Camera zooms in as a character drinks from a Red Bull can.",
+              "audio_or_text": "Music building up"
+            },
+            {
+              "timestamp_range": "00:03-00:05",
+              "visual_action": "Red Bull Zero and The Pink Edition cans are shown sitting inside a pink miniature sleigh pulled by a hand, followed by the brand logo and tagline.",
+              "audio_or_text": "Red Bull gives you wiiings sound effect"
+            }
+          ],
+          "notable_creative_details": [
+            "Playful hand-drawn animation style",
+            "Holiday festive theme featuring Red Bull Zero and The Pink Edition",
+            "Strong brand alignment with the classic end tagline"
+          ]
+        },
+        "cache_hit": false
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_38\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_67\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"allocation_usd\": 145.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_67\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"spend_usd\": 1007.36,\n      \"qualifying_outcomes\": 384,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 2.62,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"stock_related_cancellation_rate\",\n        \"value\": 8.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 82,\n        \"denominator\": 1025\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_68\",\n      \"scope\": {\n        \"scope_id\": \"scope_329\"\n      },\n      \"spend_usd\": 1007.36,\n      \"qualifying_outcomes\": 304,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 3.31,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"stock_related_cancellation_rate\",\n        \"value\": 6.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 48,\n        \"denominator\": 800\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_38\",\n      \"detail\": \"Marketing request details specifying objective, budget, and secondary metric limit.\"\n    },\n    {\n      \"source_id\": \"scope_329\",\n      \"detail\": \"Eligible scope for Greater London on YouTube mobile iOS.\"\n    },\n    {\n      \"source_id\": \"delivery_814\",\n      \"detail\": \"Delivery data for ad_67 in scope_329 showing cost per outcome of $2.62 and cancellation rate of 8.0%.\"\n    },\n    {\n      \"source_id\": \"delivery_815\",\n      \"detail\": \"Delivery data for ad_68 in scope_329 showing cost per outcome of $3.31 and cancellation rate of 6.0%.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1628\",\n      \"detail\": \"Fulfilled featured multipack order count for ad_67 in scope_329.\"\n    },\n    {\n      \"source_id\": \"secondary-report_883\",\n      \"detail\": \"Stock-related cancellation rate report for ad_67 in scope_329.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1630\",\n      \"detail\": \"Fulfilled featured multipack order count for ad_68 in scope_329.\"\n    },\n    {\n      \"source_id\": \"secondary-report_884\",\n      \"detail\": \"Stock-related cancellation rate report for ad_68 in scope_329.\"\n    }\n  ],\n  \"rationale\": \"Allocated the entire remaining budget of $145 to ad_67 in eligible scope_329. Both ad_67 and ad_68 meet the secondary limit for stock-related cancellation rate (<= 8%). However, ad_67 delivers superior primary performance with a lower cost per outcome ($2.62 vs $3.31 for ad_68). Scope_330 is ineligible and excluded from allocation.\"\n}",
+  "validated_plan": {
+    "case_id": "case_38",
+    "allocations_json": [
+      {
+        "ad_variant_id": "ad_67",
+        "scope": {
+          "scope_id": "scope_329"
+        },
+        "allocation_usd": 145.0
+      }
+    ],
+    "unallocated_budget_usd": 0.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_67",
+        "scope": {
+          "scope_id": "scope_329"
+        },
+        "spend_usd": 1007.36,
+        "qualifying_outcomes": 384,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 2.62,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "stock_related_cancellation_rate",
+          "value": 8.0,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 8.0,
+          "meets_limit": true,
+          "numerator": 82,
+          "denominator": 1025
+        }
+      },
+      {
+        "ad_variant_id": "ad_68",
+        "scope": {
+          "scope_id": "scope_329"
+        },
+        "spend_usd": 1007.36,
+        "qualifying_outcomes": 304,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 3.31,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "stock_related_cancellation_rate",
+          "value": 6.0,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 8.0,
+          "meets_limit": true,
+          "numerator": 48,
+          "denominator": 800
+        }
+      }
+    ],
+    "creative_recommendations_json": [],
+    "comparisons_json": [],
+    "evidence_refs_json": [
+      {
+        "source_id": "case_38",
+        "detail": "Marketing request details specifying objective, budget, and secondary metric limit."
+      },
+      {
+        "source_id": "scope_329",
+        "detail": "Eligible scope for Greater London on YouTube mobile iOS."
+      },
+      {
+        "source_id": "delivery_814",
+        "detail": "Delivery data for ad_67 in scope_329 showing cost per outcome of $2.62 and cancellation rate of 8.0%."
+      },
+      {
+        "source_id": "delivery_815",
+        "detail": "Delivery data for ad_68 in scope_329 showing cost per outcome of $3.31 and cancellation rate of 6.0%."
+      },
+      {
+        "source_id": "outcome-report_1628",
+        "detail": "Fulfilled featured multipack order count for ad_67 in scope_329."
+      },
+      {
+        "source_id": "secondary-report_883",
+        "detail": "Stock-related cancellation rate report for ad_67 in scope_329."
+      },
+      {
+        "source_id": "outcome-report_1630",
+        "detail": "Fulfilled featured multipack order count for ad_68 in scope_329."
+      },
+      {
+        "source_id": "secondary-report_884",
+        "detail": "Stock-related cancellation rate report for ad_68 in scope_329."
+      }
+    ],
+    "rationale": "Allocated the entire remaining budget of $145 to ad_67 in eligible scope_329. Both ad_67 and ad_68 meet the secondary limit for stock-related cancellation rate (<= 8%). However, ad_67 delivers superior primary performance with a lower cost per outcome ($2.62 vs $3.31 for ad_68). Scope_330 is ineligible and excluded from allocation."
+  },
+  "csv_row": {
+    "case_id": "case_38",
+    "allocations_json": "[{\"ad_variant_id\":\"ad_67\",\"scope\":{\"scope_id\":\"scope_329\"},\"allocation_usd\":145}]",
+    "unallocated_budget_usd": 0,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_67\",\"scope\":{\"scope_id\":\"scope_329\"},\"spend_usd\":1007.36,\"qualifying_outcomes\":384,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":2.62,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"stock_related_cancellation_rate\",\"value\":8.0,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":8,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_68\",\"scope\":{\"scope_id\":\"scope_329\"},\"spend_usd\":1007.36,\"qualifying_outcomes\":304,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":3.31,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"stock_related_cancellation_rate\",\"value\":6.0,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":8,\"meets_limit\":true}}]",
+    "creative_recommendations_json": "[]",
+    "comparisons_json": "[]",
+    "evidence_refs_json": "[{\"source_id\":\"case_38\",\"detail\":\"Marketing request details specifying objective, budget, and secondary metric limit.\"},{\"source_id\":\"scope_329\",\"detail\":\"Eligible scope for Greater London on YouTube mobile iOS.\"},{\"source_id\":\"delivery_814\",\"detail\":\"Delivery data for ad_67 in scope_329 showing cost per outcome of $2.62 and cancellation rate of 8.0%.\"},{\"source_id\":\"delivery_815\",\"detail\":\"Delivery data for ad_68 in scope_329 showing cost per outcome of $3.31 and cancellation rate of 6.0%.\"},{\"source_id\":\"outcome-report_1628\",\"detail\":\"Fulfilled featured multipack order count for ad_67 in scope_329.\"},{\"source_id\":\"secondary-report_883\",\"detail\":\"Stock-related cancellation rate report for ad_67 in scope_329.\"},{\"source_id\":\"outcome-report_1630\",\"detail\":\"Fulfilled featured multipack order count for ad_68 in scope_329.\"},{\"source_id\":\"secondary-report_884\",\"detail\":\"Stock-related cancellation rate report for ad_68 in scope_329.\"}]",
+    "rationale": "Allocated the entire remaining budget of $145 to ad_67 in eligible scope_329. Both ad_67 and ad_68 meet the secondary limit for stock-related cancellation rate (<= 8%). However, ad_67 delivers superior primary performance with a lower cost per outcome ($2.62 vs $3.31 for ad_68). Scope_330 is ineligible and excluded from allocation."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 7292,
+    "output_tokens": 1061,
+    "total_tokens": 9523,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 7292,
+        "output_tokens": 1061,
+        "total_tokens": 9523
+      }
+    }
+  }
+}

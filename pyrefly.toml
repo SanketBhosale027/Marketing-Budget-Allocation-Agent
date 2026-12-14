@@ -1,0 +1,3 @@
+
+python-interpreter-path = "C:/agent/venv/Scripts/python.exe"
+search-path = ["code"]

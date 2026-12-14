@@ -1,0 +1,1100 @@
+{
+  "case_id": "case_49",
+  "campaign_id": "campaign_16",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:17:27.229284+00:00",
+  "request_row": {
+    "case_id": "case_49",
+    "campaign_id": "campaign_16",
+    "question": "Where would the next spend be backed by the most efficient qualified delivery for receipt-verified eligible in-store purchases? Explain which breakdown matters. Count one eligible paid parlour purchase per campaign code, verified by the store receipt.",
+    "as_of": "2026-05-22",
+    "decision_deadline": "2026-05-24",
+    "budget_usd": "150",
+    "objective": "cost_per_outcome",
+    "success_event": "verified_eligible_in_store_purchase",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "invalid_campaign_code_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "10"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_49\",\n  \"campaign_id\": \"campaign_16\",\n  \"question\": \"Where would the next spend be backed by the most efficient qualified delivery for receipt-verified eligible in-store purchases? Explain which breakdown matters. Count one eligible paid parlour purchase per campaign code, verified by the store receipt.\",\n  \"as_of\": \"2026-05-22\",\n  \"decision_deadline\": \"2026-05-24\",\n  \"budget_usd\": \"150\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"verified_eligible_in_store_purchase\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"invalid_campaign_code_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"10\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# Amul · Bring people to a new Amul parlour\n\n- **Campaign ID** `campaign_16`\n\n## What the campaign is about\n\nBring nearby shoppers into participating Amul parlours in Parbhani and Nashik, Maharashtra, and turn those visits into paid in-store purchases.\n\n## Success criteria\n\n- **Primary metric** Cost per verified in-store purchase.\n- **Qualifying outcome** One eligible paid purchase per campaign code confirmed by a synthetic store receipt.\n\n## Budget\n\n- **Total budget** USD 450.\n- **Testing allowance** Up to USD 220 of the total.\n- **Decision deadline** Within two days of the reporting cutoff and before the next weekend promotion.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"marketing_requests.csv\", \"case_id\": \"case_49\", \"campaign_id\": \"campaign_16\", \"question\": \"Where would the next spend be backed by the most efficient qualified delivery for receipt-verified eligible in-store purchases? Explain which breakdown matters. Count one eligible paid parlour purchase per campaign code, verified by the store receipt.\", \"as_of\": \"2026-05-22\", \"decision_deadline\": \"2026-05-24\", \"budget_usd\": 150.0, \"objective\": \"cost_per_outcome\", \"success_event\": \"verified_eligible_in_store_purchase\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"invalid_campaign_code_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 10.0}, \"scopes\": [{\"scope_id\": \"scope_666\", \"case_id\": \"case_49\", \"country\": \"IN\", \"region\": \"Parbhani\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-IN\", \"age_band\": \"25-34\", \"eligible\": 1, \"max_spend_usd\": 150.0}, {\"scope_id\": \"scope_667\", \"case_id\": \"case_49\", \"country\": \"IN\", \"region\": \"Parbhani\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"desktop\", \"os\": \"web\", \"language\": \"en-IN\", \"age_band\": \"25-34\", \"eligible\": 0, \"max_spend_usd\": null}, {\"scope_id\": \"scope_668\", \"case_id\": \"case_49\", \"country\": \"IN\", \"region\": \"Nashik\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"Android\", \"language\": \"en-IN\", \"age_band\": \"25-34\", \"eligible\": 1, \"max_spend_usd\": 150.0}, {\"scope_id\": \"scope_669\", \"case_id\": \"case_49\", \"country\": \"IN\", \"region\": \"Nashik\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"desktop\", \"os\": \"web\", \"language\": \"en-IN\", \"age_band\": \"25-34\", \"eligible\": 0, \"max_spend_usd\": null}], \"ads\": [{\"ad_id\": \"ad_167\", \"campaign_id\": \"campaign_16\", \"ad_copy\": \"Visit the Panchvati parlour in Nashik for this campaign.\\nIn Panchvati, Nashik? Visit the Amul Scooping Parlour and pick a flavour at the counter.\", \"cta\": \"Learn more\", \"media_path\": \"media/amul/nashik-scooping-parlour-1931441694681199.jpg\", \"ad_source\": \"campaign\", \"brand\": \"Amul\"}, {\"ad_id\": \"ad_188\", \"campaign_id\": \"campaign_16\", \"ad_copy\": \"पंचवटी, नाशिकमध्ये आहात? अमूल स्कूपिंग पार्लरला भेट द्या आणि काउंटरवर तुमच्या आवडीचा फ्लेवर निवडा.\", \"cta\": \"Learn more\", \"media_path\": \"media/amul/nashik-scooping-parlour-1931441694681199.jpg\", \"ad_source\": \"campaign\", \"brand\": \"Amul\"}, {\"ad_id\": \"ad_71\", \"campaign_id\": \"campaign_16\", \"ad_copy\": \"In Panchvati, Nashik? Visit the Amul Scooping Parlour and pick a flavour at the counter.\", \"cta\": \"Learn more\", \"media_path\": \"media/amul/nashik-scooping-parlour-1931441694681199.jpg\", \"ad_source\": \"campaign\", \"brand\": \"Amul\"}, {\"ad_id\": \"ad_72\", \"campaign_id\": \"campaign_16\", \"ad_copy\": \"Near a participating Amul parlour in Parbhani? Drop in to see the scoops and treats available in store.\", \"cta\": \"Learn more\", \"media_path\": \"media/amul/parbhani-parlour-1705825387657865.jpg\", \"ad_source\": \"campaign\", \"brand\": \"Amul\"}, {\"ad_id\": \"ad_73\", \"campaign_id\": \"campaign_16\", \"ad_copy\": \"Milky Goodness. Creamy Treats. Have it all at Amul Parlour near you. Visit us to add a wide range of Amul Products to your cart.\", \"cta\": \"Learn more\", \"media_path\": \"media/amul/parbhani-parlour-1705825387657865.jpg\", \"ad_source\": \"campaign\", \"brand\": \"Amul\"}, {\"ad_id\": \"ad_74\", \"campaign_id\": \"campaign_16\", \"ad_copy\": \"A feast for all ice cream lovers at Panchvati, Nashik Scoop up your joys. Amul Scooping Parlour makes it's way to your next door.\", \"cta\": \"Learn more\", \"media_path\": \"media/amul/nashik-scooping-parlour-1931441694681199.jpg\", \"ad_source\": \"campaign\", \"brand\": \"Amul\"}], \"ad_limits\": [], \"deliveries\": [{\"delivery_id\": \"delivery_1335\", \"scope_id\": \"scope_666\", \"delivery_date\": \"2026-03-13\", \"impressions\": 58029, \"clicks\": 2052, \"interactions\": 2733, \"video_starts\": null, \"spend_usd\": 382.88, \"ad_id\": \"ad_72\", \"outcomes\": [{\"report_id\": \"outcome-report_2810\", \"delivery_id\": \"delivery_1335\", \"event\": \"parlour_directions_tap\", \"stage\": \"funnel\", \"count\": 316, \"reported_on\": \"2026-03-14\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2811\", \"delivery_id\": \"delivery_1335\", \"event\": \"verified_eligible_in_store_purchase\", \"stage\": \"outcome\", \"count\": 64, \"reported_on\": \"2026-03-16\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1404\", \"delivery_id\": \"delivery_1335\", \"metric\": \"invalid_campaign_code_rate\", \"numerator\": 24, \"denominator\": 316, \"window_days\": 3, \"reported_on\": \"2026-03-18\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1335\"], \"impressions\": 58029, \"clicks\": 2052, \"interactions\": 2733, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 3.5362, \"interaction_rate_pct\": 4.7097, \"cpc_usd\": 0.1866, \"funnel_count\": 316, \"funnel_events\": {\"parlour_directions_tap\": 316}, \"funnel_conversion_from_clicks_pct\": 15.3996, \"qualifying_outcomes\": 64, \"outcomes_per_click_pct\": 3.1189, \"outcomes_per_funnel_pct\": 20.2532, \"outcomes_per_100_usd\": 16.72, \"cpa_usd\": 5.98, \"cpa_exact_usd\": 5.9825, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 5.98, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 24, \"denominator\": 316, \"value_pct\": 7.59, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 31}, \"outcome_report_ids\": [\"outcome-report_2811\"], \"secondary_report_ids\": [\"secondary-report_1404\"]}}, {\"delivery_id\": \"delivery_1336\", \"scope_id\": \"scope_667\", \"delivery_date\": \"2026-03-13\", \"impressions\": 59004, \"clicks\": 1606, \"interactions\": 2148, \"video_starts\": null, \"spend_usd\": 382.88, \"ad_id\": \"ad_72\", \"outcomes\": [{\"report_id\": \"outcome-report_2812\", \"delivery_id\": \"delivery_1336\", \"event\": \"parlour_directions_tap\", \"stage\": \"funnel\", \"count\": 344, \"reported_on\": \"2026-03-15\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2813\", \"delivery_id\": \"delivery_1336\", \"event\": \"verified_eligible_in_store_purchase\", \"stage\": \"outcome\", \"count\": 32, \"reported_on\": \"2026-03-16\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1405\", \"delivery_id\": \"delivery_1336\", \"metric\": \"invalid_campaign_code_rate\", \"numerator\": 28, \"denominator\": 344, \"window_days\": 3, \"reported_on\": \"2026-03-17\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1336\"], \"impressions\": 59004, \"clicks\": 1606, \"interactions\": 2148, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 2.7218, \"interaction_rate_pct\": 3.6404, \"cpc_usd\": 0.2384, \"funnel_count\": 344, \"funnel_events\": {\"parlour_directions_tap\": 344}, \"funnel_conversion_from_clicks_pct\": 21.4197, \"qualifying_outcomes\": 32, \"outcomes_per_click_pct\": 1.9925, \"outcomes_per_funnel_pct\": 9.3023, \"outcomes_per_100_usd\": 8.36, \"cpa_usd\": 11.96, \"cpa_exact_usd\": 11.965, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 11.96, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 28, \"denominator\": 344, \"value_pct\": 8.14, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 34}, \"outcome_report_ids\": [\"outcome-report_2813\"], \"secondary_report_ids\": [\"secondary-report_1405\"]}}, {\"delivery_id\": \"delivery_1337\", \"scope_id\": \"scope_668\", \"delivery_date\": \"2026-03-13\", \"impressions\": 57507, \"clicks\": 1164, \"interactions\": 1542, \"video_starts\": null, \"spend_usd\": 382.88, \"ad_id\": \"ad_71\", \"outcomes\": [{\"report_id\": \"outcome-report_2814\", \"delivery_id\": \"delivery_1337\", \"event\": \"parlour_directions_tap\", \"stage\": \"funnel\", \"count\": 296, \"reported_on\": \"2026-03-15\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2815\", \"delivery_id\": \"delivery_1337\", \"event\": \"verified_eligible_in_store_purchase\", \"stage\": \"outcome\", \"count\": 44, \"reported_on\": \"2026-03-16\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1406\", \"delivery_id\": \"delivery_1337\", \"metric\": \"invalid_campaign_code_rate\", \"numerator\": 20, \"denominator\": 296, \"window_days\": 3, \"reported_on\": \"2026-03-18\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1337\"], \"impressions\": 57507, \"clicks\": 1164, \"interactions\": 1542, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 2.0241, \"interaction_rate_pct\": 2.6814, \"cpc_usd\": 0.3289, \"funnel_count\": 296, \"funnel_events\": {\"parlour_directions_tap\": 296}, \"funnel_conversion_from_clicks_pct\": 25.4296, \"qualifying_outcomes\": 44, \"outcomes_per_click_pct\": 3.7801, \"outcomes_per_funnel_pct\": 14.8649, \"outcomes_per_100_usd\": 11.49, \"cpa_usd\": 8.7, \"cpa_exact_usd\": 8.701818, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 8.7, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 20, \"denominator\": 296, \"value_pct\": 6.76, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 29}, \"outcome_report_ids\": [\"outcome-report_2815\"], \"secondary_report_ids\": [\"secondary-report_1406\"]}}, {\"delivery_id\": \"delivery_1338\", \"scope_id\": \"scope_669\", \"delivery_date\": \"2026-03-13\", \"impressions\": 71756, \"clicks\": 2336, \"interactions\": 3020, \"video_starts\": null, \"spend_usd\": 382.88, \"ad_id\": \"ad_71\", \"outcomes\": [{\"report_id\": \"outcome-report_2816\", \"delivery_id\": \"delivery_1338\", \"event\": \"parlour_directions_tap\", \"stage\": \"funnel\", \"count\": 612, \"reported_on\": \"2026-03-14\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2817\", \"delivery_id\": \"delivery_1338\", \"event\": \"verified_eligible_in_store_purchase\", \"stage\": \"outcome\", \"count\": 56, \"reported_on\": \"2026-03-16\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1407\", \"delivery_id\": \"delivery_1338\", \"metric\": \"invalid_campaign_code_rate\", \"numerator\": 48, \"denominator\": 612, \"window_days\": 3, \"reported_on\": \"2026-03-17\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1338\"], \"impressions\": 71756, \"clicks\": 2336, \"interactions\": 3020, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 3.2555, \"interaction_rate_pct\": 4.2087, \"cpc_usd\": 0.1639, \"funnel_count\": 612, \"funnel_events\": {\"parlour_directions_tap\": 612}, \"funnel_conversion_from_clicks_pct\": 26.1986, \"qualifying_outcomes\": 56, \"outcomes_per_click_pct\": 2.3973, \"outcomes_per_funnel_pct\": 9.1503, \"outcomes_per_100_usd\": 14.63, \"cpa_usd\": 6.84, \"cpa_exact_usd\": 6.837143, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.84, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 48, \"denominator\": 612, \"value_pct\": 7.84, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 61}, \"outcome_report_ids\": [\"outcome-report_2817\"], \"secondary_report_ids\": [\"secondary-report_1407\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_666\", \"ad_variant_id\": \"ad_72\", \"eligible_scope\": true, \"region\": \"Parbhani\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 150.0, \"ad_limits\": [], \"effective_max_spend_usd\": 150.0, \"ad_source\": \"campaign\", \"brand\": \"Amul\", \"media_path\": \"media/amul/parbhani-parlour-1705825387657865.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1335\"], \"impressions\": 58029, \"clicks\": 2052, \"interactions\": 2733, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 3.5362, \"interaction_rate_pct\": 4.7097, \"cpc_usd\": 0.1866, \"funnel_count\": 316, \"funnel_events\": {\"parlour_directions_tap\": 316}, \"funnel_conversion_from_clicks_pct\": 15.3996, \"qualifying_outcomes\": 64, \"outcomes_per_click_pct\": 3.1189, \"outcomes_per_funnel_pct\": 20.2532, \"outcomes_per_100_usd\": 16.72, \"cpa_usd\": 5.98, \"cpa_exact_usd\": 5.9825, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 5.98, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 24, \"denominator\": 316, \"value_pct\": 7.59, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 31}, \"outcome_report_ids\": [\"outcome-report_2811\"], \"secondary_report_ids\": [\"secondary-report_1404\"]}}, {\"scope_id\": \"scope_667\", \"ad_variant_id\": \"ad_72\", \"eligible_scope\": false, \"region\": \"Parbhani\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": null, \"ad_limits\": [], \"effective_max_spend_usd\": null, \"ad_source\": \"campaign\", \"brand\": \"Amul\", \"media_path\": \"media/amul/parbhani-parlour-1705825387657865.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1336\"], \"impressions\": 59004, \"clicks\": 1606, \"interactions\": 2148, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 2.7218, \"interaction_rate_pct\": 3.6404, \"cpc_usd\": 0.2384, \"funnel_count\": 344, \"funnel_events\": {\"parlour_directions_tap\": 344}, \"funnel_conversion_from_clicks_pct\": 21.4197, \"qualifying_outcomes\": 32, \"outcomes_per_click_pct\": 1.9925, \"outcomes_per_funnel_pct\": 9.3023, \"outcomes_per_100_usd\": 8.36, \"cpa_usd\": 11.96, \"cpa_exact_usd\": 11.965, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 11.96, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 28, \"denominator\": 344, \"value_pct\": 8.14, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 34}, \"outcome_report_ids\": [\"outcome-report_2813\"], \"secondary_report_ids\": [\"secondary-report_1405\"]}}, {\"scope_id\": \"scope_668\", \"ad_variant_id\": \"ad_71\", \"eligible_scope\": true, \"region\": \"Nashik\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 150.0, \"ad_limits\": [], \"effective_max_spend_usd\": 150.0, \"ad_source\": \"campaign\", \"brand\": \"Amul\", \"media_path\": \"media/amul/nashik-scooping-parlour-1931441694681199.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1337\"], \"impressions\": 57507, \"clicks\": 1164, \"interactions\": 1542, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 2.0241, \"interaction_rate_pct\": 2.6814, \"cpc_usd\": 0.3289, \"funnel_count\": 296, \"funnel_events\": {\"parlour_directions_tap\": 296}, \"funnel_conversion_from_clicks_pct\": 25.4296, \"qualifying_outcomes\": 44, \"outcomes_per_click_pct\": 3.7801, \"outcomes_per_funnel_pct\": 14.8649, \"outcomes_per_100_usd\": 11.49, \"cpa_usd\": 8.7, \"cpa_exact_usd\": 8.701818, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 8.7, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 20, \"denominator\": 296, \"value_pct\": 6.76, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 29}, \"outcome_report_ids\": [\"outcome-report_2815\"], \"secondary_report_ids\": [\"secondary-report_1406\"]}}, {\"scope_id\": \"scope_669\", \"ad_variant_id\": \"ad_71\", \"eligible_scope\": false, \"region\": \"Nashik\", \"audience\": \"Nearby customers who opened the Amul parlour menu\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": null, \"ad_limits\": [], \"effective_max_spend_usd\": null, \"ad_source\": \"campaign\", \"brand\": \"Amul\", \"media_path\": \"media/amul/nashik-scooping-parlour-1931441694681199.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1338\"], \"impressions\": 71756, \"clicks\": 2336, \"interactions\": 3020, \"video_starts\": null, \"spend_usd\": 382.88, \"ctr_pct\": 3.2555, \"interaction_rate_pct\": 4.2087, \"cpc_usd\": 0.1639, \"funnel_count\": 612, \"funnel_events\": {\"parlour_directions_tap\": 612}, \"funnel_conversion_from_clicks_pct\": 26.1986, \"qualifying_outcomes\": 56, \"outcomes_per_click_pct\": 2.3973, \"outcomes_per_funnel_pct\": 9.1503, \"outcomes_per_100_usd\": 14.63, \"cpa_usd\": 6.84, \"cpa_exact_usd\": 6.837143, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.84, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"invalid_campaign_code_rate\", \"numerator\": 48, \"denominator\": 612, \"value_pct\": 7.84, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 61}, \"outcome_report_ids\": [\"outcome-report_2817\"], \"secondary_report_ids\": [\"secondary-report_1407\"]}}], \"ab_tests\": [], \"peer_benchmarks\": []}\n\nMedia Inspections (from inspect_media):\n{\"media/amul/parbhani-parlour-1705825387657865.jpg\": {\"media_type\": \"image\", \"summary\": \"This is a promotional image announcing the opening of a new Amul Parlour. It features a bright red storefront with the Amul logo and mascot, along with location details for the new store against a blue sky background.\", \"on_screen_text\": [\"ALL OF AMUL. ALL IN ONE PLACE.\", \"Amul\", \"Amul Milk\", \"AMUL PARLOUR NOW OPEN AT\", \"VIDYA NAGAR, NANDKHEDA ROAD, PARBHANI, MAHARASHTRA -431401\"], \"visual_elements\": [\"Amul Parlour storefront in red with white text\", \"Amul Girl mascot on the roof of the parlour\", \"Two staff members in red shirts standing inside the store\", \"Shelves stocked with Amul products inside the store\", \"Location map pin icon\", \"Blue sky background with clouds\", \"Red and white polka dot pattern at the bottom\"], \"audio_or_speech\": \"\", \"timeline_segments\": [], \"notable_creative_details\": [\"Strong local store marketing (LSF) creative format\", \"Clear address and location pin for immediate local relevance\", \"Utilizes brand-consistent colors (red and white) and the iconic Amul Girl mascot\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_49' and sum(allocation_usd) + unallocated_budget_usd == 150.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_Chd6WXdlYTg2REM3YU4zTFVQdzdLeTBRcxIXell3ZWE4NkRDN2FOM0xVUHc3S3kwUXM",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 8364,
+        "output_tokens": 890,
+        "total_tokens": 11385
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_Chd6WXdlYTg2REM3YU4zTFVQdzdLeTBRcxIXell3ZWE4NkRDN2FOM0xVUHc3S3kwUXM"
+        ],
+        "created": "2026-12-13T12:17:23Z",
+        "id": "v1_Chd6WXdlYTg2REM3YU4zTFVQdzdLeTBRcxIXell3ZWE4NkRDN2FOM0xVUHc3S3kwUXM",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_49\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_72\",\n      \"scope\": {\n        \"scope_id\": \"scope_666\"\n      },\n      \"allocation_usd\": 150.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_72\",\n      \"scope\": {\n        \"scope_id\": \"scope_666\"\n      },\n      \"spend_usd\": 382.88,\n      \"qualifying_outcomes\": 64,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 5.98,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"invalid_campaign_code_rate\",\n        \"value\": 7.59,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 24,\n        \"denominator\": 316\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_71\",\n      \"scope\": {\n        \"scope_id\": \"scope_668\"\n      },\n      \"spend_usd\": 382.88,\n      \"qualifying_outcomes\": 44,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 8.7,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"invalid_campaign_code_rate\",\n        \"value\": 6.76,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 20,\n        \"denominator\": 296\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"delivery_1335\",\n      \"detail\": \"Historical performance for scope_666 showing 5.98 USD cost per outcome.\"\n    },\n    {\n      \"source_id\": \"delivery_1337\",\n      \"detail\": \"Historical performance for scope_668 showing 8.70 USD cost per outcome.\"\n    },\n    {\n      \"source_id\": \"outcome-report_2811\",\n      \"detail\": \"Verified eligible in-store purchases count for delivery_1335.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1404\",\n      \"detail\": \"Invalid campaign code rate report for delivery_1335 meeting the <=10% limit.\"\n    }\n  ],\n  \"rationale\": \"Allocate the full remaining budget of USD 150 to scope_666 (Parbhani mobile, ad_72) as it achieves the most efficient cost per verified in-store purchase at USD 5.98 while fully complying with the secondary metric limit (invalid campaign code rate of 7.59% <= 10%). Scope_668 (Nashik mobile, ad_71) is less efficient at USD 8.70 CPA. Desktop scopes are ineligible. The regional and device breakdown is critical in driving efficiency toward the Parbhani mobile audience.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_49\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_72\",\n      \"scope\": {\n        \"scope_id\": \"scope_666\"\n      },\n      \"allocation_usd\": 150.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_72\",\n      \"scope\": {\n        \"scope_id\": \"scope_666\"\n      },\n      \"spend_usd\": 382.88,\n      \"qualifying_outcomes\": 64,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 5.98,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"invalid_campaign_code_rate\",\n        \"value\": 7.59,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 24,\n        \"denominator\": 316\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_71\",\n      \"scope\": {\n        \"scope_id\": \"scope_668\"\n      },\n      \"spend_usd\": 382.88,\n      \"qualifying_outcomes\": 44,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 8.7,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"invalid_campaign_code_rate\",\n        \"value\": 6.76,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 20,\n        \"denominator\": 296\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"delivery_1335\",\n      \"detail\": \"Historical performance for scope_666 showing 5.98 USD cost per outcome.\"\n    },\n    {\n      \"source_id\": \"delivery_1337\",\n      \"detail\": \"Historical performance for scope_668 showing 8.70 USD cost per outcome.\"\n    },\n    {\n      \"source_id\": \"outcome-report_2811\",\n      \"detail\": \"Verified eligible in-store purchases count for delivery_1335.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1404\",\n      \"detail\": \"Invalid campaign code rate report for delivery_1335 meeting the <=10% limit.\"\n    }\n  ],\n  \"rationale\": \"Allocate the full remaining budget of USD 150 to scope_666 (Parbhani mobile, ad_72) as it achieves the most efficient cost per verified in-store purchase at USD 5.98 while fully complying with the secondary metric limit (invalid campaign code rate of 7.59% <= 10%). Scope_668 (Nashik mobile, ad_71) is less efficient at USD 8.70 CPA. Desktop scopes are ineligible. The regional and device breakdown is critical in driving efficiency toward the Parbhani mobile audience.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:17:23Z",
+        "usage": {
+          "initial_input_tokens": 8364,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 8364
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 8364,
+          "total_output_tokens": 890,
+          "total_thought_tokens": 2131,
+          "total_tokens": 11385,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_49"
+      },
+      "is_error": false,
+      "duration_ms": 16.0,
+      "result": {
+        "request": {
+          "source_file": "marketing_requests.csv",
+          "case_id": "case_49",
+          "campaign_id": "campaign_16",
+          "question": "Where would the next spend be backed by the most efficient qualified delivery for receipt-verified eligible in-store purchases? Explain which breakdown matters. Count one eligible paid parlour purchase per campaign code, verified by the store receipt.",
+          "as_of": "2026-05-22",
+          "decision_deadline": "2026-05-24",
+          "budget_usd": 150.0,
+          "objective": "cost_per_outcome",
+          "success_event": "verified_eligible_in_store_purchase",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "invalid_campaign_code_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 10.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_666",
+            "case_id": "case_49",
+            "country": "IN",
+            "region": "Parbhani",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": "en-IN",
+            "age_band": "25-34",
+            "eligible": 1,
+            "max_spend_usd": 150.0
+          },
+          {
+            "scope_id": "scope_667",
+            "case_id": "case_49",
+            "country": "IN",
+            "region": "Parbhani",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "desktop",
+            "os": "web",
+            "language": "en-IN",
+            "age_band": "25-34",
+            "eligible": 0,
+            "max_spend_usd": null
+          },
+          {
+            "scope_id": "scope_668",
+            "case_id": "case_49",
+            "country": "IN",
+            "region": "Nashik",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "Android",
+            "language": "en-IN",
+            "age_band": "25-34",
+            "eligible": 1,
+            "max_spend_usd": 150.0
+          },
+          {
+            "scope_id": "scope_669",
+            "case_id": "case_49",
+            "country": "IN",
+            "region": "Nashik",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "desktop",
+            "os": "web",
+            "language": "en-IN",
+            "age_band": "25-34",
+            "eligible": 0,
+            "max_spend_usd": null
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_167",
+            "campaign_id": "campaign_16",
+            "ad_copy": "Visit the Panchvati parlour in Nashik for this campaign.\nIn Panchvati, Nashik? Visit the Amul Scooping Parlour and pick a flavour at the counter.",
+            "cta": "Learn more",
+            "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+            "ad_source": "campaign",
+            "brand": "Amul"
+          },
+          {
+            "ad_id": "ad_188",
+            "campaign_id": "campaign_16",
+            "ad_copy": "पंचवटी, नाशिकमध्ये आहात? अमूल स्कूपिंग पार्लरला भेट द्या आणि काउंटरवर तुमच्या आवडीचा फ्लेवर निवडा.",
+            "cta": "Learn more",
+            "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+            "ad_source": "campaign",
+            "brand": "Amul"
+          },
+          {
+            "ad_id": "ad_71",
+            "campaign_id": "campaign_16",
+            "ad_copy": "In Panchvati, Nashik? Visit the Amul Scooping Parlour and pick a flavour at the counter.",
+            "cta": "Learn more",
+            "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+            "ad_source": "campaign",
+            "brand": "Amul"
+          },
+          {
+            "ad_id": "ad_72",
+            "campaign_id": "campaign_16",
+            "ad_copy": "Near a participating Amul parlour in Parbhani? Drop in to see the scoops and treats available in store.",
+            "cta": "Learn more",
+            "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg",
+            "ad_source": "campaign",
+            "brand": "Amul"
+          },
+          {
+            "ad_id": "ad_73",
+            "campaign_id": "campaign_16",
+            "ad_copy": "Milky Goodness. Creamy Treats. Have it all at Amul Parlour near you. Visit us to add a wide range of Amul Products to your cart.",
+            "cta": "Learn more",
+            "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg",
+            "ad_source": "campaign",
+            "brand": "Amul"
+          },
+          {
+            "ad_id": "ad_74",
+            "campaign_id": "campaign_16",
+            "ad_copy": "A feast for all ice cream lovers at Panchvati, Nashik Scoop up your joys. Amul Scooping Parlour makes it's way to your next door.",
+            "cta": "Learn more",
+            "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+            "ad_source": "campaign",
+            "brand": "Amul"
+          }
+        ],
+        "ad_limits": [],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_1335",
+            "scope_id": "scope_666",
+            "delivery_date": "2026-03-13",
+            "impressions": 58029,
+            "clicks": 2052,
+            "interactions": 2733,
+            "video_starts": null,
+            "spend_usd": 382.88,
+            "ad_id": "ad_72",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2810",
+                "delivery_id": "delivery_1335",
+                "event": "parlour_directions_tap",
+                "stage": "funnel",
+                "count": 316,
+                "reported_on": "2026-03-14",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2811",
+                "delivery_id": "delivery_1335",
+                "event": "verified_eligible_in_store_purchase",
+                "stage": "outcome",
+                "count": 64,
+                "reported_on": "2026-03-16",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1404",
+                "delivery_id": "delivery_1335",
+                "metric": "invalid_campaign_code_rate",
+                "numerator": 24,
+                "denominator": 316,
+                "window_days": 3,
+                "reported_on": "2026-03-18",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1335"
+              ],
+              "impressions": 58029,
+              "clicks": 2052,
+              "interactions": 2733,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 3.5362,
+              "interaction_rate_pct": 4.7097,
+              "cpc_usd": 0.1866,
+              "funnel_count": 316,
+              "funnel_events": {
+                "parlour_directions_tap": 316
+              },
+              "funnel_conversion_from_clicks_pct": 15.3996,
+              "qualifying_outcomes": 64,
+              "outcomes_per_click_pct": 3.1189,
+              "outcomes_per_funnel_pct": 20.2532,
+              "outcomes_per_100_usd": 16.72,
+              "cpa_usd": 5.98,
+              "cpa_exact_usd": 5.9825,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 5.98,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 24,
+                "denominator": 316,
+                "value_pct": 7.59,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 31
+              },
+              "outcome_report_ids": [
+                "outcome-report_2811"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1404"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_1336",
+            "scope_id": "scope_667",
+            "delivery_date": "2026-03-13",
+            "impressions": 59004,
+            "clicks": 1606,
+            "interactions": 2148,
+            "video_starts": null,
+            "spend_usd": 382.88,
+            "ad_id": "ad_72",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2812",
+                "delivery_id": "delivery_1336",
+                "event": "parlour_directions_tap",
+                "stage": "funnel",
+                "count": 344,
+                "reported_on": "2026-03-15",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2813",
+                "delivery_id": "delivery_1336",
+                "event": "verified_eligible_in_store_purchase",
+                "stage": "outcome",
+                "count": 32,
+                "reported_on": "2026-03-16",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1405",
+                "delivery_id": "delivery_1336",
+                "metric": "invalid_campaign_code_rate",
+                "numerator": 28,
+                "denominator": 344,
+                "window_days": 3,
+                "reported_on": "2026-03-17",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1336"
+              ],
+              "impressions": 59004,
+              "clicks": 1606,
+              "interactions": 2148,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 2.7218,
+              "interaction_rate_pct": 3.6404,
+              "cpc_usd": 0.2384,
+              "funnel_count": 344,
+              "funnel_events": {
+                "parlour_directions_tap": 344
+              },
+              "funnel_conversion_from_clicks_pct": 21.4197,
+              "qualifying_outcomes": 32,
+              "outcomes_per_click_pct": 1.9925,
+              "outcomes_per_funnel_pct": 9.3023,
+              "outcomes_per_100_usd": 8.36,
+              "cpa_usd": 11.96,
+              "cpa_exact_usd": 11.965,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 11.96,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 28,
+                "denominator": 344,
+                "value_pct": 8.14,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 34
+              },
+              "outcome_report_ids": [
+                "outcome-report_2813"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1405"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_1337",
+            "scope_id": "scope_668",
+            "delivery_date": "2026-03-13",
+            "impressions": 57507,
+            "clicks": 1164,
+            "interactions": 1542,
+            "video_starts": null,
+            "spend_usd": 382.88,
+            "ad_id": "ad_71",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2814",
+                "delivery_id": "delivery_1337",
+                "event": "parlour_directions_tap",
+                "stage": "funnel",
+                "count": 296,
+                "reported_on": "2026-03-15",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2815",
+                "delivery_id": "delivery_1337",
+                "event": "verified_eligible_in_store_purchase",
+                "stage": "outcome",
+                "count": 44,
+                "reported_on": "2026-03-16",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1406",
+                "delivery_id": "delivery_1337",
+                "metric": "invalid_campaign_code_rate",
+                "numerator": 20,
+                "denominator": 296,
+                "window_days": 3,
+                "reported_on": "2026-03-18",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1337"
+              ],
+              "impressions": 57507,
+              "clicks": 1164,
+              "interactions": 1542,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 2.0241,
+              "interaction_rate_pct": 2.6814,
+              "cpc_usd": 0.3289,
+              "funnel_count": 296,
+              "funnel_events": {
+                "parlour_directions_tap": 296
+              },
+              "funnel_conversion_from_clicks_pct": 25.4296,
+              "qualifying_outcomes": 44,
+              "outcomes_per_click_pct": 3.7801,
+              "outcomes_per_funnel_pct": 14.8649,
+              "outcomes_per_100_usd": 11.49,
+              "cpa_usd": 8.7,
+              "cpa_exact_usd": 8.701818,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 8.7,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 20,
+                "denominator": 296,
+                "value_pct": 6.76,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 29
+              },
+              "outcome_report_ids": [
+                "outcome-report_2815"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1406"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_1338",
+            "scope_id": "scope_669",
+            "delivery_date": "2026-03-13",
+            "impressions": 71756,
+            "clicks": 2336,
+            "interactions": 3020,
+            "video_starts": null,
+            "spend_usd": 382.88,
+            "ad_id": "ad_71",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2816",
+                "delivery_id": "delivery_1338",
+                "event": "parlour_directions_tap",
+                "stage": "funnel",
+                "count": 612,
+                "reported_on": "2026-03-14",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2817",
+                "delivery_id": "delivery_1338",
+                "event": "verified_eligible_in_store_purchase",
+                "stage": "outcome",
+                "count": 56,
+                "reported_on": "2026-03-16",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1407",
+                "delivery_id": "delivery_1338",
+                "metric": "invalid_campaign_code_rate",
+                "numerator": 48,
+                "denominator": 612,
+                "window_days": 3,
+                "reported_on": "2026-03-17",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1338"
+              ],
+              "impressions": 71756,
+              "clicks": 2336,
+              "interactions": 3020,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 3.2555,
+              "interaction_rate_pct": 4.2087,
+              "cpc_usd": 0.1639,
+              "funnel_count": 612,
+              "funnel_events": {
+                "parlour_directions_tap": 612
+              },
+              "funnel_conversion_from_clicks_pct": 26.1986,
+              "qualifying_outcomes": 56,
+              "outcomes_per_click_pct": 2.3973,
+              "outcomes_per_funnel_pct": 9.1503,
+              "outcomes_per_100_usd": 14.63,
+              "cpa_usd": 6.84,
+              "cpa_exact_usd": 6.837143,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.84,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 48,
+                "denominator": 612,
+                "value_pct": 7.84,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 61
+              },
+              "outcome_report_ids": [
+                "outcome-report_2817"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1407"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_666",
+            "ad_variant_id": "ad_72",
+            "eligible_scope": true,
+            "region": "Parbhani",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 150.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 150.0,
+            "ad_source": "campaign",
+            "brand": "Amul",
+            "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1335"
+              ],
+              "impressions": 58029,
+              "clicks": 2052,
+              "interactions": 2733,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 3.5362,
+              "interaction_rate_pct": 4.7097,
+              "cpc_usd": 0.1866,
+              "funnel_count": 316,
+              "funnel_events": {
+                "parlour_directions_tap": 316
+              },
+              "funnel_conversion_from_clicks_pct": 15.3996,
+              "qualifying_outcomes": 64,
+              "outcomes_per_click_pct": 3.1189,
+              "outcomes_per_funnel_pct": 20.2532,
+              "outcomes_per_100_usd": 16.72,
+              "cpa_usd": 5.98,
+              "cpa_exact_usd": 5.9825,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 5.98,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 24,
+                "denominator": 316,
+                "value_pct": 7.59,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 31
+              },
+              "outcome_report_ids": [
+                "outcome-report_2811"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1404"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_667",
+            "ad_variant_id": "ad_72",
+            "eligible_scope": false,
+            "region": "Parbhani",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": null,
+            "ad_limits": [],
+            "effective_max_spend_usd": null,
+            "ad_source": "campaign",
+            "brand": "Amul",
+            "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1336"
+              ],
+              "impressions": 59004,
+              "clicks": 1606,
+              "interactions": 2148,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 2.7218,
+              "interaction_rate_pct": 3.6404,
+              "cpc_usd": 0.2384,
+              "funnel_count": 344,
+              "funnel_events": {
+                "parlour_directions_tap": 344
+              },
+              "funnel_conversion_from_clicks_pct": 21.4197,
+              "qualifying_outcomes": 32,
+              "outcomes_per_click_pct": 1.9925,
+              "outcomes_per_funnel_pct": 9.3023,
+              "outcomes_per_100_usd": 8.36,
+              "cpa_usd": 11.96,
+              "cpa_exact_usd": 11.965,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 11.96,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 28,
+                "denominator": 344,
+                "value_pct": 8.14,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 34
+              },
+              "outcome_report_ids": [
+                "outcome-report_2813"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1405"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_668",
+            "ad_variant_id": "ad_71",
+            "eligible_scope": true,
+            "region": "Nashik",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 150.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 150.0,
+            "ad_source": "campaign",
+            "brand": "Amul",
+            "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1337"
+              ],
+              "impressions": 57507,
+              "clicks": 1164,
+              "interactions": 1542,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 2.0241,
+              "interaction_rate_pct": 2.6814,
+              "cpc_usd": 0.3289,
+              "funnel_count": 296,
+              "funnel_events": {
+                "parlour_directions_tap": 296
+              },
+              "funnel_conversion_from_clicks_pct": 25.4296,
+              "qualifying_outcomes": 44,
+              "outcomes_per_click_pct": 3.7801,
+              "outcomes_per_funnel_pct": 14.8649,
+              "outcomes_per_100_usd": 11.49,
+              "cpa_usd": 8.7,
+              "cpa_exact_usd": 8.701818,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 8.7,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 20,
+                "denominator": 296,
+                "value_pct": 6.76,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 29
+              },
+              "outcome_report_ids": [
+                "outcome-report_2815"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1406"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_669",
+            "ad_variant_id": "ad_71",
+            "eligible_scope": false,
+            "region": "Nashik",
+            "audience": "Nearby customers who opened the Amul parlour menu",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": null,
+            "ad_limits": [],
+            "effective_max_spend_usd": null,
+            "ad_source": "campaign",
+            "brand": "Amul",
+            "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1338"
+              ],
+              "impressions": 71756,
+              "clicks": 2336,
+              "interactions": 3020,
+              "video_starts": null,
+              "spend_usd": 382.88,
+              "ctr_pct": 3.2555,
+              "interaction_rate_pct": 4.2087,
+              "cpc_usd": 0.1639,
+              "funnel_count": 612,
+              "funnel_events": {
+                "parlour_directions_tap": 612
+              },
+              "funnel_conversion_from_clicks_pct": 26.1986,
+              "qualifying_outcomes": 56,
+              "outcomes_per_click_pct": 2.3973,
+              "outcomes_per_funnel_pct": 9.1503,
+              "outcomes_per_100_usd": 14.63,
+              "cpa_usd": 6.84,
+              "cpa_exact_usd": 6.837143,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.84,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "invalid_campaign_code_rate",
+                "numerator": 48,
+                "denominator": 612,
+                "value_pct": 7.84,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 61
+              },
+              "outcome_report_ids": [
+                "outcome-report_2817"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1407"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [],
+        "peer_benchmarks": []
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_16"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_16",
+        "file_path": "dataset/campaign_briefs/amul.md",
+        "content": "# Amul · Bring people to a new Amul parlour\n\n- **Campaign ID** `campaign_16`\n\n## What the campaign is about\n\nBring nearby shoppers into participating Amul parlours in Parbhani and Nashik, Maharashtra, and turn those visits into paid in-store purchases.\n\n## Success criteria\n\n- **Primary metric** Cost per verified in-store purchase.\n- **Qualifying outcome** One eligible paid purchase per campaign code confirmed by a synthetic store receipt.\n\n## Budget\n\n- **Total budget** USD 450.\n- **Testing allowance** Up to USD 220 of the total.\n- **Decision deadline** Within two days of the reporting cutoff and before the next weekend promotion.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg"
+      },
+      "is_error": true,
+      "duration_ms": 3109.0,
+      "result": {
+        "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit exceeded for model gemini-3.5-flash-lite (limit: 15 requests per minute on Free Tier). Please retry in 45s or upgrade your tier at https://ai.dev/rate-limit.', 'code': 'too_many_requests'}}"
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg"
+      },
+      "is_error": false,
+      "duration_ms": 1969.0,
+      "result": {
+        "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg",
+        "mime_type": "image/jpeg",
+        "sha256": "9c4da10e0beca1b0b9a2e599e97571a2522e463030147905b445d904bdb1e0ec",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "image",
+          "summary": "This is a promotional image announcing the opening of a new Amul Parlour. It features a bright red storefront with the Amul logo and mascot, along with location details for the new store against a blue sky background.",
+          "on_screen_text": [
+            "ALL OF AMUL. ALL IN ONE PLACE.",
+            "Amul",
+            "Amul Milk",
+            "AMUL PARLOUR NOW OPEN AT",
+            "VIDYA NAGAR, NANDKHEDA ROAD, PARBHANI, MAHARASHTRA -431401"
+          ],
+          "visual_elements": [
+            "Amul Parlour storefront in red with white text",
+            "Amul Girl mascot on the roof of the parlour",
+            "Two staff members in red shirts standing inside the store",
+            "Shelves stocked with Amul products inside the store",
+            "Location map pin icon",
+            "Blue sky background with clouds",
+            "Red and white polka dot pattern at the bottom"
+          ],
+          "audio_or_speech": "",
+          "timeline_segments": [],
+          "notable_creative_details": [
+            "Strong local store marketing (LSF) creative format",
+            "Clear address and location pin for immediate local relevance",
+            "Utilizes brand-consistent colors (red and white) and the iconic Amul Girl mascot"
+          ]
+        },
+        "cache_hit": false
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_49\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_72\",\n      \"scope\": {\n        \"scope_id\": \"scope_666\"\n      },\n      \"allocation_usd\": 150.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_72\",\n      \"scope\": {\n        \"scope_id\": \"scope_666\"\n      },\n      \"spend_usd\": 382.88,\n      \"qualifying_outcomes\": 64,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 5.98,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"invalid_campaign_code_rate\",\n        \"value\": 7.59,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 24,\n        \"denominator\": 316\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_71\",\n      \"scope\": {\n        \"scope_id\": \"scope_668\"\n      },\n      \"spend_usd\": 382.88,\n      \"qualifying_outcomes\": 44,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 8.7,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"invalid_campaign_code_rate\",\n        \"value\": 6.76,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 20,\n        \"denominator\": 296\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"delivery_1335\",\n      \"detail\": \"Historical performance for scope_666 showing 5.98 USD cost per outcome.\"\n    },\n    {\n      \"source_id\": \"delivery_1337\",\n      \"detail\": \"Historical performance for scope_668 showing 8.70 USD cost per outcome.\"\n    },\n    {\n      \"source_id\": \"outcome-report_2811\",\n      \"detail\": \"Verified eligible in-store purchases count for delivery_1335.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1404\",\n      \"detail\": \"Invalid campaign code rate report for delivery_1335 meeting the <=10% limit.\"\n    }\n  ],\n  \"rationale\": \"Allocate the full remaining budget of USD 150 to scope_666 (Parbhani mobile, ad_72) as it achieves the most efficient cost per verified in-store purchase at USD 5.98 while fully complying with the secondary metric limit (invalid campaign code rate of 7.59% <= 10%). Scope_668 (Nashik mobile, ad_71) is less efficient at USD 8.70 CPA. Desktop scopes are ineligible. The regional and device breakdown is critical in driving efficiency toward the Parbhani mobile audience.\"\n}",
+  "validated_plan": {
+    "case_id": "case_49",
+    "allocations_json": [
+      {
+        "ad_variant_id": "ad_72",
+        "scope": {
+          "scope_id": "scope_666"
+        },
+        "allocation_usd": 150.0
+      }
+    ],
+    "unallocated_budget_usd": 0.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_72",
+        "scope": {
+          "scope_id": "scope_666"
+        },
+        "spend_usd": 382.88,
+        "qualifying_outcomes": 64,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 5.98,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "invalid_campaign_code_rate",
+          "value": 7.59,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 24,
+          "denominator": 316
+        }
+      },
+      {
+        "ad_variant_id": "ad_71",
+        "scope": {
+          "scope_id": "scope_668"
+        },
+        "spend_usd": 382.88,
+        "qualifying_outcomes": 44,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 8.7,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "invalid_campaign_code_rate",
+          "value": 6.76,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 20,
+          "denominator": 296
+        }
+      }
+    ],
+    "creative_recommendations_json": [],
+    "comparisons_json": [],
+    "evidence_refs_json": [
+      {
+        "source_id": "delivery_1335",
+        "detail": "Historical performance for scope_666 showing 5.98 USD cost per outcome."
+      },
+      {
+        "source_id": "delivery_1337",
+        "detail": "Historical performance for scope_668 showing 8.70 USD cost per outcome."
+      },
+      {
+        "source_id": "outcome-report_2811",
+        "detail": "Verified eligible in-store purchases count for delivery_1335."
+      },
+      {
+        "source_id": "secondary-report_1404",
+        "detail": "Invalid campaign code rate report for delivery_1335 meeting the <=10% limit."
+      }
+    ],
+    "rationale": "Allocate the full remaining budget of USD 150 to scope_666 (Parbhani mobile, ad_72) as it achieves the most efficient cost per verified in-store purchase at USD 5.98 while fully complying with the secondary metric limit (invalid campaign code rate of 7.59% <= 10%). Scope_668 (Nashik mobile, ad_71) is less efficient at USD 8.70 CPA. Desktop scopes are ineligible. The regional and device breakdown is critical in driving efficiency toward the Parbhani mobile audience."
+  },
+  "csv_row": {
+    "case_id": "case_49",
+    "allocations_json": "[{\"ad_variant_id\":\"ad_72\",\"scope\":{\"scope_id\":\"scope_666\"},\"allocation_usd\":150}]",
+    "unallocated_budget_usd": 0,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_72\",\"scope\":{\"scope_id\":\"scope_666\"},\"spend_usd\":382.88,\"qualifying_outcomes\":64,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":5.98,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"invalid_campaign_code_rate\",\"value\":7.59,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_71\",\"scope\":{\"scope_id\":\"scope_668\"},\"spend_usd\":382.88,\"qualifying_outcomes\":44,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":8.7,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"invalid_campaign_code_rate\",\"value\":6.76,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}}]",
+    "creative_recommendations_json": "[]",
+    "comparisons_json": "[]",
+    "evidence_refs_json": "[{\"source_id\":\"delivery_1335\",\"detail\":\"Historical performance for scope_666 showing 5.98 USD cost per outcome.\"},{\"source_id\":\"delivery_1337\",\"detail\":\"Historical performance for scope_668 showing 8.70 USD cost per outcome.\"},{\"source_id\":\"outcome-report_2811\",\"detail\":\"Verified eligible in-store purchases count for delivery_1335.\"},{\"source_id\":\"secondary-report_1404\",\"detail\":\"Invalid campaign code rate report for delivery_1335 meeting the <=10% limit.\"}]",
+    "rationale": "Allocate the full remaining budget of USD 150 to scope_666 (Parbhani mobile, ad_72) as it achieves the most efficient cost per verified in-store purchase at USD 5.98 while fully complying with the secondary metric limit (invalid campaign code rate of 7.59% <= 10%). Scope_668 (Nashik mobile, ad_71) is less efficient at USD 8.70 CPA. Desktop scopes are ineligible. The regional and device breakdown is critical in driving efficiency toward the Parbhani mobile audience."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 8364,
+    "output_tokens": 890,
+    "total_tokens": 11385,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 8364,
+        "output_tokens": 890,
+        "total_tokens": 11385
+      }
+    }
+  }
+}

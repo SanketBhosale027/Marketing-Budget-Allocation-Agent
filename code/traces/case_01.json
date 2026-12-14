@@ -1,0 +1,1979 @@
+{
+  "case_id": "case_01",
+  "campaign_id": "campaign_03",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:13:29.550615+00:00",
+  "request_row": {
+    "case_id": "case_01",
+    "campaign_id": "campaign_03",
+    "question": "Boston's cheaper Starbucks video is on the booking list and Seattle has a video and a text ad under review. Divide the $180 using the completed Boston comparison and the Seattle reports visible at cutoff. Explain why the pending Seattle text result cannot change today's booking, then propose a single opening-shot test with a timestamp. Count one first paid app order per new customer after an ad-attributed install, once a participating store fulfills it.",
+    "as_of": "2026-06-05",
+    "decision_deadline": "2026-06-07",
+    "budget_usd": "180.0",
+    "objective": "cost_per_outcome",
+    "success_event": "first_fulfilled_attributed_app_order",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "seven_day_uninstall_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "10.0"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_01\",\n  \"campaign_id\": \"campaign_03\",\n  \"question\": \"Boston's cheaper Starbucks video is on the booking list and Seattle has a video and a text ad under review. Divide the $180 using the completed Boston comparison and the Seattle reports visible at cutoff. Explain why the pending Seattle text result cannot change today's booking, then propose a single opening-shot test with a timestamp. Count one first paid app order per new customer after an ad-attributed install, once a participating store fulfills it.\",\n  \"as_of\": \"2026-06-05\",\n  \"decision_deadline\": \"2026-06-07\",\n  \"budget_usd\": \"180.0\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"first_fulfilled_attributed_app_order\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"seven_day_uninstall_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"10.0\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# Starbucks · From ad click to first app order\n\n- **Campaign ID** `campaign_03`\n\n## What the campaign is about\n\nGet adults with iPhones in Seattle and Boston to install the Starbucks app for the first time and place an order at a participating store. The campaign focuses on the convenience of mobile ordering and the benefits of Starbucks Rewards.\n\n## Success criteria\n\n- **Primary metric** Cost per first fulfilled in-app order from an attributed new install. Count each new customer once and exclude canceled, refunded and duplicate orders. Compare spend and orders from the same cohorts whose attribution and fulfillment windows have settled.\n- **Qualifying outcome** A person clicks the ad, installs the app for the first time within 24 hours, and places their first paid in-app order within 48 hours of that install. The order must be fulfilled at a participating store. These are the exercise’s attribution windows.\n\n## Budget\n\n- **Total budget** USD 580.\n- **Testing allowance** Up to USD 280 of the total.\n- **Decision deadline** Within 48 hours of the reporting cutoff.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"sample_marketing_requests.csv\", \"case_id\": \"case_01\", \"campaign_id\": \"campaign_03\", \"question\": \"Boston's cheaper Starbucks video is on the booking list and Seattle has a video and a text ad under review. Divide the $180 using the completed Boston comparison and the Seattle reports visible at cutoff. Explain why the pending Seattle text result cannot change today's booking, then propose a single opening-shot test with a timestamp. Count one first paid app order per new customer after an ad-attributed install, once a participating store fulfills it.\", \"as_of\": \"2026-06-05\", \"decision_deadline\": \"2026-06-07\", \"budget_usd\": 180.0, \"objective\": \"cost_per_outcome\", \"success_event\": \"first_fulfilled_attributed_app_order\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"seven_day_uninstall_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 10.0}, \"scopes\": [{\"scope_id\": \"scope_110\", \"case_id\": \"case_01\", \"country\": \"US\", \"region\": \"Boston\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": null, \"age_band\": \"18+\", \"eligible\": 1, \"max_spend_usd\": 70.0}, {\"scope_id\": \"scope_29\", \"case_id\": \"case_01\", \"country\": \"US\", \"region\": \"Seattle\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": null, \"age_band\": \"18+\", \"eligible\": 1, \"max_spend_usd\": 110.0}], \"ads\": [{\"ad_id\": \"ad_12\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.\", \"cta\": \"Install Now\", \"media_path\": \"\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_13\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.\", \"cta\": \"Install Now\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_14\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Order ahead in the Starbucks app, pay the way you prefer, and earn Starbucks Rewards on eligible orders.\", \"cta\": \"Install Now\", \"media_path\": \"media/starbucks/payment-and-rewards-1154833236943632.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_146\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Choose a pickup time in the Starbucks app before you leave.\\nOn a tight break? Order in the Starbucks app and choose a pickup time at a participating store.\", \"cta\": \"Install Now\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_15\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Need a coffee break? We've got you. Order in the app and pick the time that works for you.\", \"cta\": \"Install Now\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_16\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Order in the app and pay your way: App, cash or card. Whatever you use, you earn Rewards. 🤩\", \"cta\": \"Install Now\", \"media_path\": \"media/starbucks/payment-and-rewards-1154833236943632.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_17\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.\", \"cta\": null, \"media_path\": \"media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg\", \"ad_source\": \"peer\", \"brand\": \"Dunkin’\"}, {\"ad_id\": \"ad_192\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Order in the Starbucks app and choose a pickup time at a participating store.\", \"cta\": \"Learn More\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}, {\"ad_id\": \"ad_193\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Order in the Starbucks app and choose a pickup time at a participating store.\", \"cta\": \"Install Now\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Starbucks\"}], \"ad_limits\": [{\"limit_id\": \"ad-limit_01\", \"scope_id\": \"scope_110\", \"ad_id\": \"ad_12\", \"max_spend_usd\": 55.0, \"remaining_capacity\": 12, \"effective_on\": \"2026-06-05\", \"reported_on\": \"2026-06-05\", \"reason\": \"Boston operations cleared up to $55 of additional spend for this placement and variant.\"}], \"deliveries\": [{\"delivery_id\": \"delivery_01\", \"scope_id\": \"scope_110\", \"delivery_date\": \"2026-05-26\", \"impressions\": 6400, \"clicks\": 168, \"interactions\": 245, \"video_starts\": 1040, \"spend_usd\": 72.0, \"ad_id\": \"ad_13\", \"outcomes\": [{\"report_id\": \"outcome-report_01\", \"delivery_id\": \"delivery_01\", \"event\": \"attributed_new_install\", \"stage\": \"funnel\", \"count\": 25, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_02\", \"delivery_id\": \"delivery_01\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 12, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_01\", \"delivery_id\": \"delivery_01\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 3, \"denominator\": 25, \"window_days\": 7, \"reported_on\": \"2026-06-03\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_01\"], \"impressions\": 6400, \"clicks\": 168, \"interactions\": 245, \"video_starts\": 1040, \"spend_usd\": 72.0, \"ctr_pct\": 2.625, \"interaction_rate_pct\": 3.8281, \"cpc_usd\": 0.4286, \"funnel_count\": 25, \"funnel_events\": {\"attributed_new_install\": 25}, \"funnel_conversion_from_clicks_pct\": 14.881, \"qualifying_outcomes\": 12, \"outcomes_per_click_pct\": 7.1429, \"outcomes_per_funnel_pct\": 48.0, \"outcomes_per_100_usd\": 16.67, \"cpa_usd\": 6.0, \"cpa_exact_usd\": 6.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 3, \"denominator\": 25, \"value_pct\": 12.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": false, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_02\"], \"secondary_report_ids\": [\"secondary-report_01\"]}}, {\"delivery_id\": \"delivery_02\", \"scope_id\": \"scope_110\", \"delivery_date\": \"2026-05-26\", \"impressions\": 6400, \"clicks\": 132, \"interactions\": 164, \"video_starts\": null, \"spend_usd\": 72.0, \"ad_id\": \"ad_12\", \"outcomes\": [{\"report_id\": \"outcome-report_03\", \"delivery_id\": \"delivery_02\", \"event\": \"attributed_new_install\", \"stage\": \"funnel\", \"count\": 25, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_04\", \"delivery_id\": \"delivery_02\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 8, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_02\", \"delivery_id\": \"delivery_02\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 25, \"window_days\": 7, \"reported_on\": \"2026-06-03\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_02\"], \"impressions\": 6400, \"clicks\": 132, \"interactions\": 164, \"video_starts\": null, \"spend_usd\": 72.0, \"ctr_pct\": 2.0625, \"interaction_rate_pct\": 2.5625, \"cpc_usd\": 0.5455, \"funnel_count\": 25, \"funnel_events\": {\"attributed_new_install\": 25}, \"funnel_conversion_from_clicks_pct\": 18.9394, \"qualifying_outcomes\": 8, \"outcomes_per_click_pct\": 6.0606, \"outcomes_per_funnel_pct\": 32.0, \"outcomes_per_100_usd\": 11.11, \"cpa_usd\": 9.0, \"cpa_exact_usd\": 9.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 9.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 25, \"value_pct\": 4.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_04\"], \"secondary_report_ids\": [\"secondary-report_02\"]}}, {\"delivery_id\": \"delivery_03\", \"scope_id\": \"scope_29\", \"delivery_date\": \"2026-05-27\", \"impressions\": 7550, \"clicks\": 193, \"interactions\": 271, \"video_starts\": 1180, \"spend_usd\": 90.0, \"ad_id\": \"ad_13\", \"outcomes\": [{\"report_id\": \"outcome-report_05\", \"delivery_id\": \"delivery_03\", \"event\": \"attributed_new_install\", \"stage\": \"funnel\", \"count\": 30, \"reported_on\": \"2026-05-30\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_06\", \"delivery_id\": \"delivery_03\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 15, \"reported_on\": \"2026-05-30\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_03\", \"delivery_id\": \"delivery_03\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 30, \"window_days\": 7, \"reported_on\": \"2026-06-04\", \"settles_on\": null}], \"video_segments\": [{\"segment_report_id\": \"video-segment_01\", \"delivery_id\": \"delivery_03\", \"segment_start_ms\": 0, \"segment_end_ms\": 3000, \"playbacks_at_start\": 1180, \"playbacks_at_end\": 690, \"cta_clicks\": 14, \"reported_on\": \"2026-05-28\", \"timestamp_range\": \"00:00–00:03\", \"retention_pct\": 58.47, \"cta_rate_per_start_pct\": 1.19}, {\"segment_report_id\": \"video-segment_02\", \"delivery_id\": \"delivery_03\", \"segment_start_ms\": 3000, \"segment_end_ms\": 4000, \"playbacks_at_start\": 690, \"playbacks_at_end\": 580, \"cta_clicks\": 36, \"reported_on\": \"2026-05-28\", \"timestamp_range\": \"00:03–00:04\", \"retention_pct\": 84.06, \"cta_rate_per_start_pct\": 5.22}, {\"segment_report_id\": \"video-segment_471\", \"delivery_id\": \"delivery_03\", \"segment_start_ms\": 4000, \"segment_end_ms\": 7800, \"playbacks_at_start\": 580, \"playbacks_at_end\": 431, \"cta_clicks\": 15, \"reported_on\": \"2026-05-28\", \"timestamp_range\": \"00:04–00:08\", \"retention_pct\": 74.31, \"cta_rate_per_start_pct\": 2.59}, {\"segment_report_id\": \"video-segment_472\", \"delivery_id\": \"delivery_03\", \"segment_start_ms\": 7800, \"segment_end_ms\": 10005, \"playbacks_at_start\": 431, \"playbacks_at_end\": 375, \"cta_clicks\": 8, \"reported_on\": \"2026-05-28\", \"timestamp_range\": \"00:08–00:10\", \"retention_pct\": 87.01, \"cta_rate_per_start_pct\": 1.86}], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_03\"], \"impressions\": 7550, \"clicks\": 193, \"interactions\": 271, \"video_starts\": 1180, \"spend_usd\": 90.0, \"ctr_pct\": 2.5563, \"interaction_rate_pct\": 3.5894, \"cpc_usd\": 0.4663, \"funnel_count\": 30, \"funnel_events\": {\"attributed_new_install\": 30}, \"funnel_conversion_from_clicks_pct\": 15.544, \"qualifying_outcomes\": 15, \"outcomes_per_click_pct\": 7.772, \"outcomes_per_funnel_pct\": 50.0, \"outcomes_per_100_usd\": 16.67, \"cpa_usd\": 6.0, \"cpa_exact_usd\": 6.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 30, \"value_pct\": 3.33, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 3}, \"outcome_report_ids\": [\"outcome-report_06\"], \"secondary_report_ids\": [\"secondary-report_03\"]}}, {\"delivery_id\": \"delivery_04\", \"scope_id\": \"scope_29\", \"delivery_date\": \"2026-05-31\", \"impressions\": 7430, \"clicks\": 151, \"interactions\": 184, \"video_starts\": null, \"spend_usd\": 90.0, \"ad_id\": \"ad_12\", \"outcomes\": [{\"report_id\": \"outcome-report_07\", \"delivery_id\": \"delivery_04\", \"event\": \"attributed_new_install\", \"stage\": \"funnel\", \"count\": 28, \"reported_on\": \"2026-06-03\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_08\", \"delivery_id\": \"delivery_04\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 9, \"reported_on\": \"2026-06-03\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_04\", \"delivery_id\": \"delivery_04\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": null, \"denominator\": 28, \"window_days\": 7, \"reported_on\": \"2026-06-05\", \"settles_on\": \"2026-06-08\"}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_04\"], \"impressions\": 7430, \"clicks\": 151, \"interactions\": 184, \"video_starts\": null, \"spend_usd\": 90.0, \"ctr_pct\": 2.0323, \"interaction_rate_pct\": 2.4764, \"cpc_usd\": 0.596, \"funnel_count\": 28, \"funnel_events\": {\"attributed_new_install\": 28}, \"funnel_conversion_from_clicks_pct\": 18.543, \"qualifying_outcomes\": 9, \"outcomes_per_click_pct\": 5.9603, \"outcomes_per_funnel_pct\": 32.1429, \"outcomes_per_100_usd\": 10.0, \"cpa_usd\": 10.0, \"cpa_exact_usd\": 10.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 10.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": null, \"denominator\": 28, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"pending\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_08\"], \"secondary_report_ids\": [\"secondary-report_04\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_110\", \"ad_variant_id\": \"ad_12\", \"eligible_scope\": true, \"region\": \"Boston\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 70.0, \"ad_limits\": [{\"limit_id\": \"ad-limit_01\", \"scope_id\": \"scope_110\", \"ad_id\": \"ad_12\", \"max_spend_usd\": 55.0, \"remaining_capacity\": 12, \"effective_on\": \"2026-06-05\", \"reported_on\": \"2026-06-05\", \"reason\": \"Boston operations cleared up to $55 of additional spend for this placement and variant.\"}], \"effective_max_spend_usd\": 55.0, \"ad_source\": \"campaign\", \"brand\": \"Starbucks\", \"media_path\": \"\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_02\"], \"impressions\": 6400, \"clicks\": 132, \"interactions\": 164, \"video_starts\": null, \"spend_usd\": 72.0, \"ctr_pct\": 2.0625, \"interaction_rate_pct\": 2.5625, \"cpc_usd\": 0.5455, \"funnel_count\": 25, \"funnel_events\": {\"attributed_new_install\": 25}, \"funnel_conversion_from_clicks_pct\": 18.9394, \"qualifying_outcomes\": 8, \"outcomes_per_click_pct\": 6.0606, \"outcomes_per_funnel_pct\": 32.0, \"outcomes_per_100_usd\": 11.11, \"cpa_usd\": 9.0, \"cpa_exact_usd\": 9.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 9.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 25, \"value_pct\": 4.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_04\"], \"secondary_report_ids\": [\"secondary-report_02\"]}}, {\"scope_id\": \"scope_110\", \"ad_variant_id\": \"ad_13\", \"eligible_scope\": true, \"region\": \"Boston\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 70.0, \"ad_limits\": [], \"effective_max_spend_usd\": 70.0, \"ad_source\": \"campaign\", \"brand\": \"Starbucks\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_01\"], \"impressions\": 6400, \"clicks\": 168, \"interactions\": 245, \"video_starts\": 1040, \"spend_usd\": 72.0, \"ctr_pct\": 2.625, \"interaction_rate_pct\": 3.8281, \"cpc_usd\": 0.4286, \"funnel_count\": 25, \"funnel_events\": {\"attributed_new_install\": 25}, \"funnel_conversion_from_clicks_pct\": 14.881, \"qualifying_outcomes\": 12, \"outcomes_per_click_pct\": 7.1429, \"outcomes_per_funnel_pct\": 48.0, \"outcomes_per_100_usd\": 16.67, \"cpa_usd\": 6.0, \"cpa_exact_usd\": 6.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 3, \"denominator\": 25, \"value_pct\": 12.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": false, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_02\"], \"secondary_report_ids\": [\"secondary-report_01\"]}}, {\"scope_id\": \"scope_29\", \"ad_variant_id\": \"ad_12\", \"eligible_scope\": true, \"region\": \"Seattle\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 110.0, \"ad_limits\": [], \"effective_max_spend_usd\": 110.0, \"ad_source\": \"campaign\", \"brand\": \"Starbucks\", \"media_path\": \"\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_04\"], \"impressions\": 7430, \"clicks\": 151, \"interactions\": 184, \"video_starts\": null, \"spend_usd\": 90.0, \"ctr_pct\": 2.0323, \"interaction_rate_pct\": 2.4764, \"cpc_usd\": 0.596, \"funnel_count\": 28, \"funnel_events\": {\"attributed_new_install\": 28}, \"funnel_conversion_from_clicks_pct\": 18.543, \"qualifying_outcomes\": 9, \"outcomes_per_click_pct\": 5.9603, \"outcomes_per_funnel_pct\": 32.1429, \"outcomes_per_100_usd\": 10.0, \"cpa_usd\": 10.0, \"cpa_exact_usd\": 10.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 10.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": null, \"denominator\": 28, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"pending\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_08\"], \"secondary_report_ids\": [\"secondary-report_04\"]}}, {\"scope_id\": \"scope_29\", \"ad_variant_id\": \"ad_13\", \"eligible_scope\": true, \"region\": \"Seattle\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 110.0, \"ad_limits\": [], \"effective_max_spend_usd\": 110.0, \"ad_source\": \"campaign\", \"brand\": \"Starbucks\", \"media_path\": \"media/starbucks/scheduled-pickup-1094349916323568.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_03\"], \"impressions\": 7550, \"clicks\": 193, \"interactions\": 271, \"video_starts\": 1180, \"spend_usd\": 90.0, \"ctr_pct\": 2.5563, \"interaction_rate_pct\": 3.5894, \"cpc_usd\": 0.4663, \"funnel_count\": 30, \"funnel_events\": {\"attributed_new_install\": 30}, \"funnel_conversion_from_clicks_pct\": 15.544, \"qualifying_outcomes\": 15, \"outcomes_per_click_pct\": 7.772, \"outcomes_per_funnel_pct\": 50.0, \"outcomes_per_100_usd\": 16.67, \"cpa_usd\": 6.0, \"cpa_exact_usd\": 6.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 30, \"value_pct\": 3.33, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 3}, \"outcome_report_ids\": [\"outcome-report_06\"], \"secondary_report_ids\": [\"secondary-report_03\"]}}], \"ab_tests\": [{\"comparison_id\": \"ab-test_01\", \"reported_on\": \"2026-06-03\", \"arms\": [{\"arm_id\": \"arm_01\", \"ad_variant_ids\": [\"ad_13\"], \"scope_ids\": [\"scope_110\"], \"assignment_method\": \"Arm A drew its control group at random from “new eligible iPhone customers”. Starbucks ran this ad in Boston on 2026-05-26.\", \"changed_element\": \"This is the Starbucks control in Boston. The caption opens with “On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.” The button reads “Install Now”. Arm B contains the change. The attachment changed from video to text only.\", \"held_fixed\": \"Both arms shared copy, CTA label, offer, audience, placement, delivery dates, and total arm spend. The Starbucks control ran on Facebook feed in Boston on 2026-05-26.\", \"calculated_metrics\": {\"delivery_ids\": [\"delivery_01\"], \"impressions\": 6400, \"clicks\": 168, \"interactions\": 245, \"video_starts\": 1040, \"spend_usd\": 72.0, \"ctr_pct\": 2.625, \"interaction_rate_pct\": 3.8281, \"cpc_usd\": 0.4286, \"funnel_count\": 25, \"funnel_events\": {\"attributed_new_install\": 25}, \"funnel_conversion_from_clicks_pct\": 14.881, \"qualifying_outcomes\": 12, \"outcomes_per_click_pct\": 7.1429, \"outcomes_per_funnel_pct\": 48.0, \"outcomes_per_100_usd\": 16.67, \"cpa_usd\": 6.0, \"cpa_exact_usd\": 6.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 3, \"denominator\": 25, \"value_pct\": 12.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": false, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_02\"], \"secondary_report_ids\": [\"secondary-report_01\"]}}, {\"arm_id\": \"arm_02\", \"ad_variant_ids\": [\"ad_12\"], \"scope_ids\": [\"scope_110\"], \"assignment_method\": \"Arm B received a randomized share of “new eligible iPhone customers”. Starbucks ran this ad in Boston on 2026-05-26.\", \"changed_element\": \"This is the Starbucks treatment in Boston. The caption opens with “On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.” The button reads “Install Now”. The attachment changed from video to text only.\", \"held_fixed\": \"Both arms shared copy, CTA label, offer, audience, placement, delivery dates, and total arm spend. The Starbucks treatment ran on Facebook feed in Boston on 2026-05-26.\", \"calculated_metrics\": {\"delivery_ids\": [\"delivery_02\"], \"impressions\": 6400, \"clicks\": 132, \"interactions\": 164, \"video_starts\": null, \"spend_usd\": 72.0, \"ctr_pct\": 2.0625, \"interaction_rate_pct\": 2.5625, \"cpc_usd\": 0.5455, \"funnel_count\": 25, \"funnel_events\": {\"attributed_new_install\": 25}, \"funnel_conversion_from_clicks_pct\": 18.9394, \"qualifying_outcomes\": 8, \"outcomes_per_click_pct\": 6.0606, \"outcomes_per_funnel_pct\": 32.0, \"outcomes_per_100_usd\": 11.11, \"cpa_usd\": 9.0, \"cpa_exact_usd\": 9.0, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 9.0, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 1, \"denominator\": 25, \"value_pct\": 4.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 2}, \"outcome_report_ids\": [\"outcome-report_04\"], \"secondary_report_ids\": [\"secondary-report_02\"]}}]}], \"peer_benchmarks\": [{\"ad\": {\"ad_id\": \"ad_17\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.\", \"cta\": null, \"media_path\": \"media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg\", \"ad_source\": \"peer\", \"brand\": \"Dunkin’\"}, \"scope\": {\"scope_id\": \"scope_262\", \"case_id\": null, \"country\": \"US\", \"region\": \"Providence\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_725\", \"scope_id\": \"scope_262\", \"delivery_date\": \"2026-05-25\", \"impressions\": 72900, \"clicks\": 1428, \"interactions\": 1944, \"video_starts\": null, \"spend_usd\": 1058.64, \"ad_id\": \"ad_17\", \"outcomes\": [{\"report_id\": \"outcome-report_1052\", \"delivery_id\": \"delivery_725\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 168, \"reported_on\": \"2026-05-28\", \"settles_on\": null, \"measurement_definition\": \"A first fulfilled order within 48 hours of the attributed new app install.\"}, {\"report_id\": \"outcome-report_1051\", \"delivery_id\": \"delivery_725\", \"event\": \"next_step_started\", \"stage\": \"funnel\", \"count\": 564, \"reported_on\": \"2026-05-28\", \"settles_on\": null, \"measurement_definition\": \"Tracked starts of the next step in the peer exercise.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_587\", \"delivery_id\": \"delivery_725\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 48, \"denominator\": 252, \"window_days\": 7, \"reported_on\": \"2026-06-02\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_725\"], \"impressions\": 72900, \"clicks\": 1428, \"interactions\": 1944, \"video_starts\": null, \"spend_usd\": 1058.64, \"ctr_pct\": 1.9588, \"interaction_rate_pct\": 2.6667, \"cpc_usd\": 0.7413, \"funnel_count\": 564, \"funnel_events\": {\"next_step_started\": 564}, \"funnel_conversion_from_clicks_pct\": 39.4958, \"qualifying_outcomes\": 168, \"outcomes_per_click_pct\": 11.7647, \"outcomes_per_funnel_pct\": 29.7872, \"outcomes_per_100_usd\": 15.87, \"cpa_usd\": 6.3, \"cpa_exact_usd\": 6.301429, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.3, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 48, \"denominator\": 252, \"value_pct\": 19.05, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": false, \"limit_numerator_bound\": 25}, \"outcome_report_ids\": [\"outcome-report_1052\"], \"secondary_report_ids\": [\"secondary-report_587\"]}}}, {\"ad\": {\"ad_id\": \"ad_17\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.\", \"cta\": null, \"media_path\": \"media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg\", \"ad_source\": \"peer\", \"brand\": \"Dunkin’\"}, \"scope\": {\"scope_id\": \"scope_1265\", \"case_id\": null, \"country\": \"US\", \"region\": \"Seattle\", \"audience\": \"New iPhone customers checking the Starbucks Rewards offer\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_2218\", \"scope_id\": \"scope_1265\", \"delivery_date\": \"2026-05-26\", \"impressions\": 37016, \"clicks\": 808, \"interactions\": 1296, \"video_starts\": null, \"spend_usd\": 555.2, \"ad_id\": \"ad_17\", \"outcomes\": [{\"report_id\": \"outcome-report_4661\", \"delivery_id\": \"delivery_2218\", \"event\": \"engagement_interaction\", \"stage\": \"funnel\", \"count\": 1296, \"reported_on\": \"2026-05-27\", \"settles_on\": null, \"measurement_definition\": \"All counted interactions, including clicks and reactions. Reporting window 2026-05-13 through 2026-05-26.\"}, {\"report_id\": \"outcome-report_4662\", \"delivery_id\": \"delivery_2218\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 80, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": \"Dunkin’ campaign outcome. A first fulfilled order within 48 hours of the attributed new app install.\"}], \"secondary_reports\": [], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2218\"], \"impressions\": 37016, \"clicks\": 808, \"interactions\": 1296, \"video_starts\": null, \"spend_usd\": 555.2, \"ctr_pct\": 2.1828, \"interaction_rate_pct\": 3.5012, \"cpc_usd\": 0.6871, \"funnel_count\": 1296, \"funnel_events\": {\"engagement_interaction\": 1296}, \"funnel_conversion_from_clicks_pct\": 160.396, \"qualifying_outcomes\": 80, \"outcomes_per_click_pct\": 9.901, \"outcomes_per_funnel_pct\": 6.1728, \"outcomes_per_100_usd\": 14.41, \"cpa_usd\": 6.94, \"cpa_exact_usd\": 6.94, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.94, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_4662\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_17\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.\", \"cta\": null, \"media_path\": \"media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg\", \"ad_source\": \"peer\", \"brand\": \"Dunkin’\"}, \"scope\": {\"scope_id\": \"scope_1360\", \"case_id\": null, \"country\": \"US\", \"region\": \"Seattle\", \"audience\": \"New iPhone customers checking the Starbucks Rewards offer\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_2348\", \"scope_id\": \"scope_1360\", \"delivery_date\": \"2026-05-26\", \"impressions\": 32242, \"clicks\": 1134, \"interactions\": 1554, \"video_starts\": null, \"spend_usd\": 486.43, \"ad_id\": \"ad_17\", \"outcomes\": [{\"report_id\": \"outcome-report_4931\", \"delivery_id\": \"delivery_2348\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 70, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": \"Dunkin’ campaign outcome. A first fulfilled order within 48 hours of the attributed new app install.\"}, {\"report_id\": \"outcome-report_4930\", \"delivery_id\": \"delivery_2348\", \"event\": \"outbound_click\", \"stage\": \"funnel\", \"count\": 1134, \"reported_on\": \"2026-05-27\", \"settles_on\": null, \"measurement_definition\": \"Paid outbound clicks. Reporting window 2026-05-20 through 2026-05-26.\"}], \"secondary_reports\": [], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2348\"], \"impressions\": 32242, \"clicks\": 1134, \"interactions\": 1554, \"video_starts\": null, \"spend_usd\": 486.43, \"ctr_pct\": 3.5172, \"interaction_rate_pct\": 4.8198, \"cpc_usd\": 0.429, \"funnel_count\": 1134, \"funnel_events\": {\"outbound_click\": 1134}, \"funnel_conversion_from_clicks_pct\": 100.0, \"qualifying_outcomes\": 70, \"outcomes_per_click_pct\": 6.1728, \"outcomes_per_funnel_pct\": 6.1728, \"outcomes_per_100_usd\": 14.39, \"cpa_usd\": 6.95, \"cpa_exact_usd\": 6.949, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.95, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_4931\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_17\", \"campaign_id\": \"campaign_03\", \"ad_copy\": \"Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.\", \"cta\": null, \"media_path\": \"media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg\", \"ad_source\": \"peer\", \"brand\": \"Dunkin’\"}, \"scope\": {\"scope_id\": \"scope_261\", \"case_id\": null, \"country\": \"US\", \"region\": \"Boston\", \"audience\": \"new eligible iPhone customers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_724\", \"scope_id\": \"scope_261\", \"delivery_date\": \"2026-05-26\", \"impressions\": 73965, \"clicks\": 2054, \"interactions\": 2925, \"video_starts\": null, \"spend_usd\": 840.19, \"ad_id\": \"ad_17\", \"outcomes\": [{\"report_id\": \"outcome-report_1050\", \"delivery_id\": \"delivery_724\", \"event\": \"first_fulfilled_attributed_app_order\", \"stage\": \"outcome\", \"count\": 156, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": \"A first fulfilled order within 48 hours of the attributed new app install.\"}, {\"report_id\": \"outcome-report_1049\", \"delivery_id\": \"delivery_724\", \"event\": \"next_step_started\", \"stage\": \"funnel\", \"count\": 572, \"reported_on\": \"2026-05-29\", \"settles_on\": null, \"measurement_definition\": \"Tracked starts of the next step in the peer exercise.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_586\", \"delivery_id\": \"delivery_724\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 13, \"denominator\": 325, \"window_days\": 7, \"reported_on\": \"2026-06-03\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_724\"], \"impressions\": 73965, \"clicks\": 2054, \"interactions\": 2925, \"video_starts\": null, \"spend_usd\": 840.19, \"ctr_pct\": 2.777, \"interaction_rate_pct\": 3.9546, \"cpc_usd\": 0.4091, \"funnel_count\": 572, \"funnel_events\": {\"next_step_started\": 572}, \"funnel_conversion_from_clicks_pct\": 27.8481, \"qualifying_outcomes\": 156, \"outcomes_per_click_pct\": 7.5949, \"outcomes_per_funnel_pct\": 27.2727, \"outcomes_per_100_usd\": 18.57, \"cpa_usd\": 5.39, \"cpa_exact_usd\": 5.385833, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 5.39, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 13, \"denominator\": 325, \"value_pct\": 4.0, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 32}, \"outcome_report_ids\": [\"outcome-report_1050\"], \"secondary_report_ids\": [\"secondary-report_586\"]}}}]}\n\nMedia Inspections (from inspect_media):\n{\"media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg\": {\"media_type\": \"image\", \"summary\": \"A young bearded man is holding a Dunkin' breakfast sandwich in one hand and an iced coffee in the other, about to take a bite. Text overlay indicates he is reviewing Dunkin's six-dollar meal deal.\", \"on_screen_text\": [\"trying Dunkin's $6 Meal Deal\"], \"visual_elements\": [\"Young bearded man with a blue t-shirt and necklace\", \"Dunkin' breakfast sandwich in a paper wrapper\", \"Dunkin' iced coffee cup with an orange straw\", \"Neutral-colored wooden door and wall background\"], \"audio_or_speech\": \"\", \"timeline_segments\": [], \"notable_creative_details\": [\"User-generated content (UGC) style review aesthetic\", \"Clear value proposition displayed prominently upfront ($6 Meal Deal)\", \"Familiar brand products (Dunkin' cup and branded wrapper) clearly visible for instant recognition\"]}, \"media/starbucks/scheduled-pickup-1094349916323568.mp4\": {\"media_type\": \"video\", \"summary\": \"This vertical Starbucks Rewards video ad promotes mobile ordering ahead via the Starbucks app for convenient coffee breaks. It transitions from a smiling customer receiving an iced matcha drink in her car, to a person holding a phone and keys, to a close-up of espresso crema overlaid with a pickup time-scheduling UI, backed by upbeat funky music.\", \"on_screen_text\": [\"STARBUCKS REWARDS\", \"[FUNKY MUSIC]\", \"Coffee break?\", \"Coffee break? We've got you.\", \"Order ahead in the app\", \"Pick the time that works for you\", \"Pickup time\", \"3-6 mins or schedule\", \"ASAP in 3-6 mins\", \"11:10-11:15\", \"11:15-11:20\", \"Download the app and join\", \"At participating stores. Restrictions apply. See starbucks.com/rewards/terms for details.\"], \"visual_elements\": [\"Smiling woman in a green knit sweater inside a vehicle reaching for a drink\", \"Clear Starbucks cup filled with green iced matcha beverage\", \"Person in a blue denim jacket outdoors holding a smartphone and car key fob with green manicured nails\", \"Macro close-up background of bubbling espresso coffee crema\", \"Simulated mobile app pickup scheduling dropdown UI widget\"], \"audio_or_speech\": \"Upbeat funky instrumental music throughout the video (indicated by the on-screen closed caption '[FUNKY MUSIC]'), with no spoken voiceover or dialogue.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:01\", \"visual_action\": \"A smiling woman in a car reaches out to hold an iced green matcha drink in a Starbucks cup.\", \"audio_or_text\": \"Funky music; text appears as 'Coffee break?' and expands to 'Coffee break? We've got you.' beneath 'STARBUCKS REWARDS'.\"}, {\"timestamp_range\": \"00:02-00:03\", \"visual_action\": \"Close-up of a person in a denim jacket outdoors holding a smartphone and car keys.\", \"audio_or_text\": \"Funky music continues; text displays 'Order ahead in the app'.\"}, {\"timestamp_range\": \"00:04-00:06\", \"visual_action\": \"Macro background shot of rich, bubbling espresso crema; an interactive-looking app UI card slides/expands to show pickup time options.\", \"audio_or_text\": \"Funky music continues; text displays 'Pick the time that works for you' with UI showing 'Pickup time', '3-6 mins or schedule', 'ASAP in 3-6 mins', '11:10-11:15', and '11:15-11:20'.\"}, {\"timestamp_range\": \"00:07-00:09\", \"visual_action\": \"The UI card clears, leaving the macro espresso crema background for the closing call to action.\", \"audio_or_text\": \"Funky music continues; legal disclaimer 'At participating stores. Restrictions apply. See starbucks.com/rewards/terms for details.' appears at 00:07, followed by 'Download the app and join' from 00:08 to 00:09.\"}], \"notable_creative_details\": [\"Vertical 9:16 mobile-first aspect ratio optimized for Reels, TikTok, or Stories placements.\", \"Strong color cohesion linking Starbucks brand green across the iced matcha drink, the woman's sweater, her nail polish, and the dark green UI card.\", \"Demonstrates product utility clearly by showing the actual scheduling UI ('ASAP in 3-6 mins' vs. specific 5-minute time slots) over appetizing coffee texture.\", \"Relies purely on text overlays and music with zero voiceover, making it easy to consume sound-off and straightforward to localize for other English-speaking or international markets.\", \"Potential A/B test ideas: test featuring a promotional offer/free drink incentive in the CTA, or swap the iced matcha opener with hot coffee or espresso to match seasonal or audience preferences.\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_01' and sum(allocation_usd) + unallocated_budget_usd == 180.0.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_ChcySXNlYTlqWUl1MzE2OTRQNUk2S3lBbxIXMklzZWE5allJdTMxNjk0UDVJNkt5QW8",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 15019,
+        "output_tokens": 2418,
+        "total_tokens": 21254
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_ChcySXNlYTlqWUl1MzE2OTRQNUk2S3lBbxIXMklzZWE5allJdTMxNjk0UDVJNkt5QW8"
+        ],
+        "created": "2026-12-13T12:13:26Z",
+        "id": "v1_ChcySXNlYTlqWUl1MzE2OTRQNUk2S3lBbxIXMklzZWE5allJdTMxNjk0UDVJNkt5QW8",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_01\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"allocation_usd\": 55.0\n    },\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"allocation_usd\": 110.0\n    }\n  ],\n  \"unallocated_budget_usd\": 15.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"spend_usd\": 72.0,\n      \"qualifying_outcomes\": 12,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 12.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": false,\n        \"numerator\": 3,\n        \"denominator\": 25\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"spend_usd\": 72.0,\n      \"qualifying_outcomes\": 8,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 9.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 4.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 1,\n        \"denominator\": 25\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"spend_usd\": 90.0,\n      \"qualifying_outcomes\": 15,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 3.33,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 1,\n        \"denominator\": 30\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"spend_usd\": 90.0,\n      \"qualifying_outcomes\": 9,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 10.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": null,\n        \"unit\": \"percent\",\n        \"status\": \"pending\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": null,\n        \"numerator\": 0,\n        \"denominator\": 28\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"element\": \"opening shot\",\n      \"proposed_change\": \"Swap the iced matcha drink opening visual with a hot coffee or espresso variant to test engagement and conversion lift.\",\n      \"reference\": \"00:00–00:01\",\n      \"reason\": \"Test if altering the initial hook improves retention and conversion rates.\",\n      \"source_id\": \"video-segment_01\"\n    }\n  ],\n  \"comparisons_json\": [\n    {\n      \"status\": \"analyzed\",\n      \"comparison_id\": \"ab-test_01\",\n      \"arms\": [\n        \"arm_01\",\n        \"arm_02\"\n      ],\n      \"varied\": [\n        \"media_path\"\n      ],\n      \"held_fixed\": [\n        \"copy\",\n        \"cta\",\n        \"offer\",\n        \"audience\",\n        \"placement\",\n        \"delivery dates\",\n        \"total arm spend\"\n      ],\n      \"finding\": \"Arm A (video ad_13) achieved a lower CPA ($6.00 vs $9.00) but failed the secondary uninstall rate limit (12.0% > 10.0%). Arm B (text ad_12) met the secondary limit (4.0% <= 10.0%) with a $9.00 CPA.\",\n      \"decision_rule\": null,\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    },\n    {\n      \"status\": \"proposed\",\n      \"comparison_id\": null,\n      \"arms\": [\n        \"arm_a\",\n        \"arm_b\"\n      ],\n      \"varied\": [\n        \"opening shot\"\n      ],\n      \"held_fixed\": [\n        \"audio\",\n        \"CTA\",\n        \"copy\",\n        \"duration\"\n      ],\n      \"finding\": null,\n      \"decision_rule\": \"Compare CPA and 7-day uninstall rate after the 7-day window settles by 2026-06-07.\",\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    }\n  ],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_01\",\n      \"detail\": \"Campaign request parameters and budget.\"\n    },\n    {\n      \"source_id\": \"scope_110\",\n      \"detail\": \"Boston scope definition and max spend.\"\n    },\n    {\n      \"source_id\": \"scope_29\",\n      \"detail\": \"Seattle scope definition and max spend.\"\n    },\n    {\n      \"source_id\": \"ad-limit_01\",\n      \"detail\": \"Boston ad limit restriction ($55 max spend for ad_12).\"\n    },\n    {\n      \"source_id\": \"delivery_01\",\n      \"detail\": \"Boston video ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_02\",\n      \"detail\": \"Boston text ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_03\",\n      \"detail\": \"Seattle video ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_04\",\n      \"detail\": \"Seattle text ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"outcome-report_02\",\n      \"detail\": \"Boston video outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_04\",\n      \"detail\": \"Boston text outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_06\",\n      \"detail\": \"Seattle video outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_08\",\n      \"detail\": \"Seattle text outcome report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_01\",\n      \"detail\": \"Boston video uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_02\",\n      \"detail\": \"Boston text uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_03\",\n      \"detail\": \"Seattle video uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_04\",\n      \"detail\": \"Seattle text uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"ab-test_01\",\n      \"detail\": \"Completed Boston A/B test comparison.\"\n    },\n    {\n      \"source_id\": \"video-segment_01\",\n      \"detail\": \"Video opening shot timestamp reference.\"\n    }\n  ],\n  \"rationale\": \"In Boston (scope_110), video ad_13 failed the secondary uninstall rate limit (12.0% > 10.0%), making text ad_12 the only compliant option. Accordingly, $55.0 was allocated to ad_12, respecting ad-limit_01. In Seattle (scope_29), video ad_13 is a compliant confirmed option meeting the secondary limit (3.33% <= 10.0%), whereas text ad_12 has a pending secondary metric settling on 2026-06-08 (after the 2026-06-05 cutoff), so ad_12 cannot be funded while a confirmed compliant alternative exists. Therefore, Seattle's ad_13 received the remaining $110.0 up to its scope maximum. The total allocation of $165.0 leaves $15.0 unallocated from the $180.0 budget. A single opening-shot test is proposed for the video ad at timestamp 00:00–00:01.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_01\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"allocation_usd\": 55.0\n    },\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"allocation_usd\": 110.0\n    }\n  ],\n  \"unallocated_budget_usd\": 15.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"spend_usd\": 72.0,\n      \"qualifying_outcomes\": 12,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 12.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": false,\n        \"numerator\": 3,\n        \"denominator\": 25\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"spend_usd\": 72.0,\n      \"qualifying_outcomes\": 8,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 9.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 4.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 1,\n        \"denominator\": 25\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"spend_usd\": 90.0,\n      \"qualifying_outcomes\": 15,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 3.33,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 1,\n        \"denominator\": 30\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"spend_usd\": 90.0,\n      \"qualifying_outcomes\": 9,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 10.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": null,\n        \"unit\": \"percent\",\n        \"status\": \"pending\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": null,\n        \"numerator\": 0,\n        \"denominator\": 28\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"element\": \"opening shot\",\n      \"proposed_change\": \"Swap the iced matcha drink opening visual with a hot coffee or espresso variant to test engagement and conversion lift.\",\n      \"reference\": \"00:00–00:01\",\n      \"reason\": \"Test if altering the initial hook improves retention and conversion rates.\",\n      \"source_id\": \"video-segment_01\"\n    }\n  ],\n  \"comparisons_json\": [\n    {\n      \"status\": \"analyzed\",\n      \"comparison_id\": \"ab-test_01\",\n      \"arms\": [\n        \"arm_01\",\n        \"arm_02\"\n      ],\n      \"varied\": [\n        \"media_path\"\n      ],\n      \"held_fixed\": [\n        \"copy\",\n        \"cta\",\n        \"offer\",\n        \"audience\",\n        \"placement\",\n        \"delivery dates\",\n        \"total arm spend\"\n      ],\n      \"finding\": \"Arm A (video ad_13) achieved a lower CPA ($6.00 vs $9.00) but failed the secondary uninstall rate limit (12.0% > 10.0%). Arm B (text ad_12) met the secondary limit (4.0% <= 10.0%) with a $9.00 CPA.\",\n      \"decision_rule\": null,\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    },\n    {\n      \"status\": \"proposed\",\n      \"comparison_id\": null,\n      \"arms\": [\n        \"arm_a\",\n        \"arm_b\"\n      ],\n      \"varied\": [\n        \"opening shot\"\n      ],\n      \"held_fixed\": [\n        \"audio\",\n        \"CTA\",\n        \"copy\",\n        \"duration\"\n      ],\n      \"finding\": null,\n      \"decision_rule\": \"Compare CPA and 7-day uninstall rate after the 7-day window settles by 2026-06-07.\",\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    }\n  ],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_01\",\n      \"detail\": \"Campaign request parameters and budget.\"\n    },\n    {\n      \"source_id\": \"scope_110\",\n      \"detail\": \"Boston scope definition and max spend.\"\n    },\n    {\n      \"source_id\": \"scope_29\",\n      \"detail\": \"Seattle scope definition and max spend.\"\n    },\n    {\n      \"source_id\": \"ad-limit_01\",\n      \"detail\": \"Boston ad limit restriction ($55 max spend for ad_12).\"\n    },\n    {\n      \"source_id\": \"delivery_01\",\n      \"detail\": \"Boston video ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_02\",\n      \"detail\": \"Boston text ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_03\",\n      \"detail\": \"Seattle video ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_04\",\n      \"detail\": \"Seattle text ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"outcome-report_02\",\n      \"detail\": \"Boston video outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_04\",\n      \"detail\": \"Boston text outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_06\",\n      \"detail\": \"Seattle video outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_08\",\n      \"detail\": \"Seattle text outcome report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_01\",\n      \"detail\": \"Boston video uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_02\",\n      \"detail\": \"Boston text uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_03\",\n      \"detail\": \"Seattle video uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_04\",\n      \"detail\": \"Seattle text uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"ab-test_01\",\n      \"detail\": \"Completed Boston A/B test comparison.\"\n    },\n    {\n      \"source_id\": \"video-segment_01\",\n      \"detail\": \"Video opening shot timestamp reference.\"\n    }\n  ],\n  \"rationale\": \"In Boston (scope_110), video ad_13 failed the secondary uninstall rate limit (12.0% > 10.0%), making text ad_12 the only compliant option. Accordingly, $55.0 was allocated to ad_12, respecting ad-limit_01. In Seattle (scope_29), video ad_13 is a compliant confirmed option meeting the secondary limit (3.33% <= 10.0%), whereas text ad_12 has a pending secondary metric settling on 2026-06-08 (after the 2026-06-05 cutoff), so ad_12 cannot be funded while a confirmed compliant alternative exists. Therefore, Seattle's ad_13 received the remaining $110.0 up to its scope maximum. The total allocation of $165.0 leaves $15.0 unallocated from the $180.0 budget. A single opening-shot test is proposed for the video ad at timestamp 00:00–00:01.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:13:26Z",
+        "usage": {
+          "initial_input_tokens": 15019,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 15019
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 15019,
+          "total_output_tokens": 2418,
+          "total_thought_tokens": 3817,
+          "total_tokens": 21254,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_01"
+      },
+      "is_error": false,
+      "duration_ms": 16.0,
+      "result": {
+        "request": {
+          "source_file": "sample_marketing_requests.csv",
+          "case_id": "case_01",
+          "campaign_id": "campaign_03",
+          "question": "Boston's cheaper Starbucks video is on the booking list and Seattle has a video and a text ad under review. Divide the $180 using the completed Boston comparison and the Seattle reports visible at cutoff. Explain why the pending Seattle text result cannot change today's booking, then propose a single opening-shot test with a timestamp. Count one first paid app order per new customer after an ad-attributed install, once a participating store fulfills it.",
+          "as_of": "2026-06-05",
+          "decision_deadline": "2026-06-07",
+          "budget_usd": 180.0,
+          "objective": "cost_per_outcome",
+          "success_event": "first_fulfilled_attributed_app_order",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "seven_day_uninstall_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 10.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_110",
+            "case_id": "case_01",
+            "country": "US",
+            "region": "Boston",
+            "audience": "new eligible iPhone customers",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": null,
+            "age_band": "18+",
+            "eligible": 1,
+            "max_spend_usd": 70.0
+          },
+          {
+            "scope_id": "scope_29",
+            "case_id": "case_01",
+            "country": "US",
+            "region": "Seattle",
+            "audience": "new eligible iPhone customers",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": null,
+            "age_band": "18+",
+            "eligible": 1,
+            "max_spend_usd": 110.0
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_12",
+            "campaign_id": "campaign_03",
+            "ad_copy": "On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.",
+            "cta": "Install Now",
+            "media_path": "",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_13",
+            "campaign_id": "campaign_03",
+            "ad_copy": "On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.",
+            "cta": "Install Now",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_14",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Order ahead in the Starbucks app, pay the way you prefer, and earn Starbucks Rewards on eligible orders.",
+            "cta": "Install Now",
+            "media_path": "media/starbucks/payment-and-rewards-1154833236943632.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_146",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Choose a pickup time in the Starbucks app before you leave.\nOn a tight break? Order in the Starbucks app and choose a pickup time at a participating store.",
+            "cta": "Install Now",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_15",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Need a coffee break? We've got you. Order in the app and pick the time that works for you.",
+            "cta": "Install Now",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_16",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Order in the app and pay your way: App, cash or card. Whatever you use, you earn Rewards. 🤩",
+            "cta": "Install Now",
+            "media_path": "media/starbucks/payment-and-rewards-1154833236943632.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_17",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.",
+            "cta": null,
+            "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+            "ad_source": "peer",
+            "brand": "Dunkin’"
+          },
+          {
+            "ad_id": "ad_192",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Order in the Starbucks app and choose a pickup time at a participating store.",
+            "cta": "Learn More",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          },
+          {
+            "ad_id": "ad_193",
+            "campaign_id": "campaign_03",
+            "ad_copy": "Order in the Starbucks app and choose a pickup time at a participating store.",
+            "cta": "Install Now",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "ad_source": "campaign",
+            "brand": "Starbucks"
+          }
+        ],
+        "ad_limits": [
+          {
+            "limit_id": "ad-limit_01",
+            "scope_id": "scope_110",
+            "ad_id": "ad_12",
+            "max_spend_usd": 55.0,
+            "remaining_capacity": 12,
+            "effective_on": "2026-06-05",
+            "reported_on": "2026-06-05",
+            "reason": "Boston operations cleared up to $55 of additional spend for this placement and variant."
+          }
+        ],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_01",
+            "scope_id": "scope_110",
+            "delivery_date": "2026-05-26",
+            "impressions": 6400,
+            "clicks": 168,
+            "interactions": 245,
+            "video_starts": 1040,
+            "spend_usd": 72.0,
+            "ad_id": "ad_13",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_01",
+                "delivery_id": "delivery_01",
+                "event": "attributed_new_install",
+                "stage": "funnel",
+                "count": 25,
+                "reported_on": "2026-05-29",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_02",
+                "delivery_id": "delivery_01",
+                "event": "first_fulfilled_attributed_app_order",
+                "stage": "outcome",
+                "count": 12,
+                "reported_on": "2026-05-29",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_01",
+                "delivery_id": "delivery_01",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": 3,
+                "denominator": 25,
+                "window_days": 7,
+                "reported_on": "2026-06-03",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_01"
+              ],
+              "impressions": 6400,
+              "clicks": 168,
+              "interactions": 245,
+              "video_starts": 1040,
+              "spend_usd": 72.0,
+              "ctr_pct": 2.625,
+              "interaction_rate_pct": 3.8281,
+              "cpc_usd": 0.4286,
+              "funnel_count": 25,
+              "funnel_events": {
+                "attributed_new_install": 25
+              },
+              "funnel_conversion_from_clicks_pct": 14.881,
+              "qualifying_outcomes": 12,
+              "outcomes_per_click_pct": 7.1429,
+              "outcomes_per_funnel_pct": 48.0,
+              "outcomes_per_100_usd": 16.67,
+              "cpa_usd": 6.0,
+              "cpa_exact_usd": 6.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 3,
+                "denominator": 25,
+                "value_pct": 12.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": false,
+                "limit_numerator_bound": 2
+              },
+              "outcome_report_ids": [
+                "outcome-report_02"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_01"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_02",
+            "scope_id": "scope_110",
+            "delivery_date": "2026-05-26",
+            "impressions": 6400,
+            "clicks": 132,
+            "interactions": 164,
+            "video_starts": null,
+            "spend_usd": 72.0,
+            "ad_id": "ad_12",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_03",
+                "delivery_id": "delivery_02",
+                "event": "attributed_new_install",
+                "stage": "funnel",
+                "count": 25,
+                "reported_on": "2026-05-29",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_04",
+                "delivery_id": "delivery_02",
+                "event": "first_fulfilled_attributed_app_order",
+                "stage": "outcome",
+                "count": 8,
+                "reported_on": "2026-05-29",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_02",
+                "delivery_id": "delivery_02",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": 1,
+                "denominator": 25,
+                "window_days": 7,
+                "reported_on": "2026-06-03",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_02"
+              ],
+              "impressions": 6400,
+              "clicks": 132,
+              "interactions": 164,
+              "video_starts": null,
+              "spend_usd": 72.0,
+              "ctr_pct": 2.0625,
+              "interaction_rate_pct": 2.5625,
+              "cpc_usd": 0.5455,
+              "funnel_count": 25,
+              "funnel_events": {
+                "attributed_new_install": 25
+              },
+              "funnel_conversion_from_clicks_pct": 18.9394,
+              "qualifying_outcomes": 8,
+              "outcomes_per_click_pct": 6.0606,
+              "outcomes_per_funnel_pct": 32.0,
+              "outcomes_per_100_usd": 11.11,
+              "cpa_usd": 9.0,
+              "cpa_exact_usd": 9.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 9.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 1,
+                "denominator": 25,
+                "value_pct": 4.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 2
+              },
+              "outcome_report_ids": [
+                "outcome-report_04"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_02"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_03",
+            "scope_id": "scope_29",
+            "delivery_date": "2026-05-27",
+            "impressions": 7550,
+            "clicks": 193,
+            "interactions": 271,
+            "video_starts": 1180,
+            "spend_usd": 90.0,
+            "ad_id": "ad_13",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_05",
+                "delivery_id": "delivery_03",
+                "event": "attributed_new_install",
+                "stage": "funnel",
+                "count": 30,
+                "reported_on": "2026-05-30",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_06",
+                "delivery_id": "delivery_03",
+                "event": "first_fulfilled_attributed_app_order",
+                "stage": "outcome",
+                "count": 15,
+                "reported_on": "2026-05-30",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_03",
+                "delivery_id": "delivery_03",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": 1,
+                "denominator": 30,
+                "window_days": 7,
+                "reported_on": "2026-06-04",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [
+              {
+                "segment_report_id": "video-segment_01",
+                "delivery_id": "delivery_03",
+                "segment_start_ms": 0,
+                "segment_end_ms": 3000,
+                "playbacks_at_start": 1180,
+                "playbacks_at_end": 690,
+                "cta_clicks": 14,
+                "reported_on": "2026-05-28",
+                "timestamp_range": "00:00–00:03",
+                "retention_pct": 58.47,
+                "cta_rate_per_start_pct": 1.19
+              },
+              {
+                "segment_report_id": "video-segment_02",
+                "delivery_id": "delivery_03",
+                "segment_start_ms": 3000,
+                "segment_end_ms": 4000,
+                "playbacks_at_start": 690,
+                "playbacks_at_end": 580,
+                "cta_clicks": 36,
+                "reported_on": "2026-05-28",
+                "timestamp_range": "00:03–00:04",
+                "retention_pct": 84.06,
+                "cta_rate_per_start_pct": 5.22
+              },
+              {
+                "segment_report_id": "video-segment_471",
+                "delivery_id": "delivery_03",
+                "segment_start_ms": 4000,
+                "segment_end_ms": 7800,
+                "playbacks_at_start": 580,
+                "playbacks_at_end": 431,
+                "cta_clicks": 15,
+                "reported_on": "2026-05-28",
+                "timestamp_range": "00:04–00:08",
+                "retention_pct": 74.31,
+                "cta_rate_per_start_pct": 2.59
+              },
+              {
+                "segment_report_id": "video-segment_472",
+                "delivery_id": "delivery_03",
+                "segment_start_ms": 7800,
+                "segment_end_ms": 10005,
+                "playbacks_at_start": 431,
+                "playbacks_at_end": 375,
+                "cta_clicks": 8,
+                "reported_on": "2026-05-28",
+                "timestamp_range": "00:08–00:10",
+                "retention_pct": 87.01,
+                "cta_rate_per_start_pct": 1.86
+              }
+            ],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_03"
+              ],
+              "impressions": 7550,
+              "clicks": 193,
+              "interactions": 271,
+              "video_starts": 1180,
+              "spend_usd": 90.0,
+              "ctr_pct": 2.5563,
+              "interaction_rate_pct": 3.5894,
+              "cpc_usd": 0.4663,
+              "funnel_count": 30,
+              "funnel_events": {
+                "attributed_new_install": 30
+              },
+              "funnel_conversion_from_clicks_pct": 15.544,
+              "qualifying_outcomes": 15,
+              "outcomes_per_click_pct": 7.772,
+              "outcomes_per_funnel_pct": 50.0,
+              "outcomes_per_100_usd": 16.67,
+              "cpa_usd": 6.0,
+              "cpa_exact_usd": 6.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 1,
+                "denominator": 30,
+                "value_pct": 3.33,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 3
+              },
+              "outcome_report_ids": [
+                "outcome-report_06"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_03"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_04",
+            "scope_id": "scope_29",
+            "delivery_date": "2026-05-31",
+            "impressions": 7430,
+            "clicks": 151,
+            "interactions": 184,
+            "video_starts": null,
+            "spend_usd": 90.0,
+            "ad_id": "ad_12",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_07",
+                "delivery_id": "delivery_04",
+                "event": "attributed_new_install",
+                "stage": "funnel",
+                "count": 28,
+                "reported_on": "2026-06-03",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_08",
+                "delivery_id": "delivery_04",
+                "event": "first_fulfilled_attributed_app_order",
+                "stage": "outcome",
+                "count": 9,
+                "reported_on": "2026-06-03",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_04",
+                "delivery_id": "delivery_04",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": null,
+                "denominator": 28,
+                "window_days": 7,
+                "reported_on": "2026-06-05",
+                "settles_on": "2026-06-08"
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_04"
+              ],
+              "impressions": 7430,
+              "clicks": 151,
+              "interactions": 184,
+              "video_starts": null,
+              "spend_usd": 90.0,
+              "ctr_pct": 2.0323,
+              "interaction_rate_pct": 2.4764,
+              "cpc_usd": 0.596,
+              "funnel_count": 28,
+              "funnel_events": {
+                "attributed_new_install": 28
+              },
+              "funnel_conversion_from_clicks_pct": 18.543,
+              "qualifying_outcomes": 9,
+              "outcomes_per_click_pct": 5.9603,
+              "outcomes_per_funnel_pct": 32.1429,
+              "outcomes_per_100_usd": 10.0,
+              "cpa_usd": 10.0,
+              "cpa_exact_usd": 10.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 10.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": null,
+                "denominator": 28,
+                "value_pct": null,
+                "unit": "percent",
+                "status": "pending",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": null,
+                "limit_numerator_bound": 2
+              },
+              "outcome_report_ids": [
+                "outcome-report_08"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_04"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_110",
+            "ad_variant_id": "ad_12",
+            "eligible_scope": true,
+            "region": "Boston",
+            "audience": "new eligible iPhone customers",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 70.0,
+            "ad_limits": [
+              {
+                "limit_id": "ad-limit_01",
+                "scope_id": "scope_110",
+                "ad_id": "ad_12",
+                "max_spend_usd": 55.0,
+                "remaining_capacity": 12,
+                "effective_on": "2026-06-05",
+                "reported_on": "2026-06-05",
+                "reason": "Boston operations cleared up to $55 of additional spend for this placement and variant."
+              }
+            ],
+            "effective_max_spend_usd": 55.0,
+            "ad_source": "campaign",
+            "brand": "Starbucks",
+            "media_path": "",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_02"
+              ],
+              "impressions": 6400,
+              "clicks": 132,
+              "interactions": 164,
+              "video_starts": null,
+              "spend_usd": 72.0,
+              "ctr_pct": 2.0625,
+              "interaction_rate_pct": 2.5625,
+              "cpc_usd": 0.5455,
+              "funnel_count": 25,
+              "funnel_events": {
+                "attributed_new_install": 25
+              },
+              "funnel_conversion_from_clicks_pct": 18.9394,
+              "qualifying_outcomes": 8,
+              "outcomes_per_click_pct": 6.0606,
+              "outcomes_per_funnel_pct": 32.0,
+              "outcomes_per_100_usd": 11.11,
+              "cpa_usd": 9.0,
+              "cpa_exact_usd": 9.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 9.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 1,
+                "denominator": 25,
+                "value_pct": 4.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 2
+              },
+              "outcome_report_ids": [
+                "outcome-report_04"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_02"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_110",
+            "ad_variant_id": "ad_13",
+            "eligible_scope": true,
+            "region": "Boston",
+            "audience": "new eligible iPhone customers",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 70.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 70.0,
+            "ad_source": "campaign",
+            "brand": "Starbucks",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_01"
+              ],
+              "impressions": 6400,
+              "clicks": 168,
+              "interactions": 245,
+              "video_starts": 1040,
+              "spend_usd": 72.0,
+              "ctr_pct": 2.625,
+              "interaction_rate_pct": 3.8281,
+              "cpc_usd": 0.4286,
+              "funnel_count": 25,
+              "funnel_events": {
+                "attributed_new_install": 25
+              },
+              "funnel_conversion_from_clicks_pct": 14.881,
+              "qualifying_outcomes": 12,
+              "outcomes_per_click_pct": 7.1429,
+              "outcomes_per_funnel_pct": 48.0,
+              "outcomes_per_100_usd": 16.67,
+              "cpa_usd": 6.0,
+              "cpa_exact_usd": 6.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 3,
+                "denominator": 25,
+                "value_pct": 12.0,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": false,
+                "limit_numerator_bound": 2
+              },
+              "outcome_report_ids": [
+                "outcome-report_02"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_01"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_29",
+            "ad_variant_id": "ad_12",
+            "eligible_scope": true,
+            "region": "Seattle",
+            "audience": "new eligible iPhone customers",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 110.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 110.0,
+            "ad_source": "campaign",
+            "brand": "Starbucks",
+            "media_path": "",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_04"
+              ],
+              "impressions": 7430,
+              "clicks": 151,
+              "interactions": 184,
+              "video_starts": null,
+              "spend_usd": 90.0,
+              "ctr_pct": 2.0323,
+              "interaction_rate_pct": 2.4764,
+              "cpc_usd": 0.596,
+              "funnel_count": 28,
+              "funnel_events": {
+                "attributed_new_install": 28
+              },
+              "funnel_conversion_from_clicks_pct": 18.543,
+              "qualifying_outcomes": 9,
+              "outcomes_per_click_pct": 5.9603,
+              "outcomes_per_funnel_pct": 32.1429,
+              "outcomes_per_100_usd": 10.0,
+              "cpa_usd": 10.0,
+              "cpa_exact_usd": 10.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 10.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": null,
+                "denominator": 28,
+                "value_pct": null,
+                "unit": "percent",
+                "status": "pending",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": null,
+                "limit_numerator_bound": 2
+              },
+              "outcome_report_ids": [
+                "outcome-report_08"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_04"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_29",
+            "ad_variant_id": "ad_13",
+            "eligible_scope": true,
+            "region": "Seattle",
+            "audience": "new eligible iPhone customers",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 110.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 110.0,
+            "ad_source": "campaign",
+            "brand": "Starbucks",
+            "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_03"
+              ],
+              "impressions": 7550,
+              "clicks": 193,
+              "interactions": 271,
+              "video_starts": 1180,
+              "spend_usd": 90.0,
+              "ctr_pct": 2.5563,
+              "interaction_rate_pct": 3.5894,
+              "cpc_usd": 0.4663,
+              "funnel_count": 30,
+              "funnel_events": {
+                "attributed_new_install": 30
+              },
+              "funnel_conversion_from_clicks_pct": 15.544,
+              "qualifying_outcomes": 15,
+              "outcomes_per_click_pct": 7.772,
+              "outcomes_per_funnel_pct": 50.0,
+              "outcomes_per_100_usd": 16.67,
+              "cpa_usd": 6.0,
+              "cpa_exact_usd": 6.0,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.0,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 1,
+                "denominator": 30,
+                "value_pct": 3.33,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 3
+              },
+              "outcome_report_ids": [
+                "outcome-report_06"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_03"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [
+          {
+            "comparison_id": "ab-test_01",
+            "reported_on": "2026-06-03",
+            "arms": [
+              {
+                "arm_id": "arm_01",
+                "ad_variant_ids": [
+                  "ad_13"
+                ],
+                "scope_ids": [
+                  "scope_110"
+                ],
+                "assignment_method": "Arm A drew its control group at random from “new eligible iPhone customers”. Starbucks ran this ad in Boston on 2026-05-26.",
+                "changed_element": "This is the Starbucks control in Boston. The caption opens with “On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.” The button reads “Install Now”. Arm B contains the change. The attachment changed from video to text only.",
+                "held_fixed": "Both arms shared copy, CTA label, offer, audience, placement, delivery dates, and total arm spend. The Starbucks control ran on Facebook feed in Boston on 2026-05-26.",
+                "calculated_metrics": {
+                  "delivery_ids": [
+                    "delivery_01"
+                  ],
+                  "impressions": 6400,
+                  "clicks": 168,
+                  "interactions": 245,
+                  "video_starts": 1040,
+                  "spend_usd": 72.0,
+                  "ctr_pct": 2.625,
+                  "interaction_rate_pct": 3.8281,
+                  "cpc_usd": 0.4286,
+                  "funnel_count": 25,
+                  "funnel_events": {
+                    "attributed_new_install": 25
+                  },
+                  "funnel_conversion_from_clicks_pct": 14.881,
+                  "qualifying_outcomes": 12,
+                  "outcomes_per_click_pct": 7.1429,
+                  "outcomes_per_funnel_pct": 48.0,
+                  "outcomes_per_100_usd": 16.67,
+                  "cpa_usd": 6.0,
+                  "cpa_exact_usd": 6.0,
+                  "primary": {
+                    "name": "cost_per_outcome",
+                    "value": 6.0,
+                    "unit": "USD",
+                    "status": "confirmed"
+                  },
+                  "secondary": {
+                    "name": "seven_day_uninstall_rate",
+                    "numerator": 3,
+                    "denominator": 25,
+                    "value_pct": 12.0,
+                    "unit": "percent",
+                    "status": "confirmed",
+                    "operator": "<=",
+                    "limit_pct": 10.0,
+                    "meets_limit": false,
+                    "limit_numerator_bound": 2
+                  },
+                  "outcome_report_ids": [
+                    "outcome-report_02"
+                  ],
+                  "secondary_report_ids": [
+                    "secondary-report_01"
+                  ]
+                }
+              },
+              {
+                "arm_id": "arm_02",
+                "ad_variant_ids": [
+                  "ad_12"
+                ],
+                "scope_ids": [
+                  "scope_110"
+                ],
+                "assignment_method": "Arm B received a randomized share of “new eligible iPhone customers”. Starbucks ran this ad in Boston on 2026-05-26.",
+                "changed_element": "This is the Starbucks treatment in Boston. The caption opens with “On a tight break? Order in the Starbucks app and choose a pickup time at a participating store.” The button reads “Install Now”. The attachment changed from video to text only.",
+                "held_fixed": "Both arms shared copy, CTA label, offer, audience, placement, delivery dates, and total arm spend. The Starbucks treatment ran on Facebook feed in Boston on 2026-05-26.",
+                "calculated_metrics": {
+                  "delivery_ids": [
+                    "delivery_02"
+                  ],
+                  "impressions": 6400,
+                  "clicks": 132,
+                  "interactions": 164,
+                  "video_starts": null,
+                  "spend_usd": 72.0,
+                  "ctr_pct": 2.0625,
+                  "interaction_rate_pct": 2.5625,
+                  "cpc_usd": 0.5455,
+                  "funnel_count": 25,
+                  "funnel_events": {
+                    "attributed_new_install": 25
+                  },
+                  "funnel_conversion_from_clicks_pct": 18.9394,
+                  "qualifying_outcomes": 8,
+                  "outcomes_per_click_pct": 6.0606,
+                  "outcomes_per_funnel_pct": 32.0,
+                  "outcomes_per_100_usd": 11.11,
+                  "cpa_usd": 9.0,
+                  "cpa_exact_usd": 9.0,
+                  "primary": {
+                    "name": "cost_per_outcome",
+                    "value": 9.0,
+                    "unit": "USD",
+                    "status": "confirmed"
+                  },
+                  "secondary": {
+                    "name": "seven_day_uninstall_rate",
+                    "numerator": 1,
+                    "denominator": 25,
+                    "value_pct": 4.0,
+                    "unit": "percent",
+                    "status": "confirmed",
+                    "operator": "<=",
+                    "limit_pct": 10.0,
+                    "meets_limit": true,
+                    "limit_numerator_bound": 2
+                  },
+                  "outcome_report_ids": [
+                    "outcome-report_04"
+                  ],
+                  "secondary_report_ids": [
+                    "secondary-report_02"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "peer_benchmarks": [
+          {
+            "ad": {
+              "ad_id": "ad_17",
+              "campaign_id": "campaign_03",
+              "ad_copy": "Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.",
+              "cta": null,
+              "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+              "ad_source": "peer",
+              "brand": "Dunkin’"
+            },
+            "scope": {
+              "scope_id": "scope_262",
+              "case_id": null,
+              "country": "US",
+              "region": "Providence",
+              "audience": "new eligible iPhone customers",
+              "platform": "Instagram",
+              "channel": "instagram_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_725",
+              "scope_id": "scope_262",
+              "delivery_date": "2026-05-25",
+              "impressions": 72900,
+              "clicks": 1428,
+              "interactions": 1944,
+              "video_starts": null,
+              "spend_usd": 1058.64,
+              "ad_id": "ad_17",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_1052",
+                  "delivery_id": "delivery_725",
+                  "event": "first_fulfilled_attributed_app_order",
+                  "stage": "outcome",
+                  "count": 168,
+                  "reported_on": "2026-05-28",
+                  "settles_on": null,
+                  "measurement_definition": "A first fulfilled order within 48 hours of the attributed new app install."
+                },
+                {
+                  "report_id": "outcome-report_1051",
+                  "delivery_id": "delivery_725",
+                  "event": "next_step_started",
+                  "stage": "funnel",
+                  "count": 564,
+                  "reported_on": "2026-05-28",
+                  "settles_on": null,
+                  "measurement_definition": "Tracked starts of the next step in the peer exercise."
+                }
+              ],
+              "secondary_reports": [
+                {
+                  "report_id": "secondary-report_587",
+                  "delivery_id": "delivery_725",
+                  "metric": "seven_day_uninstall_rate",
+                  "numerator": 48,
+                  "denominator": 252,
+                  "window_days": 7,
+                  "reported_on": "2026-06-02",
+                  "settles_on": null
+                }
+              ],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_725"
+                ],
+                "impressions": 72900,
+                "clicks": 1428,
+                "interactions": 1944,
+                "video_starts": null,
+                "spend_usd": 1058.64,
+                "ctr_pct": 1.9588,
+                "interaction_rate_pct": 2.6667,
+                "cpc_usd": 0.7413,
+                "funnel_count": 564,
+                "funnel_events": {
+                  "next_step_started": 564
+                },
+                "funnel_conversion_from_clicks_pct": 39.4958,
+                "qualifying_outcomes": 168,
+                "outcomes_per_click_pct": 11.7647,
+                "outcomes_per_funnel_pct": 29.7872,
+                "outcomes_per_100_usd": 15.87,
+                "cpa_usd": 6.3,
+                "cpa_exact_usd": 6.301429,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 6.3,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "seven_day_uninstall_rate",
+                  "numerator": 48,
+                  "denominator": 252,
+                  "value_pct": 19.05,
+                  "unit": "percent",
+                  "status": "confirmed",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": false,
+                  "limit_numerator_bound": 25
+                },
+                "outcome_report_ids": [
+                  "outcome-report_1052"
+                ],
+                "secondary_report_ids": [
+                  "secondary-report_587"
+                ]
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_17",
+              "campaign_id": "campaign_03",
+              "ad_copy": "Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.",
+              "cta": null,
+              "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+              "ad_source": "peer",
+              "brand": "Dunkin’"
+            },
+            "scope": {
+              "scope_id": "scope_1265",
+              "case_id": null,
+              "country": "US",
+              "region": "Seattle",
+              "audience": "New iPhone customers checking the Starbucks Rewards offer",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en-US",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_2218",
+              "scope_id": "scope_1265",
+              "delivery_date": "2026-05-26",
+              "impressions": 37016,
+              "clicks": 808,
+              "interactions": 1296,
+              "video_starts": null,
+              "spend_usd": 555.2,
+              "ad_id": "ad_17",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_4661",
+                  "delivery_id": "delivery_2218",
+                  "event": "engagement_interaction",
+                  "stage": "funnel",
+                  "count": 1296,
+                  "reported_on": "2026-05-27",
+                  "settles_on": null,
+                  "measurement_definition": "All counted interactions, including clicks and reactions. Reporting window 2026-05-13 through 2026-05-26."
+                },
+                {
+                  "report_id": "outcome-report_4662",
+                  "delivery_id": "delivery_2218",
+                  "event": "first_fulfilled_attributed_app_order",
+                  "stage": "outcome",
+                  "count": 80,
+                  "reported_on": "2026-05-29",
+                  "settles_on": null,
+                  "measurement_definition": "Dunkin’ campaign outcome. A first fulfilled order within 48 hours of the attributed new app install."
+                }
+              ],
+              "secondary_reports": [],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_2218"
+                ],
+                "impressions": 37016,
+                "clicks": 808,
+                "interactions": 1296,
+                "video_starts": null,
+                "spend_usd": 555.2,
+                "ctr_pct": 2.1828,
+                "interaction_rate_pct": 3.5012,
+                "cpc_usd": 0.6871,
+                "funnel_count": 1296,
+                "funnel_events": {
+                  "engagement_interaction": 1296
+                },
+                "funnel_conversion_from_clicks_pct": 160.396,
+                "qualifying_outcomes": 80,
+                "outcomes_per_click_pct": 9.901,
+                "outcomes_per_funnel_pct": 6.1728,
+                "outcomes_per_100_usd": 14.41,
+                "cpa_usd": 6.94,
+                "cpa_exact_usd": 6.94,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 6.94,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "seven_day_uninstall_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_4662"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_17",
+              "campaign_id": "campaign_03",
+              "ad_copy": "Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.",
+              "cta": null,
+              "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+              "ad_source": "peer",
+              "brand": "Dunkin’"
+            },
+            "scope": {
+              "scope_id": "scope_1360",
+              "case_id": null,
+              "country": "US",
+              "region": "Seattle",
+              "audience": "New iPhone customers checking the Starbucks Rewards offer",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en-US",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_2348",
+              "scope_id": "scope_1360",
+              "delivery_date": "2026-05-26",
+              "impressions": 32242,
+              "clicks": 1134,
+              "interactions": 1554,
+              "video_starts": null,
+              "spend_usd": 486.43,
+              "ad_id": "ad_17",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_4931",
+                  "delivery_id": "delivery_2348",
+                  "event": "first_fulfilled_attributed_app_order",
+                  "stage": "outcome",
+                  "count": 70,
+                  "reported_on": "2026-05-29",
+                  "settles_on": null,
+                  "measurement_definition": "Dunkin’ campaign outcome. A first fulfilled order within 48 hours of the attributed new app install."
+                },
+                {
+                  "report_id": "outcome-report_4930",
+                  "delivery_id": "delivery_2348",
+                  "event": "outbound_click",
+                  "stage": "funnel",
+                  "count": 1134,
+                  "reported_on": "2026-05-27",
+                  "settles_on": null,
+                  "measurement_definition": "Paid outbound clicks. Reporting window 2026-05-20 through 2026-05-26."
+                }
+              ],
+              "secondary_reports": [],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_2348"
+                ],
+                "impressions": 32242,
+                "clicks": 1134,
+                "interactions": 1554,
+                "video_starts": null,
+                "spend_usd": 486.43,
+                "ctr_pct": 3.5172,
+                "interaction_rate_pct": 4.8198,
+                "cpc_usd": 0.429,
+                "funnel_count": 1134,
+                "funnel_events": {
+                  "outbound_click": 1134
+                },
+                "funnel_conversion_from_clicks_pct": 100.0,
+                "qualifying_outcomes": 70,
+                "outcomes_per_click_pct": 6.1728,
+                "outcomes_per_funnel_pct": 6.1728,
+                "outcomes_per_100_usd": 14.39,
+                "cpa_usd": 6.95,
+                "cpa_exact_usd": 6.949,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 6.95,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "seven_day_uninstall_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_4931"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_17",
+              "campaign_id": "campaign_03",
+              "ad_copy": "Everything you want in one breakfast deal: a bacon, egg & cheese, medium coffee, and six hash browns for $6. Only at Dunkin'.",
+              "cta": null,
+              "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+              "ad_source": "peer",
+              "brand": "Dunkin’"
+            },
+            "scope": {
+              "scope_id": "scope_261",
+              "case_id": null,
+              "country": "US",
+              "region": "Boston",
+              "audience": "new eligible iPhone customers",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_724",
+              "scope_id": "scope_261",
+              "delivery_date": "2026-05-26",
+              "impressions": 73965,
+              "clicks": 2054,
+              "interactions": 2925,
+              "video_starts": null,
+              "spend_usd": 840.19,
+              "ad_id": "ad_17",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_1050",
+                  "delivery_id": "delivery_724",
+                  "event": "first_fulfilled_attributed_app_order",
+                  "stage": "outcome",
+                  "count": 156,
+                  "reported_on": "2026-05-29",
+                  "settles_on": null,
+                  "measurement_definition": "A first fulfilled order within 48 hours of the attributed new app install."
+                },
+                {
+                  "report_id": "outcome-report_1049",
+                  "delivery_id": "delivery_724",
+                  "event": "next_step_started",
+                  "stage": "funnel",
+                  "count": 572,
+                  "reported_on": "2026-05-29",
+                  "settles_on": null,
+                  "measurement_definition": "Tracked starts of the next step in the peer exercise."
+                }
+              ],
+              "secondary_reports": [
+                {
+                  "report_id": "secondary-report_586",
+                  "delivery_id": "delivery_724",
+                  "metric": "seven_day_uninstall_rate",
+                  "numerator": 13,
+                  "denominator": 325,
+                  "window_days": 7,
+                  "reported_on": "2026-06-03",
+                  "settles_on": null
+                }
+              ],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_724"
+                ],
+                "impressions": 73965,
+                "clicks": 2054,
+                "interactions": 2925,
+                "video_starts": null,
+                "spend_usd": 840.19,
+                "ctr_pct": 2.777,
+                "interaction_rate_pct": 3.9546,
+                "cpc_usd": 0.4091,
+                "funnel_count": 572,
+                "funnel_events": {
+                  "next_step_started": 572
+                },
+                "funnel_conversion_from_clicks_pct": 27.8481,
+                "qualifying_outcomes": 156,
+                "outcomes_per_click_pct": 7.5949,
+                "outcomes_per_funnel_pct": 27.2727,
+                "outcomes_per_100_usd": 18.57,
+                "cpa_usd": 5.39,
+                "cpa_exact_usd": 5.385833,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 5.39,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "seven_day_uninstall_rate",
+                  "numerator": 13,
+                  "denominator": 325,
+                  "value_pct": 4.0,
+                  "unit": "percent",
+                  "status": "confirmed",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": true,
+                  "limit_numerator_bound": 32
+                },
+                "outcome_report_ids": [
+                  "outcome-report_1050"
+                ],
+                "secondary_report_ids": [
+                  "secondary-report_586"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_03"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_03",
+        "file_path": "dataset/campaign_briefs/starbucks.md",
+        "content": "# Starbucks · From ad click to first app order\n\n- **Campaign ID** `campaign_03`\n\n## What the campaign is about\n\nGet adults with iPhones in Seattle and Boston to install the Starbucks app for the first time and place an order at a participating store. The campaign focuses on the convenience of mobile ordering and the benefits of Starbucks Rewards.\n\n## Success criteria\n\n- **Primary metric** Cost per first fulfilled in-app order from an attributed new install. Count each new customer once and exclude canceled, refunded and duplicate orders. Compare spend and orders from the same cohorts whose attribution and fulfillment windows have settled.\n- **Qualifying outcome** A person clicks the ad, installs the app for the first time within 24 hours, and places their first paid in-app order within 48 hours of that install. The order must be fulfilled at a participating store. These are the exercise’s attribution windows.\n\n## Budget\n\n- **Total budget** USD 580.\n- **Testing allowance** Up to USD 280 of the total.\n- **Decision deadline** Within 48 hours of the reporting cutoff.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg"
+      },
+      "is_error": false,
+      "duration_ms": 3484.0,
+      "result": {
+        "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+        "mime_type": "image/jpeg",
+        "sha256": "83c6a6d2a9d4afcc1fc16e1727ed7c1b2d18167623720097c9c91e581af98d2f",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "image",
+          "summary": "A young bearded man is holding a Dunkin' breakfast sandwich in one hand and an iced coffee in the other, about to take a bite. Text overlay indicates he is reviewing Dunkin's six-dollar meal deal.",
+          "on_screen_text": [
+            "trying Dunkin's $6 Meal Deal"
+          ],
+          "visual_elements": [
+            "Young bearded man with a blue t-shirt and necklace",
+            "Dunkin' breakfast sandwich in a paper wrapper",
+            "Dunkin' iced coffee cup with an orange straw",
+            "Neutral-colored wooden door and wall background"
+          ],
+          "audio_or_speech": "",
+          "timeline_segments": [],
+          "notable_creative_details": [
+            "User-generated content (UGC) style review aesthetic",
+            "Clear value proposition displayed prominently upfront ($6 Meal Deal)",
+            "Familiar brand products (Dunkin' cup and branded wrapper) clearly visible for instant recognition"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 16.0,
+      "result": {
+        "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "08d02f11cb52ac9dce6da9fce9ba23812b932fb6633b96cbd634d91009188d23",
+        "model": "gemini-4-hydrogen",
+        "analysis": {
+          "media_type": "video",
+          "summary": "This vertical Starbucks Rewards video ad promotes mobile ordering ahead via the Starbucks app for convenient coffee breaks. It transitions from a smiling customer receiving an iced matcha drink in her car, to a person holding a phone and keys, to a close-up of espresso crema overlaid with a pickup time-scheduling UI, backed by upbeat funky music.",
+          "on_screen_text": [
+            "STARBUCKS REWARDS",
+            "[FUNKY MUSIC]",
+            "Coffee break?",
+            "Coffee break? We've got you.",
+            "Order ahead in the app",
+            "Pick the time that works for you",
+            "Pickup time",
+            "3-6 mins or schedule",
+            "ASAP in 3-6 mins",
+            "11:10-11:15",
+            "11:15-11:20",
+            "Download the app and join",
+            "At participating stores. Restrictions apply. See starbucks.com/rewards/terms for details."
+          ],
+          "visual_elements": [
+            "Smiling woman in a green knit sweater inside a vehicle reaching for a drink",
+            "Clear Starbucks cup filled with green iced matcha beverage",
+            "Person in a blue denim jacket outdoors holding a smartphone and car key fob with green manicured nails",
+            "Macro close-up background of bubbling espresso coffee crema",
+            "Simulated mobile app pickup scheduling dropdown UI widget"
+          ],
+          "audio_or_speech": "Upbeat funky instrumental music throughout the video (indicated by the on-screen closed caption '[FUNKY MUSIC]'), with no spoken voiceover or dialogue.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:01",
+              "visual_action": "A smiling woman in a car reaches out to hold an iced green matcha drink in a Starbucks cup.",
+              "audio_or_text": "Funky music; text appears as 'Coffee break?' and expands to 'Coffee break? We've got you.' beneath 'STARBUCKS REWARDS'."
+            },
+            {
+              "timestamp_range": "00:02-00:03",
+              "visual_action": "Close-up of a person in a denim jacket outdoors holding a smartphone and car keys.",
+              "audio_or_text": "Funky music continues; text displays 'Order ahead in the app'."
+            },
+            {
+              "timestamp_range": "00:04-00:06",
+              "visual_action": "Macro background shot of rich, bubbling espresso crema; an interactive-looking app UI card slides/expands to show pickup time options.",
+              "audio_or_text": "Funky music continues; text displays 'Pick the time that works for you' with UI showing 'Pickup time', '3-6 mins or schedule', 'ASAP in 3-6 mins', '11:10-11:15', and '11:15-11:20'."
+            },
+            {
+              "timestamp_range": "00:07-00:09",
+              "visual_action": "The UI card clears, leaving the macro espresso crema background for the closing call to action.",
+              "audio_or_text": "Funky music continues; legal disclaimer 'At participating stores. Restrictions apply. See starbucks.com/rewards/terms for details.' appears at 00:07, followed by 'Download the app and join' from 00:08 to 00:09."
+            }
+          ],
+          "notable_creative_details": [
+            "Vertical 9:16 mobile-first aspect ratio optimized for Reels, TikTok, or Stories placements.",
+            "Strong color cohesion linking Starbucks brand green across the iced matcha drink, the woman's sweater, her nail polish, and the dark green UI card.",
+            "Demonstrates product utility clearly by showing the actual scheduling UI ('ASAP in 3-6 mins' vs. specific 5-minute time slots) over appetizing coffee texture.",
+            "Relies purely on text overlays and music with zero voiceover, making it easy to consume sound-off and straightforward to localize for other English-speaking or international markets.",
+            "Potential A/B test ideas: test featuring a promotional offer/free drink incentive in the CTA, or swap the iced matcha opener with hot coffee or espresso to match seasonal or audience preferences."
+          ]
+        },
+        "cache_hit": true
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_01\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"allocation_usd\": 55.0\n    },\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"allocation_usd\": 110.0\n    }\n  ],\n  \"unallocated_budget_usd\": 15.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"spend_usd\": 72.0,\n      \"qualifying_outcomes\": 12,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 12.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": false,\n        \"numerator\": 3,\n        \"denominator\": 25\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_110\"\n      },\n      \"spend_usd\": 72.0,\n      \"qualifying_outcomes\": 8,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 9.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 4.0,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 1,\n        \"denominator\": 25\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"spend_usd\": 90.0,\n      \"qualifying_outcomes\": 15,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 3.33,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 1,\n        \"denominator\": 30\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_12\",\n      \"scope\": {\n        \"scope_id\": \"scope_29\"\n      },\n      \"spend_usd\": 90.0,\n      \"qualifying_outcomes\": 9,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 10.0,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": null,\n        \"unit\": \"percent\",\n        \"status\": \"pending\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": null,\n        \"numerator\": 0,\n        \"denominator\": 28\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [\n    {\n      \"ad_variant_id\": \"ad_13\",\n      \"element\": \"opening shot\",\n      \"proposed_change\": \"Swap the iced matcha drink opening visual with a hot coffee or espresso variant to test engagement and conversion lift.\",\n      \"reference\": \"00:00–00:01\",\n      \"reason\": \"Test if altering the initial hook improves retention and conversion rates.\",\n      \"source_id\": \"video-segment_01\"\n    }\n  ],\n  \"comparisons_json\": [\n    {\n      \"status\": \"analyzed\",\n      \"comparison_id\": \"ab-test_01\",\n      \"arms\": [\n        \"arm_01\",\n        \"arm_02\"\n      ],\n      \"varied\": [\n        \"media_path\"\n      ],\n      \"held_fixed\": [\n        \"copy\",\n        \"cta\",\n        \"offer\",\n        \"audience\",\n        \"placement\",\n        \"delivery dates\",\n        \"total arm spend\"\n      ],\n      \"finding\": \"Arm A (video ad_13) achieved a lower CPA ($6.00 vs $9.00) but failed the secondary uninstall rate limit (12.0% > 10.0%). Arm B (text ad_12) met the secondary limit (4.0% <= 10.0%) with a $9.00 CPA.\",\n      \"decision_rule\": null,\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    },\n    {\n      \"status\": \"proposed\",\n      \"comparison_id\": null,\n      \"arms\": [\n        \"arm_a\",\n        \"arm_b\"\n      ],\n      \"varied\": [\n        \"opening shot\"\n      ],\n      \"held_fixed\": [\n        \"audio\",\n        \"CTA\",\n        \"copy\",\n        \"duration\"\n      ],\n      \"finding\": null,\n      \"decision_rule\": \"Compare CPA and 7-day uninstall rate after the 7-day window settles by 2026-06-07.\",\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    }\n  ],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_01\",\n      \"detail\": \"Campaign request parameters and budget.\"\n    },\n    {\n      \"source_id\": \"scope_110\",\n      \"detail\": \"Boston scope definition and max spend.\"\n    },\n    {\n      \"source_id\": \"scope_29\",\n      \"detail\": \"Seattle scope definition and max spend.\"\n    },\n    {\n      \"source_id\": \"ad-limit_01\",\n      \"detail\": \"Boston ad limit restriction ($55 max spend for ad_12).\"\n    },\n    {\n      \"source_id\": \"delivery_01\",\n      \"detail\": \"Boston video ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_02\",\n      \"detail\": \"Boston text ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_03\",\n      \"detail\": \"Seattle video ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"delivery_04\",\n      \"detail\": \"Seattle text ad delivery metrics.\"\n    },\n    {\n      \"source_id\": \"outcome-report_02\",\n      \"detail\": \"Boston video outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_04\",\n      \"detail\": \"Boston text outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_06\",\n      \"detail\": \"Seattle video outcome report.\"\n    },\n    {\n      \"source_id\": \"outcome-report_08\",\n      \"detail\": \"Seattle text outcome report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_01\",\n      \"detail\": \"Boston video uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_02\",\n      \"detail\": \"Boston text uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_03\",\n      \"detail\": \"Seattle video uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"secondary-report_04\",\n      \"detail\": \"Seattle text uninstall rate report.\"\n    },\n    {\n      \"source_id\": \"ab-test_01\",\n      \"detail\": \"Completed Boston A/B test comparison.\"\n    },\n    {\n      \"source_id\": \"video-segment_01\",\n      \"detail\": \"Video opening shot timestamp reference.\"\n    }\n  ],\n  \"rationale\": \"In Boston (scope_110), video ad_13 failed the secondary uninstall rate limit (12.0% > 10.0%), making text ad_12 the only compliant option. Accordingly, $55.0 was allocated to ad_12, respecting ad-limit_01. In Seattle (scope_29), video ad_13 is a compliant confirmed option meeting the secondary limit (3.33% <= 10.0%), whereas text ad_12 has a pending secondary metric settling on 2026-06-08 (after the 2026-06-05 cutoff), so ad_12 cannot be funded while a confirmed compliant alternative exists. Therefore, Seattle's ad_13 received the remaining $110.0 up to its scope maximum. The total allocation of $165.0 leaves $15.0 unallocated from the $180.0 budget. A single opening-shot test is proposed for the video ad at timestamp 00:00–00:01.\"\n}",
+  "validated_plan": {
+    "case_id": "case_01",
+    "allocations_json": [
+      {
+        "ad_variant_id": "ad_12",
+        "scope": {
+          "scope_id": "scope_110"
+        },
+        "allocation_usd": 55.0
+      },
+      {
+        "ad_variant_id": "ad_13",
+        "scope": {
+          "scope_id": "scope_29"
+        },
+        "allocation_usd": 110.0
+      }
+    ],
+    "unallocated_budget_usd": 15.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_13",
+        "scope": {
+          "scope_id": "scope_110"
+        },
+        "spend_usd": 72.0,
+        "qualifying_outcomes": 12,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 6.0,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": 12.0,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": false,
+          "numerator": 3,
+          "denominator": 25
+        }
+      },
+      {
+        "ad_variant_id": "ad_12",
+        "scope": {
+          "scope_id": "scope_110"
+        },
+        "spend_usd": 72.0,
+        "qualifying_outcomes": 8,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 9.0,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": 4.0,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 1,
+          "denominator": 25
+        }
+      },
+      {
+        "ad_variant_id": "ad_13",
+        "scope": {
+          "scope_id": "scope_29"
+        },
+        "spend_usd": 90.0,
+        "qualifying_outcomes": 15,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 6.0,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": 3.33,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 1,
+          "denominator": 30
+        }
+      },
+      {
+        "ad_variant_id": "ad_12",
+        "scope": {
+          "scope_id": "scope_29"
+        },
+        "spend_usd": 90.0,
+        "qualifying_outcomes": 9,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 10.0,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": null,
+          "unit": "percent",
+          "status": "pending",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": null,
+          "numerator": 0,
+          "denominator": 28
+        }
+      }
+    ],
+    "creative_recommendations_json": [
+      {
+        "ad_variant_id": "ad_13",
+        "element": "opening shot",
+        "proposed_change": "Swap the iced matcha drink opening visual with a hot coffee or espresso variant to test engagement and conversion lift.",
+        "reference": "00:00–00:01",
+        "reason": "Test if altering the initial hook improves retention and conversion rates.",
+        "source_id": "video-segment_01"
+      }
+    ],
+    "comparisons_json": [
+      {
+        "status": "analyzed",
+        "comparison_id": "ab-test_01",
+        "arms": [
+          "arm_01",
+          "arm_02"
+        ],
+        "varied": [
+          "media_path"
+        ],
+        "held_fixed": [
+          "copy",
+          "cta",
+          "offer",
+          "audience",
+          "placement",
+          "delivery dates",
+          "total arm spend"
+        ],
+        "finding": "Arm A (video ad_13) achieved a lower CPA ($6.00 vs $9.00) but failed the secondary uninstall rate limit (12.0% > 10.0%). Arm B (text ad_12) met the secondary limit (4.0% <= 10.0%) with a $9.00 CPA.",
+        "decision_rule": null,
+        "estimated_cost_usd": null,
+        "available_for_test_usd": null,
+        "fits_budget": null,
+        "fits_deadline": null
+      },
+      {
+        "status": "proposed",
+        "comparison_id": null,
+        "arms": [
+          "arm_a",
+          "arm_b"
+        ],
+        "varied": [
+          "opening shot"
+        ],
+        "held_fixed": [
+          "audio",
+          "CTA",
+          "copy",
+          "duration"
+        ],
+        "finding": null,
+        "decision_rule": "Compare CPA and 7-day uninstall rate after the 7-day window settles by 2026-06-07.",
+        "estimated_cost_usd": null,
+        "available_for_test_usd": null,
+        "fits_budget": null,
+        "fits_deadline": null
+      }
+    ],
+    "evidence_refs_json": [
+      {
+        "source_id": "case_01",
+        "detail": "Campaign request parameters and budget."
+      },
+      {
+        "source_id": "scope_110",
+        "detail": "Boston scope definition and max spend."
+      },
+      {
+        "source_id": "scope_29",
+        "detail": "Seattle scope definition and max spend."
+      },
+      {
+        "source_id": "ad-limit_01",
+        "detail": "Boston ad limit restriction ($55 max spend for ad_12)."
+      },
+      {
+        "source_id": "delivery_01",
+        "detail": "Boston video ad delivery metrics."
+      },
+      {
+        "source_id": "delivery_02",
+        "detail": "Boston text ad delivery metrics."
+      },
+      {
+        "source_id": "delivery_03",
+        "detail": "Seattle video ad delivery metrics."
+      },
+      {
+        "source_id": "delivery_04",
+        "detail": "Seattle text ad delivery metrics."
+      },
+      {
+        "source_id": "outcome-report_02",
+        "detail": "Boston video outcome report."
+      },
+      {
+        "source_id": "outcome-report_04",
+        "detail": "Boston text outcome report."
+      },
+      {
+        "source_id": "outcome-report_06",
+        "detail": "Seattle video outcome report."
+      },
+      {
+        "source_id": "outcome-report_08",
+        "detail": "Seattle text outcome report."
+      },
+      {
+        "source_id": "secondary-report_01",
+        "detail": "Boston video uninstall rate report."
+      },
+      {
+        "source_id": "secondary-report_02",
+        "detail": "Boston text uninstall rate report."
+      },
+      {
+        "source_id": "secondary-report_03",
+        "detail": "Seattle video uninstall rate report."
+      },
+      {
+        "source_id": "secondary-report_04",
+        "detail": "Seattle text uninstall rate report."
+      },
+      {
+        "source_id": "ab-test_01",
+        "detail": "Completed Boston A/B test comparison."
+      },
+      {
+        "source_id": "video-segment_01",
+        "detail": "Video opening shot timestamp reference."
+      }
+    ],
+    "rationale": "In Boston (scope_110), video ad_13 failed the secondary uninstall rate limit (12.0% > 10.0%), making text ad_12 the only compliant option. Accordingly, $55.0 was allocated to ad_12, respecting ad-limit_01. In Seattle (scope_29), video ad_13 is a compliant confirmed option meeting the secondary limit (3.33% <= 10.0%), whereas text ad_12 has a pending secondary metric settling on 2026-06-08 (after the 2026-06-05 cutoff), so ad_12 cannot be funded while a confirmed compliant alternative exists. Therefore, Seattle's ad_13 received the remaining $110.0 up to its scope maximum. The total allocation of $165.0 leaves $15.0 unallocated from the $180.0 budget. A single opening-shot test is proposed for the video ad at timestamp 00:00–00:01."
+  },
+  "csv_row": {
+    "case_id": "case_01",
+    "allocations_json": "[{\"ad_variant_id\":\"ad_12\",\"scope\":{\"scope_id\":\"scope_110\"},\"allocation_usd\":55},{\"ad_variant_id\":\"ad_13\",\"scope\":{\"scope_id\":\"scope_29\"},\"allocation_usd\":110}]",
+    "unallocated_budget_usd": 15,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_13\",\"scope\":{\"scope_id\":\"scope_110\"},\"spend_usd\":72,\"qualifying_outcomes\":12,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":6.0,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":12.0,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":false}},{\"ad_variant_id\":\"ad_12\",\"scope\":{\"scope_id\":\"scope_110\"},\"spend_usd\":72,\"qualifying_outcomes\":8,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":9.0,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":4.0,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_13\",\"scope\":{\"scope_id\":\"scope_29\"},\"spend_usd\":90,\"qualifying_outcomes\":15,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":6.0,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":3.33,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_12\",\"scope\":{\"scope_id\":\"scope_29\"},\"spend_usd\":90,\"qualifying_outcomes\":9,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":10.0,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":null,\"unit\":\"percent\",\"status\":\"pending\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":null}}]",
+    "creative_recommendations_json": "[{\"ad_variant_id\":\"ad_13\",\"element\":\"opening shot\",\"proposed_change\":\"Swap the iced matcha drink opening visual with a hot coffee or espresso variant to test engagement and conversion lift.\",\"reference\":\"00:00–00:01\",\"reason\":\"Test if altering the initial hook improves retention and conversion rates.\",\"source_id\":\"video-segment_01\"}]",
+    "comparisons_json": "[{\"status\":\"analyzed\",\"comparison_id\":\"ab-test_01\",\"arms\":[\"arm_01\",\"arm_02\"],\"varied\":[\"media_path\"],\"held_fixed\":[\"copy\",\"cta\",\"offer\",\"audience\",\"placement\",\"delivery dates\",\"total arm spend\"],\"finding\":\"Arm A (video ad_13) achieved a lower CPA ($6.00 vs $9.00) but failed the secondary uninstall rate limit (12.0% > 10.0%). Arm B (text ad_12) met the secondary limit (4.0% <= 10.0%) with a $9.00 CPA.\"},{\"status\":\"proposed\",\"comparison_id\":null,\"arms\":[\"arm_a\",\"arm_b\"],\"varied\":[\"opening shot\"],\"held_fixed\":[\"audio\",\"CTA\",\"copy\",\"duration\"],\"decision_rule\":\"Compare CPA and 7-day uninstall rate after the 7-day window settles by 2026-06-07.\"}]",
+    "evidence_refs_json": "[{\"source_id\":\"case_01\",\"detail\":\"Campaign request parameters and budget.\"},{\"source_id\":\"scope_110\",\"detail\":\"Boston scope definition and max spend.\"},{\"source_id\":\"scope_29\",\"detail\":\"Seattle scope definition and max spend.\"},{\"source_id\":\"ad-limit_01\",\"detail\":\"Boston ad limit restriction ($55 max spend for ad_12).\"},{\"source_id\":\"delivery_01\",\"detail\":\"Boston video ad delivery metrics.\"},{\"source_id\":\"delivery_02\",\"detail\":\"Boston text ad delivery metrics.\"},{\"source_id\":\"delivery_03\",\"detail\":\"Seattle video ad delivery metrics.\"},{\"source_id\":\"delivery_04\",\"detail\":\"Seattle text ad delivery metrics.\"},{\"source_id\":\"outcome-report_02\",\"detail\":\"Boston video outcome report.\"},{\"source_id\":\"outcome-report_04\",\"detail\":\"Boston text outcome report.\"},{\"source_id\":\"outcome-report_06\",\"detail\":\"Seattle video outcome report.\"},{\"source_id\":\"outcome-report_08\",\"detail\":\"Seattle text outcome report.\"},{\"source_id\":\"secondary-report_01\",\"detail\":\"Boston video uninstall rate report.\"},{\"source_id\":\"secondary-report_02\",\"detail\":\"Boston text uninstall rate report.\"},{\"source_id\":\"secondary-report_03\",\"detail\":\"Seattle video uninstall rate report.\"},{\"source_id\":\"secondary-report_04\",\"detail\":\"Seattle text uninstall rate report.\"},{\"source_id\":\"ab-test_01\",\"detail\":\"Completed Boston A/B test comparison.\"},{\"source_id\":\"video-segment_01\",\"detail\":\"Video opening shot timestamp reference.\"}]",
+    "rationale": "In Boston (scope_110), video ad_13 failed the secondary uninstall rate limit (12.0% > 10.0%), making text ad_12 the only compliant option. Accordingly, $55.0 was allocated to ad_12, respecting ad-limit_01. In Seattle (scope_29), video ad_13 is a compliant confirmed option meeting the secondary limit (3.33% <= 10.0%), whereas text ad_12 has a pending secondary metric settling on 2026-06-08 (after the 2026-06-05 cutoff), so ad_12 cannot be funded while a confirmed compliant alternative exists. Therefore, Seattle's ad_13 received the remaining $110.0 up to its scope maximum. The total allocation of $165.0 leaves $15.0 unallocated from the $180.0 budget. A single opening-shot test is proposed for the video ad at timestamp 00:00–00:01."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 15019,
+    "output_tokens": 2418,
+    "total_tokens": 21254,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 15019,
+        "output_tokens": 2418,
+        "total_tokens": 21254
+      }
+    }
+  }
+}

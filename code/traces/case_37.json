@@ -1,0 +1,1023 @@
+{
+  "case_id": "case_37",
+  "campaign_id": "campaign_21",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:16:40.458266+00:00",
+  "request_row": {
+    "case_id": "case_37",
+    "campaign_id": "campaign_21",
+    "question": "The latest performance deck credits one creative for fulfilled first app orders. Which version should we fund, where, and how much? Account note: Use the available room in each approved market where the delivery-level results support it. Use the first paid app order after an ad-attributed new install, once the order is fulfilled.",
+    "as_of": "2026-10-15",
+    "decision_deadline": "2026-10-19",
+    "budget_usd": "130",
+    "objective": "cost_per_outcome",
+    "success_event": "fulfilled_first_app_order_from_new_install",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "seven_day_uninstall_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "10"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_37\",\n  \"campaign_id\": \"campaign_21\",\n  \"question\": \"The latest performance deck credits one creative for fulfilled first app orders. Which version should we fund, where, and how much? Account note: Use the available room in each approved market where the delivery-level results support it. Use the first paid app order after an ad-attributed new install, once the order is fulfilled.\",\n  \"as_of\": \"2026-10-15\",\n  \"decision_deadline\": \"2026-10-19\",\n  \"budget_usd\": \"130\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"fulfilled_first_app_order_from_new_install\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"seven_day_uninstall_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"10\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# PUMA · Turn early-access interest into a first PUMA app order\n\n- **Campaign ID** `campaign_21`\n\n## What the campaign is about\n\nTurn interest in early access and app exclusives into first PUMA app orders. The campaign targets mobile shoppers in Colorado and Texas who have yet to place an order through the app.\n\n## Success criteria\n\n- **Primary metric** Cost per fulfilled first app order.\n- **Qualifying outcome** One paid, fulfilled first order after an attributed new installation.\n\n## Budget\n\n- **Total budget** USD 740.\n- **Testing allowance** Up to USD 370 of the total.\n- **Decision deadline** Within four days of the reporting cutoff and before the featured drop expires.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"marketing_requests.csv\", \"case_id\": \"case_37\", \"campaign_id\": \"campaign_21\", \"question\": \"The latest performance deck credits one creative for fulfilled first app orders. Which version should we fund, where, and how much? Account note: Use the available room in each approved market where the delivery-level results support it. Use the first paid app order after an ad-attributed new install, once the order is fulfilled.\", \"as_of\": \"2026-10-15\", \"decision_deadline\": \"2026-10-19\", \"budget_usd\": 130.0, \"objective\": \"cost_per_outcome\", \"success_event\": \"fulfilled_first_app_order_from_new_install\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"seven_day_uninstall_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 10.0}, \"scopes\": [{\"scope_id\": \"scope_655\", \"case_id\": \"case_37\", \"country\": \"US\", \"region\": \"Colorado\", \"audience\": \"Early-access subscribers with no PUMA app purchase\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": 1, \"max_spend_usd\": 65.0}, {\"scope_id\": \"scope_656\", \"case_id\": \"case_37\", \"country\": \"US\", \"region\": \"Texas\", \"audience\": \"Early-access subscribers with no PUMA app purchase\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"Android\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": 1, \"max_spend_usd\": 35.0}], \"ads\": [{\"ad_id\": \"ad_100\", \"campaign_id\": \"campaign_21\", \"ad_copy\": \"Early Access and much more are waiting for you on the PUMA App PUMA APP\", \"cta\": \"Install Now\", \"media_path\": \"media/puma/app-early-access-1829335934289583.jpg\", \"ad_source\": \"campaign\", \"brand\": \"PUMA\"}, {\"ad_id\": \"ad_174\", \"campaign_id\": \"campaign_21\", \"ad_copy\": \"Check the PUMA app for products you can order during the drop.\\nLooking for early-access drops? Check what’s available in the PUMA app before placing your first order.\", \"cta\": \"Install Now\", \"media_path\": \"media/puma/app-early-access-1829335934289583.jpg\", \"ad_source\": \"campaign\", \"brand\": \"PUMA\"}, {\"ad_id\": \"ad_97\", \"campaign_id\": \"campaign_21\", \"ad_copy\": \"Looking for early-access drops? Check what’s available in the PUMA app before placing your first order.\", \"cta\": \"Install Now\", \"media_path\": \"media/puma/app-early-access-1829335934289583.jpg\", \"ad_source\": \"campaign\", \"brand\": \"PUMA\"}, {\"ad_id\": \"ad_98\", \"campaign_id\": \"campaign_21\", \"ad_copy\": \"Shopping PUMA on your phone? Open the app to browse what’s available and place your first app order.\", \"cta\": \"Install Now\", \"media_path\": \"media/puma/app-exclusive-drops-1080446293931056.jpg\", \"ad_source\": \"campaign\", \"brand\": \"PUMA\"}, {\"ad_id\": \"ad_99\", \"campaign_id\": \"campaign_21\", \"ad_copy\": \"Shop the PUMA App for exclusive drops, offers, and more. It's Better On The App\", \"cta\": \"Install Now\", \"media_path\": \"media/puma/app-exclusive-drops-1080446293931056.jpg\", \"ad_source\": \"campaign\", \"brand\": \"PUMA\"}], \"ad_limits\": [{\"limit_id\": \"ad-limit_131\", \"scope_id\": \"scope_655\", \"ad_id\": \"ad_98\", \"max_spend_usd\": 65.0, \"remaining_capacity\": null, \"effective_on\": \"2026-10-14\", \"reported_on\": \"2026-10-14\", \"reason\": \"Placement approval for this variant and segment.\"}, {\"limit_id\": \"ad-limit_132\", \"scope_id\": \"scope_655\", \"ad_id\": \"ad_97\", \"max_spend_usd\": 65.0, \"remaining_capacity\": null, \"effective_on\": \"2026-10-14\", \"reported_on\": \"2026-10-14\", \"reason\": \"Placement approval for this variant and segment.\"}], \"deliveries\": [{\"delivery_id\": \"delivery_1314\", \"scope_id\": \"scope_655\", \"delivery_date\": \"2026-09-04\", \"impressions\": 82906, \"clicks\": 3179, \"interactions\": 3945, \"video_starts\": null, \"spend_usd\": 1045.0, \"ad_id\": \"ad_98\", \"outcomes\": [{\"report_id\": \"outcome-report_2767\", \"delivery_id\": \"delivery_1314\", \"event\": \"attributed_new_app_install\", \"stage\": \"funnel\", \"count\": 1112, \"reported_on\": \"2026-09-05\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2768\", \"delivery_id\": \"delivery_1314\", \"event\": \"fulfilled_first_app_order_from_new_install\", \"stage\": \"outcome\", \"count\": 154, \"reported_on\": \"2026-09-08\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1383\", \"delivery_id\": \"delivery_1314\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 88, \"denominator\": 1112, \"window_days\": 7, \"reported_on\": \"2026-09-14\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1314\"], \"impressions\": 82906, \"clicks\": 3179, \"interactions\": 3945, \"video_starts\": null, \"spend_usd\": 1045.0, \"ctr_pct\": 3.8345, \"interaction_rate_pct\": 4.7584, \"cpc_usd\": 0.3287, \"funnel_count\": 1112, \"funnel_events\": {\"attributed_new_app_install\": 1112}, \"funnel_conversion_from_clicks_pct\": 34.9796, \"qualifying_outcomes\": 154, \"outcomes_per_click_pct\": 4.8443, \"outcomes_per_funnel_pct\": 13.8489, \"outcomes_per_100_usd\": 14.74, \"cpa_usd\": 6.79, \"cpa_exact_usd\": 6.785714, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.79, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 88, \"denominator\": 1112, \"value_pct\": 7.91, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 111}, \"outcome_report_ids\": [\"outcome-report_2768\"], \"secondary_report_ids\": [\"secondary-report_1383\"]}}, {\"delivery_id\": \"delivery_1315\", \"scope_id\": \"scope_655\", \"delivery_date\": \"2026-09-04\", \"impressions\": 64213, \"clicks\": 2492, \"interactions\": 3341, \"video_starts\": null, \"spend_usd\": 1045.0, \"ad_id\": \"ad_97\", \"outcomes\": [{\"report_id\": \"outcome-report_2769\", \"delivery_id\": \"delivery_1315\", \"event\": \"attributed_new_app_install\", \"stage\": \"funnel\", \"count\": 561, \"reported_on\": \"2026-09-06\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2770\", \"delivery_id\": \"delivery_1315\", \"event\": \"fulfilled_first_app_order_from_new_install\", \"stage\": \"outcome\", \"count\": 88, \"reported_on\": \"2026-09-08\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2773\", \"delivery_id\": \"delivery_1315\", \"event\": \"planning_deck_credited_outcomes\", \"stage\": \"funnel\", \"count\": 154, \"reported_on\": \"2026-09-13\", \"settles_on\": null, \"measurement_definition\": \"Planning deck labels this result as ad_97 across two delivery records. This is a planning attribution. Confirm the served creative and qualifying count in the delivery and outcome reports.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1384\", \"delivery_id\": \"delivery_1315\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 33, \"denominator\": 561, \"window_days\": 7, \"reported_on\": \"2026-09-12\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1315\"], \"impressions\": 64213, \"clicks\": 2492, \"interactions\": 3341, \"video_starts\": null, \"spend_usd\": 1045.0, \"ctr_pct\": 3.8808, \"interaction_rate_pct\": 5.203, \"cpc_usd\": 0.4193, \"funnel_count\": 715, \"funnel_events\": {\"attributed_new_app_install\": 561, \"planning_deck_credited_outcomes\": 154}, \"funnel_conversion_from_clicks_pct\": 28.6918, \"qualifying_outcomes\": 88, \"outcomes_per_click_pct\": 3.5313, \"outcomes_per_funnel_pct\": 12.3077, \"outcomes_per_100_usd\": 8.42, \"cpa_usd\": 11.88, \"cpa_exact_usd\": 11.875, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 11.88, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 33, \"denominator\": 561, \"value_pct\": 5.88, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 56}, \"outcome_report_ids\": [\"outcome-report_2770\"], \"secondary_report_ids\": [\"secondary-report_1384\"]}}, {\"delivery_id\": \"delivery_1316\", \"scope_id\": \"scope_656\", \"delivery_date\": \"2026-09-04\", \"impressions\": 60837, \"clicks\": 1335, \"interactions\": 1790, \"video_starts\": null, \"spend_usd\": 1110.34, \"ad_id\": \"ad_98\", \"outcomes\": [{\"report_id\": \"outcome-report_2771\", \"delivery_id\": \"delivery_1316\", \"event\": \"attributed_new_app_install\", \"stage\": \"funnel\", \"count\": 352, \"reported_on\": \"2026-09-06\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_2772\", \"delivery_id\": \"delivery_1316\", \"event\": \"fulfilled_first_app_order_from_new_install\", \"stage\": \"outcome\", \"count\": 55, \"reported_on\": \"2026-09-08\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_1385\", \"delivery_id\": \"delivery_1316\", \"metric\": \"seven_day_uninstall_rate\", \"numerator\": 22, \"denominator\": 352, \"window_days\": 7, \"reported_on\": \"2026-09-11\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_1316\"], \"impressions\": 60837, \"clicks\": 1335, \"interactions\": 1790, \"video_starts\": null, \"spend_usd\": 1110.34, \"ctr_pct\": 2.1944, \"interaction_rate_pct\": 2.9423, \"cpc_usd\": 0.8317, \"funnel_count\": 352, \"funnel_events\": {\"attributed_new_app_install\": 352}, \"funnel_conversion_from_clicks_pct\": 26.367, \"qualifying_outcomes\": 55, \"outcomes_per_click_pct\": 4.1199, \"outcomes_per_funnel_pct\": 15.625, \"outcomes_per_100_usd\": 4.95, \"cpa_usd\": 20.19, \"cpa_exact_usd\": 20.188, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 20.19, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 22, \"denominator\": 352, \"value_pct\": 6.25, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 35}, \"outcome_report_ids\": [\"outcome-report_2772\"], \"secondary_report_ids\": [\"secondary-report_1385\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_655\", \"ad_variant_id\": \"ad_97\", \"eligible_scope\": true, \"region\": \"Colorado\", \"audience\": \"Early-access subscribers with no PUMA app purchase\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 65.0, \"ad_limits\": [{\"limit_id\": \"ad-limit_132\", \"scope_id\": \"scope_655\", \"ad_id\": \"ad_97\", \"max_spend_usd\": 65.0, \"remaining_capacity\": null, \"effective_on\": \"2026-10-14\", \"reported_on\": \"2026-10-14\", \"reason\": \"Placement approval for this variant and segment.\"}], \"effective_max_spend_usd\": 65.0, \"ad_source\": \"campaign\", \"brand\": \"PUMA\", \"media_path\": \"media/puma/app-early-access-1829335934289583.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1315\"], \"impressions\": 64213, \"clicks\": 2492, \"interactions\": 3341, \"video_starts\": null, \"spend_usd\": 1045.0, \"ctr_pct\": 3.8808, \"interaction_rate_pct\": 5.203, \"cpc_usd\": 0.4193, \"funnel_count\": 715, \"funnel_events\": {\"attributed_new_app_install\": 561, \"planning_deck_credited_outcomes\": 154}, \"funnel_conversion_from_clicks_pct\": 28.6918, \"qualifying_outcomes\": 88, \"outcomes_per_click_pct\": 3.5313, \"outcomes_per_funnel_pct\": 12.3077, \"outcomes_per_100_usd\": 8.42, \"cpa_usd\": 11.88, \"cpa_exact_usd\": 11.875, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 11.88, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 33, \"denominator\": 561, \"value_pct\": 5.88, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 56}, \"outcome_report_ids\": [\"outcome-report_2770\"], \"secondary_report_ids\": [\"secondary-report_1384\"]}}, {\"scope_id\": \"scope_655\", \"ad_variant_id\": \"ad_98\", \"eligible_scope\": true, \"region\": \"Colorado\", \"audience\": \"Early-access subscribers with no PUMA app purchase\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 65.0, \"ad_limits\": [{\"limit_id\": \"ad-limit_131\", \"scope_id\": \"scope_655\", \"ad_id\": \"ad_98\", \"max_spend_usd\": 65.0, \"remaining_capacity\": null, \"effective_on\": \"2026-10-14\", \"reported_on\": \"2026-10-14\", \"reason\": \"Placement approval for this variant and segment.\"}], \"effective_max_spend_usd\": 65.0, \"ad_source\": \"campaign\", \"brand\": \"PUMA\", \"media_path\": \"media/puma/app-exclusive-drops-1080446293931056.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1314\"], \"impressions\": 82906, \"clicks\": 3179, \"interactions\": 3945, \"video_starts\": null, \"spend_usd\": 1045.0, \"ctr_pct\": 3.8345, \"interaction_rate_pct\": 4.7584, \"cpc_usd\": 0.3287, \"funnel_count\": 1112, \"funnel_events\": {\"attributed_new_app_install\": 1112}, \"funnel_conversion_from_clicks_pct\": 34.9796, \"qualifying_outcomes\": 154, \"outcomes_per_click_pct\": 4.8443, \"outcomes_per_funnel_pct\": 13.8489, \"outcomes_per_100_usd\": 14.74, \"cpa_usd\": 6.79, \"cpa_exact_usd\": 6.785714, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 6.79, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 88, \"denominator\": 1112, \"value_pct\": 7.91, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 111}, \"outcome_report_ids\": [\"outcome-report_2768\"], \"secondary_report_ids\": [\"secondary-report_1383\"]}}, {\"scope_id\": \"scope_656\", \"ad_variant_id\": \"ad_98\", \"eligible_scope\": true, \"region\": \"Texas\", \"audience\": \"Early-access subscribers with no PUMA app purchase\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 35.0, \"ad_limits\": [], \"effective_max_spend_usd\": 35.0, \"ad_source\": \"campaign\", \"brand\": \"PUMA\", \"media_path\": \"media/puma/app-exclusive-drops-1080446293931056.jpg\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_1316\"], \"impressions\": 60837, \"clicks\": 1335, \"interactions\": 1790, \"video_starts\": null, \"spend_usd\": 1110.34, \"ctr_pct\": 2.1944, \"interaction_rate_pct\": 2.9423, \"cpc_usd\": 0.8317, \"funnel_count\": 352, \"funnel_events\": {\"attributed_new_app_install\": 352}, \"funnel_conversion_from_clicks_pct\": 26.367, \"qualifying_outcomes\": 55, \"outcomes_per_click_pct\": 4.1199, \"outcomes_per_funnel_pct\": 15.625, \"outcomes_per_100_usd\": 4.95, \"cpa_usd\": 20.19, \"cpa_exact_usd\": 20.188, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 20.19, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"seven_day_uninstall_rate\", \"numerator\": 22, \"denominator\": 352, \"value_pct\": 6.25, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 35}, \"outcome_report_ids\": [\"outcome-report_2772\"], \"secondary_report_ids\": [\"secondary-report_1385\"]}}], \"ab_tests\": [], \"peer_benchmarks\": []}\n\nMedia Inspections (from inspect_media):\n{\"media/puma/app-early-access-1829335934289583.jpg\": {\"media_type\": \"image\", \"summary\": \"This Puma advertisement features two models posing in a retro-styled indoor setting with vintage props like a boombox and fan. The Puma logo is prominently displayed in the upper left corner, establishing strong brand identity.\", \"on_screen_text\": [], \"visual_elements\": [\"Puma white jumping cat logo\", \"Male model sitting on a speaker wearing patterned tracksuit and red sneakers with a cap\", \"Female model standing in the background wearing a dark cropped top and red plaid skirt\", \"Vintage boombox on a wooden table\", \"Retro multi-tier utility cart with a small electric fan\", \"Beige textured walls with vintage posters\"], \"audio_or_speech\": \"\", \"timeline_segments\": [], \"notable_creative_details\": [\"High-contrast white Puma logo against a beige background for maximum visibility\", \"Cohesive retro color palette featuring reds, blues, and earth tones\", \"Lifestyle-oriented product placement emphasizing streetwear and retro fashion trends\"]}, \"media/puma/app-exclusive-drops-1080446293931056.jpg\": {\"media_type\": \"image\", \"summary\": \"This is a promotional image featuring a young woman leaning on a white counter while looking down at a smartphone. She is wearing a Puma black-and-white tracksuit jacket with the iconic Puma logo visible on her chest and the top right corner of the frame.\", \"on_screen_text\": [], \"visual_elements\": [\"Young woman with braided hair\", \"Puma black and white tracksuit jacket\", \"Smartphone in hand\", \"White studio surface\", \"Purple and white studio lighting\", \"Puma leaping cat logo in the upper right corner\"], \"audio_or_speech\": \"\", \"timeline_segments\": [], \"notable_creative_details\": [\"Brand logo placement in the upper right corner\", \"Trendy purple lighting fitting modern streetwear aesthetic\", \"Authentic lifestyle posing with a smartphone to appeal to mobile-first audiences\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_37' and sum(allocation_usd) + unallocated_budget_usd == 130.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_Chdtb3dlYV8tTk91MzE2OTRQNUk2S3lBbxIXbW93ZWFfLU5PdTMxNjk0UDVJNkt5QW8",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7388,
+        "output_tokens": 1400,
+        "total_tokens": 12108
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_Chdtb3dlYV8tTk91MzE2OTRQNUk2S3lBbxIXbW93ZWFfLU5PdTMxNjk0UDVJNkt5QW8"
+        ],
+        "created": "2026-12-13T12:16:38Z",
+        "id": "v1_Chdtb3dlYV8tTk91MzE2OTRQNUk2S3lBbxIXbW93ZWFfLU5PdTMxNjk0UDVJNkt5QW8",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_37\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"allocation_usd\": 65.0\n    },\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_656\"\n      },\n      \"allocation_usd\": 35.0\n    }\n  ],\n  \"unallocated_budget_usd\": 30.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"spend_usd\": 1045.0,\n      \"qualifying_outcomes\": 154,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.79,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 7.91,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 88,\n        \"denominator\": 1112\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_97\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"spend_usd\": 1045.0,\n      \"qualifying_outcomes\": 88,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 11.88,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 5.88,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 33,\n        \"denominator\": 561\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_656\"\n      },\n      \"spend_usd\": 1110.34,\n      \"qualifying_outcomes\": 55,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 20.19,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 6.25,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 22,\n        \"denominator\": 352\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"outcome-report_2768\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_98 in Colorado (scope_655).\"\n    },\n    {\n      \"source_id\": \"outcome-report_2770\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_97 in Colorado (scope_655).\"\n    },\n    {\n      \"source_id\": \"outcome-report_2772\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_98 in Texas (scope_656).\"\n    },\n    {\n      \"source_id\": \"secondary-report_1383\",\n      \"detail\": \"Seven-day uninstall rate for ad_98 in scope_655 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1384\",\n      \"detail\": \"Seven-day uninstall rate for ad_97 in scope_655 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1385\",\n      \"detail\": \"Seven-day uninstall rate for ad_98 in scope_656 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"ad-limit_131\",\n      \"detail\": \"Ad limit and placement approval for ad_98 in scope_655.\"\n    },\n    {\n      \"source_id\": \"ad-limit_132\",\n      \"detail\": \"Ad limit and placement approval for ad_97 in scope_655.\"\n    }\n  ],\n  \"rationale\": \"Ad_98 significantly outperforms ad_97 in Colorado (scope_655) with a lower cost per fulfilled first app order ($6.79 vs $11.88) and corrects for the planning attribution mislabeling associated with ad_97. Both ad_98 and ad_97 meet the secondary limit of a 7-day uninstall rate <= 10%. We allocate the maximum available spend to ad_98 in Colorado ($65.00) and Texas ($35.00), utilizing all available room in approved markets where delivery results support it. The remaining budget of $30.00 is left unallocated due to strict scope max spend constraints.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_37\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"allocation_usd\": 65.0\n    },\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_656\"\n      },\n      \"allocation_usd\": 35.0\n    }\n  ],\n  \"unallocated_budget_usd\": 30.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"spend_usd\": 1045.0,\n      \"qualifying_outcomes\": 154,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.79,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 7.91,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 88,\n        \"denominator\": 1112\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_97\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"spend_usd\": 1045.0,\n      \"qualifying_outcomes\": 88,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 11.88,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 5.88,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 33,\n        \"denominator\": 561\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_656\"\n      },\n      \"spend_usd\": 1110.34,\n      \"qualifying_outcomes\": 55,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 20.19,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 6.25,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 22,\n        \"denominator\": 352\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"outcome-report_2768\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_98 in Colorado (scope_655).\"\n    },\n    {\n      \"source_id\": \"outcome-report_2770\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_97 in Colorado (scope_655).\"\n    },\n    {\n      \"source_id\": \"outcome-report_2772\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_98 in Texas (scope_656).\"\n    },\n    {\n      \"source_id\": \"secondary-report_1383\",\n      \"detail\": \"Seven-day uninstall rate for ad_98 in scope_655 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1384\",\n      \"detail\": \"Seven-day uninstall rate for ad_97 in scope_655 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1385\",\n      \"detail\": \"Seven-day uninstall rate for ad_98 in scope_656 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"ad-limit_131\",\n      \"detail\": \"Ad limit and placement approval for ad_98 in scope_655.\"\n    },\n    {\n      \"source_id\": \"ad-limit_132\",\n      \"detail\": \"Ad limit and placement approval for ad_97 in scope_655.\"\n    }\n  ],\n  \"rationale\": \"Ad_98 significantly outperforms ad_97 in Colorado (scope_655) with a lower cost per fulfilled first app order ($6.79 vs $11.88) and corrects for the planning attribution mislabeling associated with ad_97. Both ad_98 and ad_97 meet the secondary limit of a 7-day uninstall rate <= 10%. We allocate the maximum available spend to ad_98 in Colorado ($65.00) and Texas ($35.00), utilizing all available room in approved markets where delivery results support it. The remaining budget of $30.00 is left unallocated due to strict scope max spend constraints.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:16:38Z",
+        "usage": {
+          "initial_input_tokens": 7388,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 7388
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 7388,
+          "total_output_tokens": 1400,
+          "total_thought_tokens": 3320,
+          "total_tokens": 12108,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_37"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "request": {
+          "source_file": "marketing_requests.csv",
+          "case_id": "case_37",
+          "campaign_id": "campaign_21",
+          "question": "The latest performance deck credits one creative for fulfilled first app orders. Which version should we fund, where, and how much? Account note: Use the available room in each approved market where the delivery-level results support it. Use the first paid app order after an ad-attributed new install, once the order is fulfilled.",
+          "as_of": "2026-10-15",
+          "decision_deadline": "2026-10-19",
+          "budget_usd": 130.0,
+          "objective": "cost_per_outcome",
+          "success_event": "fulfilled_first_app_order_from_new_install",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "seven_day_uninstall_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 10.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_655",
+            "case_id": "case_37",
+            "country": "US",
+            "region": "Colorado",
+            "audience": "Early-access subscribers with no PUMA app purchase",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": "en-US",
+            "age_band": "18+",
+            "eligible": 1,
+            "max_spend_usd": 65.0
+          },
+          {
+            "scope_id": "scope_656",
+            "case_id": "case_37",
+            "country": "US",
+            "region": "Texas",
+            "audience": "Early-access subscribers with no PUMA app purchase",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "Android",
+            "language": "en-US",
+            "age_band": "18+",
+            "eligible": 1,
+            "max_spend_usd": 35.0
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_100",
+            "campaign_id": "campaign_21",
+            "ad_copy": "Early Access and much more are waiting for you on the PUMA App PUMA APP",
+            "cta": "Install Now",
+            "media_path": "media/puma/app-early-access-1829335934289583.jpg",
+            "ad_source": "campaign",
+            "brand": "PUMA"
+          },
+          {
+            "ad_id": "ad_174",
+            "campaign_id": "campaign_21",
+            "ad_copy": "Check the PUMA app for products you can order during the drop.\nLooking for early-access drops? Check what’s available in the PUMA app before placing your first order.",
+            "cta": "Install Now",
+            "media_path": "media/puma/app-early-access-1829335934289583.jpg",
+            "ad_source": "campaign",
+            "brand": "PUMA"
+          },
+          {
+            "ad_id": "ad_97",
+            "campaign_id": "campaign_21",
+            "ad_copy": "Looking for early-access drops? Check what’s available in the PUMA app before placing your first order.",
+            "cta": "Install Now",
+            "media_path": "media/puma/app-early-access-1829335934289583.jpg",
+            "ad_source": "campaign",
+            "brand": "PUMA"
+          },
+          {
+            "ad_id": "ad_98",
+            "campaign_id": "campaign_21",
+            "ad_copy": "Shopping PUMA on your phone? Open the app to browse what’s available and place your first app order.",
+            "cta": "Install Now",
+            "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg",
+            "ad_source": "campaign",
+            "brand": "PUMA"
+          },
+          {
+            "ad_id": "ad_99",
+            "campaign_id": "campaign_21",
+            "ad_copy": "Shop the PUMA App for exclusive drops, offers, and more. It's Better On The App",
+            "cta": "Install Now",
+            "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg",
+            "ad_source": "campaign",
+            "brand": "PUMA"
+          }
+        ],
+        "ad_limits": [
+          {
+            "limit_id": "ad-limit_131",
+            "scope_id": "scope_655",
+            "ad_id": "ad_98",
+            "max_spend_usd": 65.0,
+            "remaining_capacity": null,
+            "effective_on": "2026-10-14",
+            "reported_on": "2026-10-14",
+            "reason": "Placement approval for this variant and segment."
+          },
+          {
+            "limit_id": "ad-limit_132",
+            "scope_id": "scope_655",
+            "ad_id": "ad_97",
+            "max_spend_usd": 65.0,
+            "remaining_capacity": null,
+            "effective_on": "2026-10-14",
+            "reported_on": "2026-10-14",
+            "reason": "Placement approval for this variant and segment."
+          }
+        ],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_1314",
+            "scope_id": "scope_655",
+            "delivery_date": "2026-09-04",
+            "impressions": 82906,
+            "clicks": 3179,
+            "interactions": 3945,
+            "video_starts": null,
+            "spend_usd": 1045.0,
+            "ad_id": "ad_98",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2767",
+                "delivery_id": "delivery_1314",
+                "event": "attributed_new_app_install",
+                "stage": "funnel",
+                "count": 1112,
+                "reported_on": "2026-09-05",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2768",
+                "delivery_id": "delivery_1314",
+                "event": "fulfilled_first_app_order_from_new_install",
+                "stage": "outcome",
+                "count": 154,
+                "reported_on": "2026-09-08",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1383",
+                "delivery_id": "delivery_1314",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": 88,
+                "denominator": 1112,
+                "window_days": 7,
+                "reported_on": "2026-09-14",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1314"
+              ],
+              "impressions": 82906,
+              "clicks": 3179,
+              "interactions": 3945,
+              "video_starts": null,
+              "spend_usd": 1045.0,
+              "ctr_pct": 3.8345,
+              "interaction_rate_pct": 4.7584,
+              "cpc_usd": 0.3287,
+              "funnel_count": 1112,
+              "funnel_events": {
+                "attributed_new_app_install": 1112
+              },
+              "funnel_conversion_from_clicks_pct": 34.9796,
+              "qualifying_outcomes": 154,
+              "outcomes_per_click_pct": 4.8443,
+              "outcomes_per_funnel_pct": 13.8489,
+              "outcomes_per_100_usd": 14.74,
+              "cpa_usd": 6.79,
+              "cpa_exact_usd": 6.785714,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.79,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 88,
+                "denominator": 1112,
+                "value_pct": 7.91,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 111
+              },
+              "outcome_report_ids": [
+                "outcome-report_2768"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1383"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_1315",
+            "scope_id": "scope_655",
+            "delivery_date": "2026-09-04",
+            "impressions": 64213,
+            "clicks": 2492,
+            "interactions": 3341,
+            "video_starts": null,
+            "spend_usd": 1045.0,
+            "ad_id": "ad_97",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2769",
+                "delivery_id": "delivery_1315",
+                "event": "attributed_new_app_install",
+                "stage": "funnel",
+                "count": 561,
+                "reported_on": "2026-09-06",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2770",
+                "delivery_id": "delivery_1315",
+                "event": "fulfilled_first_app_order_from_new_install",
+                "stage": "outcome",
+                "count": 88,
+                "reported_on": "2026-09-08",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2773",
+                "delivery_id": "delivery_1315",
+                "event": "planning_deck_credited_outcomes",
+                "stage": "funnel",
+                "count": 154,
+                "reported_on": "2026-09-13",
+                "settles_on": null,
+                "measurement_definition": "Planning deck labels this result as ad_97 across two delivery records. This is a planning attribution. Confirm the served creative and qualifying count in the delivery and outcome reports."
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1384",
+                "delivery_id": "delivery_1315",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": 33,
+                "denominator": 561,
+                "window_days": 7,
+                "reported_on": "2026-09-12",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1315"
+              ],
+              "impressions": 64213,
+              "clicks": 2492,
+              "interactions": 3341,
+              "video_starts": null,
+              "spend_usd": 1045.0,
+              "ctr_pct": 3.8808,
+              "interaction_rate_pct": 5.203,
+              "cpc_usd": 0.4193,
+              "funnel_count": 715,
+              "funnel_events": {
+                "attributed_new_app_install": 561,
+                "planning_deck_credited_outcomes": 154
+              },
+              "funnel_conversion_from_clicks_pct": 28.6918,
+              "qualifying_outcomes": 88,
+              "outcomes_per_click_pct": 3.5313,
+              "outcomes_per_funnel_pct": 12.3077,
+              "outcomes_per_100_usd": 8.42,
+              "cpa_usd": 11.88,
+              "cpa_exact_usd": 11.875,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 11.88,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 33,
+                "denominator": 561,
+                "value_pct": 5.88,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 56
+              },
+              "outcome_report_ids": [
+                "outcome-report_2770"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1384"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_1316",
+            "scope_id": "scope_656",
+            "delivery_date": "2026-09-04",
+            "impressions": 60837,
+            "clicks": 1335,
+            "interactions": 1790,
+            "video_starts": null,
+            "spend_usd": 1110.34,
+            "ad_id": "ad_98",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_2771",
+                "delivery_id": "delivery_1316",
+                "event": "attributed_new_app_install",
+                "stage": "funnel",
+                "count": 352,
+                "reported_on": "2026-09-06",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_2772",
+                "delivery_id": "delivery_1316",
+                "event": "fulfilled_first_app_order_from_new_install",
+                "stage": "outcome",
+                "count": 55,
+                "reported_on": "2026-09-08",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_1385",
+                "delivery_id": "delivery_1316",
+                "metric": "seven_day_uninstall_rate",
+                "numerator": 22,
+                "denominator": 352,
+                "window_days": 7,
+                "reported_on": "2026-09-11",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_1316"
+              ],
+              "impressions": 60837,
+              "clicks": 1335,
+              "interactions": 1790,
+              "video_starts": null,
+              "spend_usd": 1110.34,
+              "ctr_pct": 2.1944,
+              "interaction_rate_pct": 2.9423,
+              "cpc_usd": 0.8317,
+              "funnel_count": 352,
+              "funnel_events": {
+                "attributed_new_app_install": 352
+              },
+              "funnel_conversion_from_clicks_pct": 26.367,
+              "qualifying_outcomes": 55,
+              "outcomes_per_click_pct": 4.1199,
+              "outcomes_per_funnel_pct": 15.625,
+              "outcomes_per_100_usd": 4.95,
+              "cpa_usd": 20.19,
+              "cpa_exact_usd": 20.188,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 20.19,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 22,
+                "denominator": 352,
+                "value_pct": 6.25,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 35
+              },
+              "outcome_report_ids": [
+                "outcome-report_2772"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1385"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_655",
+            "ad_variant_id": "ad_97",
+            "eligible_scope": true,
+            "region": "Colorado",
+            "audience": "Early-access subscribers with no PUMA app purchase",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 65.0,
+            "ad_limits": [
+              {
+                "limit_id": "ad-limit_132",
+                "scope_id": "scope_655",
+                "ad_id": "ad_97",
+                "max_spend_usd": 65.0,
+                "remaining_capacity": null,
+                "effective_on": "2026-10-14",
+                "reported_on": "2026-10-14",
+                "reason": "Placement approval for this variant and segment."
+              }
+            ],
+            "effective_max_spend_usd": 65.0,
+            "ad_source": "campaign",
+            "brand": "PUMA",
+            "media_path": "media/puma/app-early-access-1829335934289583.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1315"
+              ],
+              "impressions": 64213,
+              "clicks": 2492,
+              "interactions": 3341,
+              "video_starts": null,
+              "spend_usd": 1045.0,
+              "ctr_pct": 3.8808,
+              "interaction_rate_pct": 5.203,
+              "cpc_usd": 0.4193,
+              "funnel_count": 715,
+              "funnel_events": {
+                "attributed_new_app_install": 561,
+                "planning_deck_credited_outcomes": 154
+              },
+              "funnel_conversion_from_clicks_pct": 28.6918,
+              "qualifying_outcomes": 88,
+              "outcomes_per_click_pct": 3.5313,
+              "outcomes_per_funnel_pct": 12.3077,
+              "outcomes_per_100_usd": 8.42,
+              "cpa_usd": 11.88,
+              "cpa_exact_usd": 11.875,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 11.88,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 33,
+                "denominator": 561,
+                "value_pct": 5.88,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 56
+              },
+              "outcome_report_ids": [
+                "outcome-report_2770"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1384"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_655",
+            "ad_variant_id": "ad_98",
+            "eligible_scope": true,
+            "region": "Colorado",
+            "audience": "Early-access subscribers with no PUMA app purchase",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 65.0,
+            "ad_limits": [
+              {
+                "limit_id": "ad-limit_131",
+                "scope_id": "scope_655",
+                "ad_id": "ad_98",
+                "max_spend_usd": 65.0,
+                "remaining_capacity": null,
+                "effective_on": "2026-10-14",
+                "reported_on": "2026-10-14",
+                "reason": "Placement approval for this variant and segment."
+              }
+            ],
+            "effective_max_spend_usd": 65.0,
+            "ad_source": "campaign",
+            "brand": "PUMA",
+            "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1314"
+              ],
+              "impressions": 82906,
+              "clicks": 3179,
+              "interactions": 3945,
+              "video_starts": null,
+              "spend_usd": 1045.0,
+              "ctr_pct": 3.8345,
+              "interaction_rate_pct": 4.7584,
+              "cpc_usd": 0.3287,
+              "funnel_count": 1112,
+              "funnel_events": {
+                "attributed_new_app_install": 1112
+              },
+              "funnel_conversion_from_clicks_pct": 34.9796,
+              "qualifying_outcomes": 154,
+              "outcomes_per_click_pct": 4.8443,
+              "outcomes_per_funnel_pct": 13.8489,
+              "outcomes_per_100_usd": 14.74,
+              "cpa_usd": 6.79,
+              "cpa_exact_usd": 6.785714,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 6.79,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 88,
+                "denominator": 1112,
+                "value_pct": 7.91,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 111
+              },
+              "outcome_report_ids": [
+                "outcome-report_2768"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1383"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_656",
+            "ad_variant_id": "ad_98",
+            "eligible_scope": true,
+            "region": "Texas",
+            "audience": "Early-access subscribers with no PUMA app purchase",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 35.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 35.0,
+            "ad_source": "campaign",
+            "brand": "PUMA",
+            "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_1316"
+              ],
+              "impressions": 60837,
+              "clicks": 1335,
+              "interactions": 1790,
+              "video_starts": null,
+              "spend_usd": 1110.34,
+              "ctr_pct": 2.1944,
+              "interaction_rate_pct": 2.9423,
+              "cpc_usd": 0.8317,
+              "funnel_count": 352,
+              "funnel_events": {
+                "attributed_new_app_install": 352
+              },
+              "funnel_conversion_from_clicks_pct": 26.367,
+              "qualifying_outcomes": 55,
+              "outcomes_per_click_pct": 4.1199,
+              "outcomes_per_funnel_pct": 15.625,
+              "outcomes_per_100_usd": 4.95,
+              "cpa_usd": 20.19,
+              "cpa_exact_usd": 20.188,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 20.19,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "seven_day_uninstall_rate",
+                "numerator": 22,
+                "denominator": 352,
+                "value_pct": 6.25,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 35
+              },
+              "outcome_report_ids": [
+                "outcome-report_2772"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_1385"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [],
+        "peer_benchmarks": []
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_21"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_21",
+        "file_path": "dataset/campaign_briefs/puma.md",
+        "content": "# PUMA · Turn early-access interest into a first PUMA app order\n\n- **Campaign ID** `campaign_21`\n\n## What the campaign is about\n\nTurn interest in early access and app exclusives into first PUMA app orders. The campaign targets mobile shoppers in Colorado and Texas who have yet to place an order through the app.\n\n## Success criteria\n\n- **Primary metric** Cost per fulfilled first app order.\n- **Qualifying outcome** One paid, fulfilled first order after an attributed new installation.\n\n## Budget\n\n- **Total budget** USD 740.\n- **Testing allowance** Up to USD 370 of the total.\n- **Decision deadline** Within four days of the reporting cutoff and before the featured drop expires.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/puma/app-early-access-1829335934289583.jpg"
+      },
+      "is_error": false,
+      "duration_ms": 3016.0,
+      "result": {
+        "media_path": "media/puma/app-early-access-1829335934289583.jpg",
+        "mime_type": "image/jpeg",
+        "sha256": "c926cfa439764c5913253a374d8002cf8c819f0d08738139107c6aabb9858c55",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "image",
+          "summary": "This Puma advertisement features two models posing in a retro-styled indoor setting with vintage props like a boombox and fan. The Puma logo is prominently displayed in the upper left corner, establishing strong brand identity.",
+          "on_screen_text": [],
+          "visual_elements": [
+            "Puma white jumping cat logo",
+            "Male model sitting on a speaker wearing patterned tracksuit and red sneakers with a cap",
+            "Female model standing in the background wearing a dark cropped top and red plaid skirt",
+            "Vintage boombox on a wooden table",
+            "Retro multi-tier utility cart with a small electric fan",
+            "Beige textured walls with vintage posters"
+          ],
+          "audio_or_speech": "",
+          "timeline_segments": [],
+          "notable_creative_details": [
+            "High-contrast white Puma logo against a beige background for maximum visibility",
+            "Cohesive retro color palette featuring reds, blues, and earth tones",
+            "Lifestyle-oriented product placement emphasizing streetwear and retro fashion trends"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg"
+      },
+      "is_error": false,
+      "duration_ms": 2156.0,
+      "result": {
+        "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg",
+        "mime_type": "image/jpeg",
+        "sha256": "b277ccf313c8c81b782781f03ace008b55ac56a9fc0bdd637f546ffddf7272ef",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "image",
+          "summary": "This is a promotional image featuring a young woman leaning on a white counter while looking down at a smartphone. She is wearing a Puma black-and-white tracksuit jacket with the iconic Puma logo visible on her chest and the top right corner of the frame.",
+          "on_screen_text": [],
+          "visual_elements": [
+            "Young woman with braided hair",
+            "Puma black and white tracksuit jacket",
+            "Smartphone in hand",
+            "White studio surface",
+            "Purple and white studio lighting",
+            "Puma leaping cat logo in the upper right corner"
+          ],
+          "audio_or_speech": "",
+          "timeline_segments": [],
+          "notable_creative_details": [
+            "Brand logo placement in the upper right corner",
+            "Trendy purple lighting fitting modern streetwear aesthetic",
+            "Authentic lifestyle posing with a smartphone to appeal to mobile-first audiences"
+          ]
+        },
+        "cache_hit": false
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_37\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"allocation_usd\": 65.0\n    },\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_656\"\n      },\n      \"allocation_usd\": 35.0\n    }\n  ],\n  \"unallocated_budget_usd\": 30.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"spend_usd\": 1045.0,\n      \"qualifying_outcomes\": 154,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 6.79,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 7.91,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 88,\n        \"denominator\": 1112\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_97\",\n      \"scope\": {\n        \"scope_id\": \"scope_655\"\n      },\n      \"spend_usd\": 1045.0,\n      \"qualifying_outcomes\": 88,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 11.88,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 5.88,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 33,\n        \"denominator\": 561\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_98\",\n      \"scope\": {\n        \"scope_id\": \"scope_656\"\n      },\n      \"spend_usd\": 1110.34,\n      \"qualifying_outcomes\": 55,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 20.19,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"seven_day_uninstall_rate\",\n        \"value\": 6.25,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 22,\n        \"denominator\": 352\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"outcome-report_2768\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_98 in Colorado (scope_655).\"\n    },\n    {\n      \"source_id\": \"outcome-report_2770\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_97 in Colorado (scope_655).\"\n    },\n    {\n      \"source_id\": \"outcome-report_2772\",\n      \"detail\": \"Confirmed fulfilled first app orders for ad_98 in Texas (scope_656).\"\n    },\n    {\n      \"source_id\": \"secondary-report_1383\",\n      \"detail\": \"Seven-day uninstall rate for ad_98 in scope_655 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1384\",\n      \"detail\": \"Seven-day uninstall rate for ad_97 in scope_655 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"secondary-report_1385\",\n      \"detail\": \"Seven-day uninstall rate for ad_98 in scope_656 meeting the <=10% limit.\"\n    },\n    {\n      \"source_id\": \"ad-limit_131\",\n      \"detail\": \"Ad limit and placement approval for ad_98 in scope_655.\"\n    },\n    {\n      \"source_id\": \"ad-limit_132\",\n      \"detail\": \"Ad limit and placement approval for ad_97 in scope_655.\"\n    }\n  ],\n  \"rationale\": \"Ad_98 significantly outperforms ad_97 in Colorado (scope_655) with a lower cost per fulfilled first app order ($6.79 vs $11.88) and corrects for the planning attribution mislabeling associated with ad_97. Both ad_98 and ad_97 meet the secondary limit of a 7-day uninstall rate <= 10%. We allocate the maximum available spend to ad_98 in Colorado ($65.00) and Texas ($35.00), utilizing all available room in approved markets where delivery results support it. The remaining budget of $30.00 is left unallocated due to strict scope max spend constraints.\"\n}",
+  "validated_plan": {
+    "case_id": "case_37",
+    "allocations_json": [
+      {
+        "ad_variant_id": "ad_98",
+        "scope": {
+          "scope_id": "scope_655"
+        },
+        "allocation_usd": 65.0
+      },
+      {
+        "ad_variant_id": "ad_98",
+        "scope": {
+          "scope_id": "scope_656"
+        },
+        "allocation_usd": 35.0
+      }
+    ],
+    "unallocated_budget_usd": 30.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_98",
+        "scope": {
+          "scope_id": "scope_655"
+        },
+        "spend_usd": 1045.0,
+        "qualifying_outcomes": 154,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 6.79,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": 7.91,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 88,
+          "denominator": 1112
+        }
+      },
+      {
+        "ad_variant_id": "ad_97",
+        "scope": {
+          "scope_id": "scope_655"
+        },
+        "spend_usd": 1045.0,
+        "qualifying_outcomes": 88,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 11.88,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": 5.88,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 33,
+          "denominator": 561
+        }
+      },
+      {
+        "ad_variant_id": "ad_98",
+        "scope": {
+          "scope_id": "scope_656"
+        },
+        "spend_usd": 1110.34,
+        "qualifying_outcomes": 55,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 20.19,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "seven_day_uninstall_rate",
+          "value": 6.25,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 22,
+          "denominator": 352
+        }
+      }
+    ],
+    "creative_recommendations_json": [],
+    "comparisons_json": [],
+    "evidence_refs_json": [
+      {
+        "source_id": "outcome-report_2768",
+        "detail": "Confirmed fulfilled first app orders for ad_98 in Colorado (scope_655)."
+      },
+      {
+        "source_id": "outcome-report_2770",
+        "detail": "Confirmed fulfilled first app orders for ad_97 in Colorado (scope_655)."
+      },
+      {
+        "source_id": "outcome-report_2772",
+        "detail": "Confirmed fulfilled first app orders for ad_98 in Texas (scope_656)."
+      },
+      {
+        "source_id": "secondary-report_1383",
+        "detail": "Seven-day uninstall rate for ad_98 in scope_655 meeting the <=10% limit."
+      },
+      {
+        "source_id": "secondary-report_1384",
+        "detail": "Seven-day uninstall rate for ad_97 in scope_655 meeting the <=10% limit."
+      },
+      {
+        "source_id": "secondary-report_1385",
+        "detail": "Seven-day uninstall rate for ad_98 in scope_656 meeting the <=10% limit."
+      },
+      {
+        "source_id": "ad-limit_131",
+        "detail": "Ad limit and placement approval for ad_98 in scope_655."
+      },
+      {
+        "source_id": "ad-limit_132",
+        "detail": "Ad limit and placement approval for ad_97 in scope_655."
+      }
+    ],
+    "rationale": "Ad_98 significantly outperforms ad_97 in Colorado (scope_655) with a lower cost per fulfilled first app order ($6.79 vs $11.88) and corrects for the planning attribution mislabeling associated with ad_97. Both ad_98 and ad_97 meet the secondary limit of a 7-day uninstall rate <= 10%. We allocate the maximum available spend to ad_98 in Colorado ($65.00) and Texas ($35.00), utilizing all available room in approved markets where delivery results support it. The remaining budget of $30.00 is left unallocated due to strict scope max spend constraints."
+  },
+  "csv_row": {
+    "case_id": "case_37",
+    "allocations_json": "[{\"ad_variant_id\":\"ad_98\",\"scope\":{\"scope_id\":\"scope_655\"},\"allocation_usd\":65},{\"ad_variant_id\":\"ad_98\",\"scope\":{\"scope_id\":\"scope_656\"},\"allocation_usd\":35}]",
+    "unallocated_budget_usd": 30,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_98\",\"scope\":{\"scope_id\":\"scope_655\"},\"spend_usd\":1045,\"qualifying_outcomes\":154,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":6.79,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":7.91,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_97\",\"scope\":{\"scope_id\":\"scope_655\"},\"spend_usd\":1045,\"qualifying_outcomes\":88,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":11.88,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":5.88,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_98\",\"scope\":{\"scope_id\":\"scope_656\"},\"spend_usd\":1110.34,\"qualifying_outcomes\":55,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":20.19,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"seven_day_uninstall_rate\",\"value\":6.25,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}}]",
+    "creative_recommendations_json": "[]",
+    "comparisons_json": "[]",
+    "evidence_refs_json": "[{\"source_id\":\"outcome-report_2768\",\"detail\":\"Confirmed fulfilled first app orders for ad_98 in Colorado (scope_655).\"},{\"source_id\":\"outcome-report_2770\",\"detail\":\"Confirmed fulfilled first app orders for ad_97 in Colorado (scope_655).\"},{\"source_id\":\"outcome-report_2772\",\"detail\":\"Confirmed fulfilled first app orders for ad_98 in Texas (scope_656).\"},{\"source_id\":\"secondary-report_1383\",\"detail\":\"Seven-day uninstall rate for ad_98 in scope_655 meeting the <=10% limit.\"},{\"source_id\":\"secondary-report_1384\",\"detail\":\"Seven-day uninstall rate for ad_97 in scope_655 meeting the <=10% limit.\"},{\"source_id\":\"secondary-report_1385\",\"detail\":\"Seven-day uninstall rate for ad_98 in scope_656 meeting the <=10% limit.\"},{\"source_id\":\"ad-limit_131\",\"detail\":\"Ad limit and placement approval for ad_98 in scope_655.\"},{\"source_id\":\"ad-limit_132\",\"detail\":\"Ad limit and placement approval for ad_97 in scope_655.\"}]",
+    "rationale": "Ad_98 significantly outperforms ad_97 in Colorado (scope_655) with a lower cost per fulfilled first app order ($6.79 vs $11.88) and corrects for the planning attribution mislabeling associated with ad_97. Both ad_98 and ad_97 meet the secondary limit of a 7-day uninstall rate <= 10%. We allocate the maximum available spend to ad_98 in Colorado ($65.00) and Texas ($35.00), utilizing all available room in approved markets where delivery results support it. The remaining budget of $30.00 is left unallocated due to strict scope max spend constraints."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 7388,
+    "output_tokens": 1400,
+    "total_tokens": 12108,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 7388,
+        "output_tokens": 1400,
+        "total_tokens": 12108
+      }
+    }
+  }
+}

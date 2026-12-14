@@ -1,0 +1,796 @@
+{
+  "media/starbucks/scheduled-pickup-1094349916323568.mp4": {
+    "media_path": "media/starbucks/scheduled-pickup-1094349916323568.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "08d02f11cb52ac9dce6da9fce9ba23812b932fb6633b96cbd634d91009188d23",
+    "model": "gemini-4-hydrogen",
+    "analysis": {
+      "media_type": "video",
+      "summary": "This vertical Starbucks Rewards video ad promotes mobile ordering ahead via the Starbucks app for convenient coffee breaks. It transitions from a smiling customer receiving an iced matcha drink in her car, to a person holding a phone and keys, to a close-up of espresso crema overlaid with a pickup time-scheduling UI, backed by upbeat funky music.",
+      "on_screen_text": [
+        "STARBUCKS REWARDS",
+        "[FUNKY MUSIC]",
+        "Coffee break?",
+        "Coffee break? We've got you.",
+        "Order ahead in the app",
+        "Pick the time that works for you",
+        "Pickup time",
+        "3-6 mins or schedule",
+        "ASAP in 3-6 mins",
+        "11:10-11:15",
+        "11:15-11:20",
+        "Download the app and join",
+        "At participating stores. Restrictions apply. See starbucks.com/rewards/terms for details."
+      ],
+      "visual_elements": [
+        "Smiling woman in a green knit sweater inside a vehicle reaching for a drink",
+        "Clear Starbucks cup filled with green iced matcha beverage",
+        "Person in a blue denim jacket outdoors holding a smartphone and car key fob with green manicured nails",
+        "Macro close-up background of bubbling espresso coffee crema",
+        "Simulated mobile app pickup scheduling dropdown UI widget"
+      ],
+      "audio_or_speech": "Upbeat funky instrumental music throughout the video (indicated by the on-screen closed caption '[FUNKY MUSIC]'), with no spoken voiceover or dialogue.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:01",
+          "visual_action": "A smiling woman in a car reaches out to hold an iced green matcha drink in a Starbucks cup.",
+          "audio_or_text": "Funky music; text appears as 'Coffee break?' and expands to 'Coffee break? We've got you.' beneath 'STARBUCKS REWARDS'."
+        },
+        {
+          "timestamp_range": "00:02-00:03",
+          "visual_action": "Close-up of a person in a denim jacket outdoors holding a smartphone and car keys.",
+          "audio_or_text": "Funky music continues; text displays 'Order ahead in the app'."
+        },
+        {
+          "timestamp_range": "00:04-00:06",
+          "visual_action": "Macro background shot of rich, bubbling espresso crema; an interactive-looking app UI card slides/expands to show pickup time options.",
+          "audio_or_text": "Funky music continues; text displays 'Pick the time that works for you' with UI showing 'Pickup time', '3-6 mins or schedule', 'ASAP in 3-6 mins', '11:10-11:15', and '11:15-11:20'."
+        },
+        {
+          "timestamp_range": "00:07-00:09",
+          "visual_action": "The UI card clears, leaving the macro espresso crema background for the closing call to action.",
+          "audio_or_text": "Funky music continues; legal disclaimer 'At participating stores. Restrictions apply. See starbucks.com/rewards/terms for details.' appears at 00:07, followed by 'Download the app and join' from 00:08 to 00:09."
+        }
+      ],
+      "notable_creative_details": [
+        "Vertical 9:16 mobile-first aspect ratio optimized for Reels, TikTok, or Stories placements.",
+        "Strong color cohesion linking Starbucks brand green across the iced matcha drink, the woman's sweater, her nail polish, and the dark green UI card.",
+        "Demonstrates product utility clearly by showing the actual scheduling UI ('ASAP in 3-6 mins' vs. specific 5-minute time slots) over appetizing coffee texture.",
+        "Relies purely on text overlays and music with zero voiceover, making it easy to consume sound-off and straightforward to localize for other English-speaking or international markets.",
+        "Potential A/B test ideas: test featuring a promotional offer/free drink incentive in the CTA, or swap the iced matcha opener with hot coffee or espresso to match seasonal or audience preferences."
+      ]
+    }
+  },
+  "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg": {
+    "media_path": "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "83c6a6d2a9d4afcc1fc16e1727ed7c1b2d18167623720097c9c91e581af98d2f",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "A young bearded man is holding a Dunkin' breakfast sandwich in one hand and an iced coffee in the other, about to take a bite. Text overlay indicates he is reviewing Dunkin's six-dollar meal deal.",
+      "on_screen_text": [
+        "trying Dunkin's $6 Meal Deal"
+      ],
+      "visual_elements": [
+        "Young bearded man with a blue t-shirt and necklace",
+        "Dunkin' breakfast sandwich in a paper wrapper",
+        "Dunkin' iced coffee cup with an orange straw",
+        "Neutral-colored wooden door and wall background"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "User-generated content (UGC) style review aesthetic",
+        "Clear value proposition displayed prominently upfront ($6 Meal Deal)",
+        "Familiar brand products (Dunkin' cup and branded wrapper) clearly visible for instant recognition"
+      ]
+    }
+  },
+  "media/puma/app-early-access-1829335934289583.jpg": {
+    "media_path": "media/puma/app-early-access-1829335934289583.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "c926cfa439764c5913253a374d8002cf8c819f0d08738139107c6aabb9858c55",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This Puma advertisement features two models posing in a retro-styled indoor setting with vintage props like a boombox and fan. The Puma logo is prominently displayed in the upper left corner, establishing strong brand identity.",
+      "on_screen_text": [],
+      "visual_elements": [
+        "Puma white jumping cat logo",
+        "Male model sitting on a speaker wearing patterned tracksuit and red sneakers with a cap",
+        "Female model standing in the background wearing a dark cropped top and red plaid skirt",
+        "Vintage boombox on a wooden table",
+        "Retro multi-tier utility cart with a small electric fan",
+        "Beige textured walls with vintage posters"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "High-contrast white Puma logo against a beige background for maximum visibility",
+        "Cohesive retro color palette featuring reds, blues, and earth tones",
+        "Lifestyle-oriented product placement emphasizing streetwear and retro fashion trends"
+      ]
+    }
+  },
+  "media/puma/app-exclusive-drops-1080446293931056.jpg": {
+    "media_path": "media/puma/app-exclusive-drops-1080446293931056.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "b277ccf313c8c81b782781f03ace008b55ac56a9fc0bdd637f546ffddf7272ef",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This is a promotional image featuring a young woman leaning on a white counter while looking down at a smartphone. She is wearing a Puma black-and-white tracksuit jacket with the iconic Puma logo visible on her chest and the top right corner of the frame.",
+      "on_screen_text": [],
+      "visual_elements": [
+        "Young woman with braided hair",
+        "Puma black and white tracksuit jacket",
+        "Smartphone in hand",
+        "White studio surface",
+        "Purple and white studio lighting",
+        "Puma leaping cat logo in the upper right corner"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Brand logo placement in the upper right corner",
+        "Trendy purple lighting fitting modern streetwear aesthetic",
+        "Authentic lifestyle posing with a smartphone to appeal to mobile-first audiences"
+      ]
+    }
+  },
+  "media/best-buy/garmin-holiday-smartwatch-gift-2496253980905304.jpg": {
+    "media_path": "media/best-buy/garmin-holiday-smartwatch-gift-2496253980905304.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "10b79cc11851e39309cf8db67df3abeb926e9064dc9c4115307782921ade4d91",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "An advertisement featuring a Garmin smartwatch placed over a yellow price tag graphic against a blue festive holiday background. Text on the top left indicates a savings of $250.",
+      "on_screen_text": [
+        "Save $250",
+        "FÉNIX"
+      ],
+      "visual_elements": [
+        "Garmin Fenix smartwatch",
+        "Yellow price tag graphic",
+        "Blue background with holiday festive line art",
+        "Two yellow hanging ornaments at the top right"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Clear holiday seasonal theme using blue and yellow color contrast",
+        "Prominent value proposition highlighted in large bold text (Save $250)",
+        "Product is centered and clearly visible showing watch face details"
+      ]
+    }
+  },
+  "media/target/airpods-max-sound-waves-3648227128660176.jpg": {
+    "media_path": "media/target/airpods-max-sound-waves-3648227128660176.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "a2df500572ea8c0ce9c336acfbc6d9ef93f4d2ad3a80897f7fb1cb822d1217c3",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This is a clean, minimalist product image featuring the Apple AirPods Max 2 in multiple colorways nested inside one another in a tunnel effect against a plain white background. The Apple logo and product name appear at the top.",
+      "on_screen_text": [
+        "AirPods Max 2"
+      ],
+      "visual_elements": [
+        "Apple AirPods Max 2 headphones",
+        "Nested rainbow color display of headphones",
+        "Solid white background",
+        "Apple logo"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Minimalist Apple design aesthetic",
+        "Nested perspective showcasing color variety instantly",
+        "High contrast with dark text and product against white background"
+      ]
+    }
+  },
+  "media/target/apple-watch-series-12-1413050974101019.jpg": {
+    "media_path": "media/target/apple-watch-series-12-1413050974101019.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "ed212e2f50c41f0e578bb2216f518f11baaf5faa44a54157422d616297410221",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This is a digital product advertisement for the Apple Watch Series 12. It features two views of the dark metallic watch highlighting its accurate heart rate sensing capabilities and a new badge at the top.",
+      "on_screen_text": [
+        "New",
+        "The most accurate heart rate sensing in a wearable.",
+        "WATCH SERIES 12",
+        "Apple Watch Series 12 requires iPhone 11 or later with iOS 27 or later. Apple-conducted study of heart rate accuracy, July-Aug. 2026, using wearables commercially available as of June 2026. Visit http://apple.com/HRAccuracy"
+      ],
+      "visual_elements": [
+        "Apple Watch Series 12 in dark brown/bronze metallic finish",
+        "Milanese loop wristband",
+        "Watch face displaying a red heart rate graphic reading '62 bpm'",
+        "Back sensor of the watch showing green glowing lights",
+        "White background"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Clean, minimalist Apple aesthetic with centered typography and high-contrast product imagery.",
+        "Dual-angle product showcase displaying both front screen and rear sensor technology simultaneously.",
+        "Clear value proposition focusing on health tracking accuracy ('The most accurate heart rate sensing in a wearable')."
+      ]
+    }
+  },
+  "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4": {
+    "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "e47e8774b9d1cbdabbbac1aae158265b39e4bcfcf1b9834c13ca4d5617160b8f",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "video",
+      "summary": "A Cadbury Secret Santa Postal Service ad featuring a postal worker who opens a window, holds up a sign inviting viewers to send a free gift secretly, and then closes the window. The ad includes promotional details and terms at the bottom of the screen.",
+      "on_screen_text": [
+        "Cadbury Secret Santa Postal Service",
+        "Send a free gift secretly",
+        "Cadbury Secret Santa",
+        "UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 per IP mobile number. Visit www.cadbury.co.uk/terms and conditions for full T&Cs + privacy notice."
+      ],
+      "visual_elements": [
+        "Postal worker",
+        "Cadbury Secret Santa Postal Service window",
+        "Purple sign with white text",
+        "Fairy lights",
+        "Office background with shelving and a Christmas tree"
+      ],
+      "audio_or_speech": "Send a free gift secretly to someone special.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:01",
+          "visual_action": "A postal worker opens a purple window roller blind in a festive postal booth.",
+          "audio_or_text": "Cadbury Secret Santa Postal Service"
+        },
+        {
+          "timestamp_range": "00:01-00:04",
+          "visual_action": "The postal worker stands in the window holding a purple sign that reads 'Send a free gift secretly'.",
+          "audio_or_text": "Send a free gift secretly to someone special."
+        },
+        {
+          "timestamp_range": "00:04-00:05",
+          "visual_action": "The postal worker closes the window roller blind which now displays the Cadbury Secret Santa logo.",
+          "audio_or_text": "Cadbury Secret Santa"
+        }
+      ],
+      "notable_creative_details": [
+        "Strong holiday branding with Cadbury purple color scheme and fairy lights",
+        "Clear value proposition offering a free secret gift",
+        "Includes regulatory T&C text and validity information at the bottom"
+      ]
+    }
+  },
+  "media/red-bull/festive-plans-1-1141689365129194.mp4": {
+    "media_path": "media/red-bull/festive-plans-1-1141689365129194.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "46610e58607f57a96862153b7f4da939d22b9127288c64ecdc7800546e414e4d",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "video",
+      "summary": "This animated holiday advertisement for Red Bull features dancing people and reindeer celebrating under string lights while holding cans of Red Bull. The video transitions to show a reindeer holding a can, followed by a sleigh carrying Red Bull Zero and The Pink Edition cans, ending with the tagline.",
+      "on_screen_text": [
+        "Red Bull",
+        "THE PINK EDITION",
+        "SUGARFREE",
+        "forest fruits",
+        "ZERO",
+        "ZERO CALORIES",
+        "Red Bull gives you wiings."
+      ],
+      "visual_elements": [
+        "Animated people dancing with reindeer",
+        "Red Bull cans",
+        "Holiday string lights",
+        "Sleigh",
+        "Text tagline"
+      ],
+      "audio_or_speech": "Upbeat holiday music with singing about Christmas time and Red Bull giving wings.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:01",
+          "visual_action": "Animated people and reindeer dancing under holiday string lights.",
+          "audio_or_text": "Music playing with singing."
+        },
+        {
+          "timestamp_range": "00:01-00:02",
+          "visual_action": "Characters continue dancing and celebrating together.",
+          "audio_or_text": "Song continues about Christmas time."
+        },
+        {
+          "timestamp_range": "00:02-00:03",
+          "visual_action": "A reindeer holding a Red Bull can walks towards the right.",
+          "audio_or_text": "Song continues."
+        },
+        {
+          "timestamp_range": "00:03-00:05",
+          "visual_action": "A sleigh loaded with Red Bull Zero and The Pink Edition cans appears on screen with the tagline underneath.",
+          "audio_or_text": "Red Bull gives you wiings."
+        }
+      ],
+      "notable_creative_details": [
+        "Festive holiday theme with dancing reindeer and angels",
+        "Promotes multiple Red Bull variants including Zero and The Pink Edition Sugarfree Forest Fruits",
+        "Clear brand tagline at the end"
+      ]
+    }
+  },
+  "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg": {
+    "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "f31d59750c2a81ecd72adf8eeb96e7d20540c0842b98a027084a6bec569dcfc7",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This is a product advertisement showcasing a modern smartwatch or wearable device against a minimalist pink background. A messaging app style chat bubble overlay reads 'You're glowing' next to a glowing light effect on the device screen.",
+      "on_screen_text": [
+        "You're glowing 10:01 AM"
+      ],
+      "visual_elements": [
+        "Modern wearable device with a dark screen",
+        "Glowing cyan light indicator on the device display",
+        "Green chat message bubble typical of messaging apps",
+        "Solid pink background",
+        "Dark metallic or plastic band structure"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Uses a relatable messaging app visual interface to draw attention",
+        "Plays on wordplay between the device glowing and the conversational phrase 'You're glowing'",
+        "Clean, premium minimalist aesthetic suited for fashion-tech or lifestyle wearables"
+      ]
+    }
+  },
+  "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4": {
+    "media_path": "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "0f208dc3891e03ea92f3716ff3e1435044383fc7f8a93c04929cf004a8ba8824",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "video",
+      "summary": "This is a promotional video for Cadbury's Secret Santa campaign, featuring an animated Santa Claus peeking from the side and shushing the viewer. The background is a purple snowy night with text encouraging viewers to send a free secret gift.",
+      "on_screen_text": [
+        "Send a free gift secretly to someone special.",
+        "Cadbury Secret Santa",
+        "Search Cadbury Secret Santa",
+        "UK, 18+. Ends 20/12/2020. Daily redemption cap applies. Scan QR code. Max 1 bar p mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice."
+      ],
+      "visual_elements": [
+        "Animated Santa Claus",
+        "Purple background with stitch border",
+        "Falling snowflakes",
+        "Cadbury Secret Santa logo"
+      ],
+      "audio_or_speech": "Upbeat festive background music with a bell chime.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:01",
+          "visual_action": "Purple snowy background with Cadbury Secret Santa logo and text reading Send a free gift secretly to someone special.",
+          "audio_or_text": "Upbeat festive music begins."
+        },
+        {
+          "timestamp_range": "00:01-00:04",
+          "visual_action": "Animated Santa Claus peeks in from the right edge of the frame.",
+          "audio_or_text": "Music continues playing."
+        },
+        {
+          "timestamp_range": "00:04-00:09",
+          "visual_action": "Santa slides completely into view in the center, putting his finger to his mouth in a shushing gesture.",
+          "audio_or_text": "Music ends with a gentle chime."
+        }
+      ],
+      "notable_creative_details": [
+        "Uses holiday branding and seasonal colors (purple and white)",
+        "Engages viewers with an interactive character gesture (shushing Santa)",
+        "Includes clear terms and conditions and promotional instructions"
+      ]
+    }
+  },
+  "media/red-bull/festive-plans-2-4732549503647523.mp4": {
+    "media_path": "media/red-bull/festive-plans-2-4732549503647523.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "839b3cad17a961f1a5c10ff2384af13cab0d05c8695c50530e16f360e20b1690",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "video",
+      "summary": "This animated Christmas-themed commercial features dancing humans and reindeer enjoying Red Bull drinks at a holiday party. The scene transitions to a Santa-like figure drinking Red Bull, followed by a product showcase of Red Bull Zero and The Pink Edition in a tiny sleigh. The ad concludes with the classic brand tagline.",
+      "on_screen_text": [
+        "ZERO CALORIES",
+        "Red Bull ZERO",
+        "THE PINK EDITION SUGARED",
+        "Forest Fruits",
+        "ENERGY DRINK",
+        "Red Bull gives you wiiings."
+      ],
+      "visual_elements": [
+        "Dancing humans with reindeer antlers and angel wings",
+        "Dancing reindeer with sunglasses and festive bells",
+        "Christmas string lights and musical notes background",
+        "Red Bull cans",
+        "Miniature sleigh",
+        "Santa's arm"
+      ],
+      "audio_or_speech": "Upbeat holiday-themed song with lyrics about Christmas time and giving wiiings, ending with the signature sound effect.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:01",
+          "visual_action": "Animated humans and reindeer dance under Christmas lights while holding Red Bull cans.",
+          "audio_or_text": "Singing about Christmas time"
+        },
+        {
+          "timestamp_range": "00:01-00:02",
+          "visual_action": "The characters continue dancing and celebrating energetically.",
+          "audio_or_text": "Singing about Christmas time"
+        },
+        {
+          "timestamp_range": "00:02-00:03",
+          "visual_action": "Camera zooms in as a character drinks from a Red Bull can.",
+          "audio_or_text": "Music building up"
+        },
+        {
+          "timestamp_range": "00:03-00:05",
+          "visual_action": "Red Bull Zero and The Pink Edition cans are shown sitting inside a pink miniature sleigh pulled by a hand, followed by the brand logo and tagline.",
+          "audio_or_text": "Red Bull gives you wiiings sound effect"
+        }
+      ],
+      "notable_creative_details": [
+        "Playful hand-drawn animation style",
+        "Holiday festive theme featuring Red Bull Zero and The Pink Edition",
+        "Strong brand alignment with the classic end tagline"
+      ]
+    }
+  },
+  "media/lindt/christmas-gifts-delivered-1155160400293009.jpg": {
+    "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "a7f489037b04d0d37a31522f3389085f535b1490e7f547ff6242e343a4e43279",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This festive Christmas-themed Lindt advertisement features a decorated Christmas tree surrounded by wrapped presents in front of a rich red background. Prominent golden text overlays announce chocolate gifts delivered to your door.",
+      "on_screen_text": [
+        "Lindt",
+        "Chocolate Gifts Delivered to your Door"
+      ],
+      "visual_elements": [
+        "Decorated Christmas tree",
+        "Golden star tree topper",
+        "Wrapped Christmas gifts and gift boxes in red, green, and gold with red ribbons",
+        "Red draped curtains",
+        "Red wall background",
+        "Golden Lindt logo and branding"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Monochromatic red background creates a warm, luxurious holiday mood.",
+        "Prominent use of the Lindt brand logo and signature gold and red color palette.",
+        "Service-oriented messaging ('Delivered to your Door') appeals to convenience-seeking holiday shoppers."
+      ]
+    }
+  },
+  "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4": {
+    "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "24dcb1dc7c3a13ee9bc232efc0e5181a6590c9436124182ac2cc628a6a5a3317",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "video",
+      "summary": "A holiday-themed commercial for Calico Critters showcases the Red Roof Country Home Gift Set - Secret Attic Playroom. Children and critters come to life in a magical holiday celebration filled with music, presents, and festive cheer.",
+      "on_screen_text": [
+        "Calico Critters",
+        "Each set sold separately.",
+        "Batteries not included.",
+        "Dramatization used for advertising purpose.",
+        "Red Roof Country Home Gift Set - Secret Attic Playroom - Ensemble cadeau Maison de campagne au toit rouge - Salle de jeux secrète du grenier",
+        "EPOCH"
+      ],
+      "visual_elements": [
+        "Calico Critters dollhouse",
+        "Flocked animal figures (rabbits, koalas, cats, giraffes, elephants)",
+        "Young girl playing with toys",
+        "Holiday decorations and Christmas tree",
+        "Toy piano and presents",
+        "Snowy background and starry night window view",
+        "Product packaging box"
+      ],
+      "audio_or_speech": "Calico Critters! Come and see, it's holiday time! Everyone is full of joy, waiting for the party to begin. Families and friends are arriving, singing and dancing. Happy moments and love, it's a magical night, sharing laughter, warmth, and heartfelt moments together. Best wishes from Red Roof Country Home Secret Attic Playroom.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:02",
+          "visual_action": "Title card with Calico Critters logo over a blurred dollhouse background with falling snowflakes.",
+          "audio_or_text": "Calico Critters!"
+        },
+        {
+          "timestamp_range": "00:02-00:05",
+          "visual_action": "Close-up of the Red Roof Country Home dollhouse opening up to reveal interior rooms and critters.",
+          "audio_or_text": "Come and see! It's holiday time!"
+        },
+        {
+          "timestamp_range": "00:05-00:08",
+          "visual_action": "A young girl playing with the dollhouse and figures on a wooden table.",
+          "audio_or_text": "Everyone is full of joy, waiting for the party to begin."
+        },
+        {
+          "timestamp_range": "00:08-00:11",
+          "visual_action": "Close-ups of figures interacting, turning on a light switch, and greeting at the door.",
+          "audio_or_text": "Families and friends are arriving,"
+        },
+        {
+          "timestamp_range": "00:11-00:15",
+          "visual_action": "Critters carrying wrapped presents in front of a Christmas tree in the snowy yard and living room.",
+          "audio_or_text": "singing and dancing. Happy moments and love,"
+        },
+        {
+          "timestamp_range": "00:15-00:20",
+          "visual_action": "Critters gathered around a miniature piano and Christmas tree celebrating together.",
+          "audio_or_text": "it's a magical night, sharing laughter, warmth, and heartfelt moments together."
+        },
+        {
+          "timestamp_range": "00:20-00:26",
+          "visual_action": "Wide shot of the lit dollhouse at night with snow falling, then two figures looking out a window at the moon.",
+          "audio_or_text": "Best wishes from Red Roof Country Home..."
+        },
+        {
+          "timestamp_range": "00:26-00:29",
+          "visual_action": "A young girl holding a rabbit figure smiling, followed by the product packaging box display.",
+          "audio_or_text": "...Secret Attic Playroom."
+        }
+      ],
+      "notable_creative_details": [
+        "Festive holiday theme with animated falling snowflakes and Christmas decorations",
+        "Bilingual product packaging featuring English and French text",
+        "Employs stop-motion style charm with live-action child integration",
+        "Clear legal disclosures and product disclaimers on screen"
+      ]
+    }
+  },
+  "media/samsung/fold8-quick-share-2640137879781161.mp4": {
+    "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+    "mime_type": "video/mp4",
+    "sha256": "54c9fbf06c627531fa7a4b52a754c8ad416efc8b4ed2190eb8fdc20a3f2db9da",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "video",
+      "summary": "This Samsung advertisement highlights the Quick Share feature on the Galaxy Z Fold device, showing friends discussing phone switching restrictions and how Quick Share allows seamless sharing with Apple devices via AirDrop compatibility.",
+      "on_screen_text": [
+        "SAMSUNG presents switchers",
+        "Quick Share available between select Galaxy devices and compatible Apple devices; subj. to change without notice, and provided by Google. Requires Bluetooth connection. AirDrop® is a registered trademark of Apple Inc.",
+        "Quick Share",
+        "The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share",
+        "SAMSUNG"
+      ],
+      "visual_elements": [
+        "Young woman with curly hair holding a phone",
+        "Young man sitting next to her on a blue velvet sofa",
+        "Older woman sitting across from them",
+        "Samsung Galaxy Z Fold device in light purple and dark color",
+        "Interior living room setting with artwork and furniture",
+        "Black screen with white Samsung logo"
+      ],
+      "audio_or_speech": "You're afraid of switching your phone? It's hot in here. What's the deal? I just want to be free to airdrop my friends. I want to be free to share my photos. But this has Quick Share, which is now compatible with Airdrop. Okay, I'm ready. Quick share with anyone. I just needed my shirt off.",
+      "timeline_segments": [
+        {
+          "timestamp_range": "00:00-00:01",
+          "visual_action": "A woman with long curly hair looks at a man sitting next to her on a blue sofa, with Samsung presents switchers text on screen.",
+          "audio_or_text": "You're afraid of switching your phone?"
+        },
+        {
+          "timestamp_range": "00:01-00:03",
+          "visual_action": "A man in a green knit shirt reacts and talks.",
+          "audio_or_text": "It's hot in here."
+        },
+        {
+          "timestamp_range": "00:03-00:04",
+          "visual_action": "The woman looks at him intently while holding her phone.",
+          "audio_or_text": "What's the deal?"
+        },
+        {
+          "timestamp_range": "00:04-00:07",
+          "visual_action": "An older woman looks on seriously, followed by the man talking passionately.",
+          "audio_or_text": "I just want to be free to airdrop my friends. I want to be free to share my photos."
+        },
+        {
+          "timestamp_range": "00:07-00:10",
+          "visual_action": "A close-up of hands opening a Samsung Galaxy Z Fold device and using Quick Share with fine print disclaimer at the bottom.",
+          "audio_or_text": "But this has quick share, which is now compatible with Airdrop."
+        },
+        {
+          "timestamp_range": "00:10-00:12",
+          "visual_action": "The man is now shirtless, sitting on the sofa and looking confident.",
+          "audio_or_text": "Okay, I'm ready."
+        },
+        {
+          "timestamp_range": "00:12-00:14",
+          "visual_action": "Two Samsung Galaxy Z Fold phones displayed on a wooden table with product headline text.",
+          "audio_or_text": "Quick share with anyone."
+        },
+        {
+          "timestamp_range": "00:14-00:15",
+          "visual_action": "Samsung logo on a black background.",
+          "audio_or_text": "I just needed my shirt off."
+        }
+      ],
+      "notable_creative_details": [
+        "Humorous hook addressing common user anxieties about switching from Apple to Android ecosystems",
+        "Clear demonstration of the product's new interoperability feature (AirDrop compatibility via Quick Share)",
+        "Clean product shot and final brand lockup"
+      ]
+    }
+  },
+  "media/ramp/ai-spend-visibility-29895819873336825.jpg": {
+    "media_path": "media/ramp/ai-spend-visibility-29895819873336825.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "a4d3551494c54f0db28d09441429f55cd8dd47d4da786a878d9c89125c7fbd53",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This is a digital B2B SaaS advertisement for Ramp showcasing its AI spend tracking features. The creative features clean typography against an abstract greenish gradient background and a product UI overlay highlighting AI token spend and provider tracking.",
+      "on_screen_text": [
+        "ramp",
+        "AI spend changed. Know why.",
+        "Trace changes by provider and model.",
+        "Insights",
+        "AI token spend",
+        "Overview",
+        "Briefing",
+        "API keys",
+        "People",
+        "Cursor",
+        "$1,090",
+        "2.46B",
+        "Output tokens",
+        "Total spend",
+        "$106K ->",
+        "+32%",
+        "Price per million tokens",
+        "$9.51 ->",
+        "-1.17%"
+      ],
+      "visual_elements": [
+        "Ramp logo",
+        "Product dashboard UI window showing AI token spend metrics",
+        "Floating UI card showing Cursor provider spend of $1,090",
+        "Floating UI card showing 2.46B output tokens",
+        "Soft blurred green and dark gradient background"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Targets the modern trend of rising and complex AI tool expenditures in companies",
+        "Uses floating UI elements to give a dynamic, interactive depth effect to a static screenshot",
+        "Clean, minimalist aesthetic associated with modern fintech brands",
+        "Clear value proposition in the main headline addressing a specific pain point (AI spend tracking)"
+      ]
+    }
+  },
+  "media/amul/parbhani-parlour-1705825387657865.jpg": {
+    "media_path": "media/amul/parbhani-parlour-1705825387657865.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "9c4da10e0beca1b0b9a2e599e97571a2522e463030147905b445d904bdb1e0ec",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "This is a promotional image announcing the opening of a new Amul Parlour. It features a bright red storefront with the Amul logo and mascot, along with location details for the new store against a blue sky background.",
+      "on_screen_text": [
+        "ALL OF AMUL. ALL IN ONE PLACE.",
+        "Amul",
+        "Amul Milk",
+        "AMUL PARLOUR NOW OPEN AT",
+        "VIDYA NAGAR, NANDKHEDA ROAD, PARBHANI, MAHARASHTRA -431401"
+      ],
+      "visual_elements": [
+        "Amul Parlour storefront in red with white text",
+        "Amul Girl mascot on the roof of the parlour",
+        "Two staff members in red shirts standing inside the store",
+        "Shelves stocked with Amul products inside the store",
+        "Location map pin icon",
+        "Blue sky background with clouds",
+        "Red and white polka dot pattern at the bottom"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Strong local store marketing (LSF) creative format",
+        "Clear address and location pin for immediate local relevance",
+        "Utilizes brand-consistent colors (red and white) and the iconic Amul Girl mascot"
+      ]
+    }
+  },
+  "media/ikea/free-kit-family-context-1336231831609815.jpg": {
+    "media_path": "media/ikea/free-kit-family-context-1336231831609815.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "18910fcb79c79eca313bab5e580bede1938df2591dd472538624b541a3bcfc86",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "An informative safety advertisement featuring an older woman holding a power drill with her arms crossed, standing in front of a child playing with wooden blocks on the floor. Bold white text at the top reminds viewers that anchoring furniture keeps homes safer.",
+      "on_screen_text": [
+        "Anchoring furniture",
+        "keeps homes safer"
+      ],
+      "visual_elements": [
+        "An older Black woman with short hair wearing a red cardigan, floral patterned top, and maroon pants",
+        "The woman is holding a black and grey power drill with crossed arms",
+        "A young child with curly hair wearing a striped shirt and jeans, sitting on the floor playing with colorful wooden blocks",
+        "A white chest of drawers in the background",
+        "A small modern lamp on top of the drawers",
+        "A solid grey studio background"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Clear, high-contrast white typography against a neutral grey background for immediate readability",
+        "Emotional appeal combining safety messaging with family context (grandparent and child)",
+        "Product demonstration prop (power drill) directly supports the action of anchoring furniture"
+      ]
+    }
+  },
+  "media/ikea/wall-anchoring-general-959169843241535-preview-1881889356124209.jpg": {
+    "media_path": "media/ikea/wall-anchoring-general-959169843241535-preview-1881889356124209.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "555558fb98409d134305b82e0a97e9c6b32d1a08da4d2c454493972ef3d4e929",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "An advertisement featuring a woman standing beside a white chest of drawers with open drawers filled with items. The top drawers and the top surface hold decor and a stuffed animal, and the woman points towards the furniture warningly.",
+      "on_screen_text": [],
+      "visual_elements": [
+        "Middle-aged woman with short hair wearing a red cardigan, floral top, and burgundy trousers",
+        "White tall chest of drawers with four open drawers",
+        "Stuffed animal dog hanging out of the top open drawer",
+        "Table lamp, picture frame, and decorative items on top of the dresser",
+        "Plain grey studio background and floor"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Demonstrates furniture safety or tipping hazards",
+        "Clear instructional posture from the model",
+        "Clean studio lighting and minimalist background focused on the product"
+      ]
+    }
+  },
+  "media/amul/nashik-scooping-parlour-1931441694681199.jpg": {
+    "media_path": "media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+    "mime_type": "image/jpeg",
+    "sha256": "2ac05aa5357c7cbc24c51e39e489ca95f87fa4299b39242773f5fce6fa94cf84",
+    "model": "gemini-3.5-flash-lite",
+    "analysis": {
+      "media_type": "image",
+      "summary": "An advertisement for an Amul ice cream parlour featuring an exterior and interior view of the outlet. The blue-themed creative highlights the store location details and encourages customers to visit.",
+      "on_screen_text": [
+        "Amul Real Milk. Real Ice Cream.",
+        "अमूल",
+        "Ice-cream Parlour",
+        "The Taste of India",
+        "Real Milk. Real Ice-cream.",
+        "YOUR FAVOURITE FLAVOURS, NOW CLOSER TO YOU.",
+        "PLOT NO.-29,GUTTA NO-170,MAHAVEER NAGAR CIDCO WALUJ MAHANAGAR ,SAMBHAJINAGAR,MAHARASHTRA-431136"
+      ],
+      "visual_elements": [
+        "Amul brand logo in English and Hindi",
+        "Storefront of an Amul Ice-cream Parlour with glass windows",
+        "Interior view of the parlour showing yellow and blue seating chairs and tables",
+        "Wall graphics showing ice cream cones and branding elements",
+        "Decorative cloud graphics in the top background",
+        "Circular icon badges featuring ice cream bowls and popsicles"
+      ],
+      "audio_or_speech": "",
+      "timeline_segments": [],
+      "notable_creative_details": [
+        "Local store address prominently displayed at the bottom for localized targeting",
+        "Dual-language branding with English and Hindi Amul logos",
+        "Clean and modern interior showcase builds trust and visual appeal for franchise locations"
+      ]
+    }
+  }
+}

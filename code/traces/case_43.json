@@ -1,0 +1,1331 @@
+{
+  "case_id": "case_43",
+  "campaign_id": "campaign_09",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:17:26.042900+00:00",
+  "request_row": {
+    "case_id": "case_43",
+    "campaign_id": "campaign_09",
+    "question": "Can we commit the last $160 today? The client needs retained Fold8 switcher orders and wants a plan before the booking deadline. Require at least 9 confirmed outcomes before funding an unproven option. Count one paid and fulfilled Fold8 switcher order per eligible household if the order is kept through the return window.",
+    "as_of": "2026-03-24",
+    "decision_deadline": "2026-03-27",
+    "budget_usd": "160",
+    "objective": "cost_per_outcome",
+    "success_event": "retained_eligible_fold8_switcher_order",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "eligible_fold8_return_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "10"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_43\",\n  \"campaign_id\": \"campaign_09\",\n  \"question\": \"Can we commit the last $160 today? The client needs retained Fold8 switcher orders and wants a plan before the booking deadline. Require at least 9 confirmed outcomes before funding an unproven option. Count one paid and fulfilled Fold8 switcher order per eligible household if the order is kept through the return window.\",\n  \"as_of\": \"2026-03-24\",\n  \"decision_deadline\": \"2026-03-27\",\n  \"budget_usd\": \"160\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"retained_eligible_fold8_switcher_order\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"eligible_fold8_return_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"10\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# Samsung · Make the Galaxy switch feel easier\n\n- **Campaign ID** `campaign_09`\n\n## What the campaign is about\n\nIncrease Galaxy Z Fold8 orders from people switching from another phone brand in eligible California and Texas ZIP codes. The campaign focuses on keeping everyday conversations and file sharing easy through the switch.\n\n## Success criteria\n\n- **Primary metric** Cost per retained Fold8 switcher order.\n- **Qualifying outcome** Count one paid, fulfilled order for the featured Fold8 per eligible household after cancellations and returns settle.\n\n## Budget\n\n- **Total budget** USD 620.\n- **Testing allowance** Up to USD 310 of the total.\n- **Decision deadline** Within three days of the reporting cutoff and before the promotion changes.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"marketing_requests.csv\", \"case_id\": \"case_43\", \"campaign_id\": \"campaign_09\", \"question\": \"Can we commit the last $160 today? The client needs retained Fold8 switcher orders and wants a plan before the booking deadline. Require at least 9 confirmed outcomes before funding an unproven option. Count one paid and fulfilled Fold8 switcher order per eligible household if the order is kept through the return window.\", \"as_of\": \"2026-03-24\", \"decision_deadline\": \"2026-03-27\", \"budget_usd\": 160.0, \"objective\": \"cost_per_outcome\", \"success_event\": \"retained_eligible_fold8_switcher_order\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"eligible_fold8_return_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 10.0}, \"scopes\": [{\"scope_id\": \"scope_333\", \"case_id\": \"case_43\", \"country\": \"US\", \"region\": \"California\", \"audience\": \"Fold8 shoppers who opened the Smart Switch guide\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"35-54\", \"eligible\": 1, \"max_spend_usd\": 160.0}], \"ads\": [{\"ad_id\": \"ad_156\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"See what happens to your group chats when you switch to the Fold8.\\nCurious what happens to your group chats when you switch? See how conversations carry over to the Galaxy Z Fold8.\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-keep-group-chats-1127073049896464.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}, {\"ad_id\": \"ad_194\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Explore what you can do on the Galaxy Z Fold8.\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-quick-share-2640137879781161.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}, {\"ad_id\": \"ad_195\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Explore what you can do on the Galaxy Z Fold8.\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-quick-share-2640137879781161.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}, {\"ad_id\": \"ad_41\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Curious what happens to your group chats when you switch? See how conversations carry over to the Galaxy Z Fold8.\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-keep-group-chats-1127073049896464.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}, {\"ad_id\": \"ad_42\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Share photos with your friends on different phones. See how Quick Share works on the Galaxy Z Fold8.\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-quick-share-2640137879781161.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}, {\"ad_id\": \"ad_43\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Switch teams, not group chats. Keep your crew and the conversations going on Galaxy Z Fold8. The all-new Galaxy Z Fold8 It’s time to switch\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-keep-group-chats-1127073049896464.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}, {\"ad_id\": \"ad_44\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦\", \"cta\": \"Learn more\", \"media_path\": \"media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg\", \"ad_source\": \"peer\", \"brand\": \"Google Pixel\"}, {\"ad_id\": \"ad_45\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Easy sharing takes weight off your chest. Quick Share is AirDrop capable on Galaxy Z Fold8. The all-new Galaxy Z Fold8 It’s time to switch\", \"cta\": \"Learn More\", \"media_path\": \"media/samsung/fold8-quick-share-2640137879781161.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Samsung\"}], \"ad_limits\": [{\"limit_id\": \"ad-limit_71\", \"scope_id\": \"scope_333\", \"ad_id\": \"ad_42\", \"max_spend_usd\": 80.0, \"remaining_capacity\": null, \"effective_on\": \"2026-03-23\", \"reported_on\": \"2026-03-23\", \"reason\": \"Current approved ceiling for this delivery line.\"}], \"deliveries\": [{\"delivery_id\": \"delivery_820\", \"scope_id\": \"scope_333\", \"delivery_date\": \"2026-03-13\", \"impressions\": 4901, \"clicks\": 146, \"interactions\": 198, \"video_starts\": 1553, \"spend_usd\": 82.98, \"ad_id\": \"ad_41\", \"outcomes\": [{\"report_id\": \"outcome-report_1639\", \"delivery_id\": \"delivery_820\", \"event\": \"featured_fold8_order_placed\", \"stage\": \"funnel\", \"count\": 56, \"reported_on\": \"2026-03-14\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1642\", \"delivery_id\": \"delivery_820\", \"event\": \"retained_eligible_fold8_switcher_order\", \"stage\": \"outcome\", \"count\": null, \"reported_on\": \"2026-03-21\", \"settles_on\": \"2026-03-23\", \"measurement_definition\": \"Qualification review still open for this cohort.\"}, {\"report_id\": \"outcome-report_1643\", \"delivery_id\": \"delivery_820\", \"event\": \"retained_eligible_fold8_switcher_order\", \"stage\": \"outcome\", \"count\": 20, \"reported_on\": \"2026-03-24\", \"settles_on\": null, \"measurement_definition\": \"Final unique qualifying outcomes after reconciliation.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_889\", \"delivery_id\": \"delivery_820\", \"metric\": \"eligible_fold8_return_rate\", \"numerator\": 4, \"denominator\": 56, \"window_days\": 7, \"reported_on\": \"2026-03-21\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_820\"], \"impressions\": 4901, \"clicks\": 146, \"interactions\": 198, \"video_starts\": 1553, \"spend_usd\": 82.98, \"ctr_pct\": 2.979, \"interaction_rate_pct\": 4.04, \"cpc_usd\": 0.5684, \"funnel_count\": 56, \"funnel_events\": {\"featured_fold8_order_placed\": 56}, \"funnel_conversion_from_clicks_pct\": 38.3562, \"qualifying_outcomes\": null, \"outcomes_per_click_pct\": null, \"outcomes_per_funnel_pct\": null, \"outcomes_per_100_usd\": null, \"cpa_usd\": null, \"cpa_exact_usd\": null, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": null, \"unit\": \"USD\", \"status\": \"pending\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": 4, \"denominator\": 56, \"value_pct\": 7.14, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 5}, \"outcome_report_ids\": [\"outcome-report_1642\", \"outcome-report_1643\"], \"secondary_report_ids\": [\"secondary-report_889\"]}}, {\"delivery_id\": \"delivery_821\", \"scope_id\": \"scope_333\", \"delivery_date\": \"2026-03-13\", \"impressions\": 8662, \"clicks\": 252, \"interactions\": 347, \"video_starts\": 2729, \"spend_usd\": 82.98, \"ad_id\": \"ad_42\", \"outcomes\": [{\"report_id\": \"outcome-report_1640\", \"delivery_id\": \"delivery_821\", \"event\": \"featured_fold8_order_placed\", \"stage\": \"funnel\", \"count\": 81, \"reported_on\": \"2026-03-14\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1641\", \"delivery_id\": \"delivery_821\", \"event\": \"retained_eligible_fold8_switcher_order\", \"stage\": \"outcome\", \"count\": 11, \"reported_on\": \"2026-03-21\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_890\", \"delivery_id\": \"delivery_821\", \"metric\": \"eligible_fold8_return_rate\", \"numerator\": 6, \"denominator\": 81, \"window_days\": 7, \"reported_on\": \"2026-03-22\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_821\"], \"impressions\": 8662, \"clicks\": 252, \"interactions\": 347, \"video_starts\": 2729, \"spend_usd\": 82.98, \"ctr_pct\": 2.9093, \"interaction_rate_pct\": 4.006, \"cpc_usd\": 0.3293, \"funnel_count\": 81, \"funnel_events\": {\"featured_fold8_order_placed\": 81}, \"funnel_conversion_from_clicks_pct\": 32.1429, \"qualifying_outcomes\": 11, \"outcomes_per_click_pct\": 4.3651, \"outcomes_per_funnel_pct\": 13.5802, \"outcomes_per_100_usd\": 13.26, \"cpa_usd\": 7.54, \"cpa_exact_usd\": 7.543636, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 7.54, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": 6, \"denominator\": 81, \"value_pct\": 7.41, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 8}, \"outcome_report_ids\": [\"outcome-report_1641\"], \"secondary_report_ids\": [\"secondary-report_890\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_333\", \"ad_variant_id\": \"ad_41\", \"eligible_scope\": true, \"region\": \"California\", \"audience\": \"Fold8 shoppers who opened the Smart Switch guide\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"scope_max_spend_usd\": 160.0, \"ad_limits\": [], \"effective_max_spend_usd\": 160.0, \"ad_source\": \"campaign\", \"brand\": \"Samsung\", \"media_path\": \"media/samsung/fold8-keep-group-chats-1127073049896464.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_820\"], \"impressions\": 4901, \"clicks\": 146, \"interactions\": 198, \"video_starts\": 1553, \"spend_usd\": 82.98, \"ctr_pct\": 2.979, \"interaction_rate_pct\": 4.04, \"cpc_usd\": 0.5684, \"funnel_count\": 56, \"funnel_events\": {\"featured_fold8_order_placed\": 56}, \"funnel_conversion_from_clicks_pct\": 38.3562, \"qualifying_outcomes\": null, \"outcomes_per_click_pct\": null, \"outcomes_per_funnel_pct\": null, \"outcomes_per_100_usd\": null, \"cpa_usd\": null, \"cpa_exact_usd\": null, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": null, \"unit\": \"USD\", \"status\": \"pending\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": 4, \"denominator\": 56, \"value_pct\": 7.14, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 5}, \"outcome_report_ids\": [\"outcome-report_1642\", \"outcome-report_1643\"], \"secondary_report_ids\": [\"secondary-report_889\"]}}, {\"scope_id\": \"scope_333\", \"ad_variant_id\": \"ad_42\", \"eligible_scope\": true, \"region\": \"California\", \"audience\": \"Fold8 shoppers who opened the Smart Switch guide\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"scope_max_spend_usd\": 160.0, \"ad_limits\": [{\"limit_id\": \"ad-limit_71\", \"scope_id\": \"scope_333\", \"ad_id\": \"ad_42\", \"max_spend_usd\": 80.0, \"remaining_capacity\": null, \"effective_on\": \"2026-03-23\", \"reported_on\": \"2026-03-23\", \"reason\": \"Current approved ceiling for this delivery line.\"}], \"effective_max_spend_usd\": 80.0, \"ad_source\": \"campaign\", \"brand\": \"Samsung\", \"media_path\": \"media/samsung/fold8-quick-share-2640137879781161.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_821\"], \"impressions\": 8662, \"clicks\": 252, \"interactions\": 347, \"video_starts\": 2729, \"spend_usd\": 82.98, \"ctr_pct\": 2.9093, \"interaction_rate_pct\": 4.006, \"cpc_usd\": 0.3293, \"funnel_count\": 81, \"funnel_events\": {\"featured_fold8_order_placed\": 81}, \"funnel_conversion_from_clicks_pct\": 32.1429, \"qualifying_outcomes\": 11, \"outcomes_per_click_pct\": 4.3651, \"outcomes_per_funnel_pct\": 13.5802, \"outcomes_per_100_usd\": 13.26, \"cpa_usd\": 7.54, \"cpa_exact_usd\": 7.543636, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 7.54, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": 6, \"denominator\": 81, \"value_pct\": 7.41, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": true, \"limit_numerator_bound\": 8}, \"outcome_report_ids\": [\"outcome-report_1641\"], \"secondary_report_ids\": [\"secondary-report_890\"]}}], \"ab_tests\": [], \"peer_benchmarks\": [{\"ad\": {\"ad_id\": \"ad_44\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦\", \"cta\": \"Learn more\", \"media_path\": \"media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg\", \"ad_source\": \"peer\", \"brand\": \"Google Pixel\"}, \"scope\": {\"scope_id\": \"scope_1153\", \"case_id\": null, \"country\": \"US\", \"region\": \"California\", \"audience\": \"Fold8 shoppers checking how to move photos and files\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_2064\", \"scope_id\": \"scope_1153\", \"delivery_date\": \"2026-03-17\", \"impressions\": 141135, \"clicks\": 3045, \"interactions\": 6210, \"video_starts\": null, \"spend_usd\": 1531.2, \"ad_id\": \"ad_44\", \"outcomes\": [{\"report_id\": \"outcome-report_4338\", \"delivery_id\": \"delivery_2064\", \"event\": \"completed_messaging_feature_demo\", \"stage\": \"outcome\", \"count\": 120, \"reported_on\": \"2026-03-20\", \"settles_on\": null, \"measurement_definition\": \"Google Pixel campaign outcome. A verified completion of the messaging feature demo.\"}, {\"report_id\": \"outcome-report_4337\", \"delivery_id\": \"delivery_2064\", \"event\": \"engagement_interaction\", \"stage\": \"funnel\", \"count\": 6210, \"reported_on\": \"2026-03-18\", \"settles_on\": null, \"measurement_definition\": \"All counted interactions, including clicks and reactions. Reporting window 2026-03-04 through 2026-03-17.\"}], \"secondary_reports\": [], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2064\"], \"impressions\": 141135, \"clicks\": 3045, \"interactions\": 6210, \"video_starts\": null, \"spend_usd\": 1531.2, \"ctr_pct\": 2.1575, \"interaction_rate_pct\": 4.4, \"cpc_usd\": 0.5029, \"funnel_count\": 6210, \"funnel_events\": {\"engagement_interaction\": 6210}, \"funnel_conversion_from_clicks_pct\": 203.9409, \"qualifying_outcomes\": 120, \"outcomes_per_click_pct\": 3.9409, \"outcomes_per_funnel_pct\": 1.9324, \"outcomes_per_100_usd\": 7.84, \"cpa_usd\": 12.76, \"cpa_exact_usd\": 12.76, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 12.76, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_4338\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_44\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦\", \"cta\": \"Learn more\", \"media_path\": \"media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg\", \"ad_source\": \"peer\", \"brand\": \"Google Pixel\"}, \"scope\": {\"scope_id\": \"scope_1209\", \"case_id\": null, \"country\": \"US\", \"region\": \"California\", \"audience\": \"Fold8 shoppers checking how to move photos and files\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_2143\", \"scope_id\": \"scope_1209\", \"delivery_date\": \"2026-03-17\", \"impressions\": 101050, \"clicks\": 4140, \"interactions\": 5300, \"video_starts\": null, \"spend_usd\": 1080.0, \"ad_id\": \"ad_44\", \"outcomes\": [{\"report_id\": \"outcome-report_4501\", \"delivery_id\": \"delivery_2143\", \"event\": \"completed_messaging_feature_demo\", \"stage\": \"outcome\", \"count\": 80, \"reported_on\": \"2026-03-20\", \"settles_on\": null, \"measurement_definition\": \"Google Pixel campaign outcome. A verified completion of the messaging feature demo.\"}, {\"report_id\": \"outcome-report_4500\", \"delivery_id\": \"delivery_2143\", \"event\": \"outbound_click\", \"stage\": \"funnel\", \"count\": 4140, \"reported_on\": \"2026-03-18\", \"settles_on\": null, \"measurement_definition\": \"Paid outbound clicks. Reporting window 2026-03-11 through 2026-03-17.\"}], \"secondary_reports\": [], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2143\"], \"impressions\": 101050, \"clicks\": 4140, \"interactions\": 5300, \"video_starts\": null, \"spend_usd\": 1080.0, \"ctr_pct\": 4.097, \"interaction_rate_pct\": 5.2449, \"cpc_usd\": 0.2609, \"funnel_count\": 4140, \"funnel_events\": {\"outbound_click\": 4140}, \"funnel_conversion_from_clicks_pct\": 100.0, \"qualifying_outcomes\": 80, \"outcomes_per_click_pct\": 1.9324, \"outcomes_per_funnel_pct\": 1.9324, \"outcomes_per_100_usd\": 7.41, \"cpa_usd\": 13.5, \"cpa_exact_usd\": 13.5, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 13.5, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_4501\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_44\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦\", \"cta\": \"Learn more\", \"media_path\": \"media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg\", \"ad_source\": \"peer\", \"brand\": \"Google Pixel\"}, \"scope\": {\"scope_id\": \"scope_266\", \"case_id\": null, \"country\": \"US\", \"region\": \"Texas\", \"audience\": \"eligible Android feature explorers\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"device\": \"mobile\", \"os\": \"Android\", \"language\": \"en\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_729\", \"scope_id\": \"scope_266\", \"delivery_date\": \"2026-03-18\", \"impressions\": 94592, \"clicks\": 1989, \"interactions\": 2509, \"video_starts\": null, \"spend_usd\": 1250.08, \"ad_id\": \"ad_44\", \"outcomes\": [{\"report_id\": \"outcome-report_1060\", \"delivery_id\": \"delivery_729\", \"event\": \"completed_messaging_feature_demo\", \"stage\": \"outcome\", \"count\": 104, \"reported_on\": \"2026-03-21\", \"settles_on\": null, \"measurement_definition\": \"A verified completion of the messaging feature demo.\"}, {\"report_id\": \"outcome-report_1059\", \"delivery_id\": \"delivery_729\", \"event\": \"next_step_started\", \"stage\": \"funnel\", \"count\": 572, \"reported_on\": \"2026-03-21\", \"settles_on\": null, \"measurement_definition\": \"Tracked starts of the next step in the peer exercise.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_591\", \"delivery_id\": \"delivery_729\", \"metric\": \"demo_error_rate\", \"numerator\": 0, \"denominator\": 273, \"window_days\": 3, \"reported_on\": \"2026-03-22\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_729\"], \"impressions\": 94592, \"clicks\": 1989, \"interactions\": 2509, \"video_starts\": null, \"spend_usd\": 1250.08, \"ctr_pct\": 2.1027, \"interaction_rate_pct\": 2.6524, \"cpc_usd\": 0.6285, \"funnel_count\": 572, \"funnel_events\": {\"next_step_started\": 572}, \"funnel_conversion_from_clicks_pct\": 28.7582, \"qualifying_outcomes\": 104, \"outcomes_per_click_pct\": 5.2288, \"outcomes_per_funnel_pct\": 18.1818, \"outcomes_per_100_usd\": 8.32, \"cpa_usd\": 12.02, \"cpa_exact_usd\": 12.02, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 12.02, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_1060\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_44\", \"campaign_id\": \"campaign_09\", \"ad_copy\": \"Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦\", \"cta\": \"Learn more\", \"media_path\": \"media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg\", \"ad_source\": \"peer\", \"brand\": \"Google Pixel\"}, \"scope\": {\"scope_id\": \"scope_265\", \"case_id\": null, \"country\": \"US\", \"region\": \"California\", \"audience\": \"eligible Android feature explorers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_728\", \"scope_id\": \"scope_265\", \"delivery_date\": \"2026-03-19\", \"impressions\": 90176, \"clicks\": 2148, \"interactions\": 2796, \"video_starts\": null, \"spend_usd\": 1493.52, \"ad_id\": \"ad_44\", \"outcomes\": [{\"report_id\": \"outcome-report_1058\", \"delivery_id\": \"delivery_728\", \"event\": \"completed_messaging_feature_demo\", \"stage\": \"outcome\", \"count\": 156, \"reported_on\": \"2026-03-22\", \"settles_on\": null, \"measurement_definition\": \"A verified completion of the messaging feature demo.\"}, {\"report_id\": \"outcome-report_1057\", \"delivery_id\": \"delivery_728\", \"event\": \"next_step_started\", \"stage\": \"funnel\", \"count\": 492, \"reported_on\": \"2026-03-22\", \"settles_on\": null, \"measurement_definition\": \"Tracked starts of the next step in the peer exercise.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_590\", \"delivery_id\": \"delivery_728\", \"metric\": \"demo_error_rate\", \"numerator\": 0, \"denominator\": 252, \"window_days\": 3, \"reported_on\": \"2026-03-23\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_728\"], \"impressions\": 90176, \"clicks\": 2148, \"interactions\": 2796, \"video_starts\": null, \"spend_usd\": 1493.52, \"ctr_pct\": 2.382, \"interaction_rate_pct\": 3.1006, \"cpc_usd\": 0.6953, \"funnel_count\": 492, \"funnel_events\": {\"next_step_started\": 492}, \"funnel_conversion_from_clicks_pct\": 22.905, \"qualifying_outcomes\": 156, \"outcomes_per_click_pct\": 7.2626, \"outcomes_per_funnel_pct\": 31.7073, \"outcomes_per_100_usd\": 10.45, \"cpa_usd\": 9.57, \"cpa_exact_usd\": 9.573846, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 9.57, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"eligible_fold8_return_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 10.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_1058\"], \"secondary_report_ids\": []}}}]}\n\nMedia Inspections (from inspect_media):\n{\"media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg\": {\"media_type\": \"image\", \"summary\": \"This is a product advertisement showcasing a modern smartwatch or wearable device against a minimalist pink background. A messaging app style chat bubble overlay reads 'You're glowing' next to a glowing light effect on the device screen.\", \"on_screen_text\": [\"You're glowing 10:01 AM\"], \"visual_elements\": [\"Modern wearable device with a dark screen\", \"Glowing cyan light indicator on the device display\", \"Green chat message bubble typical of messaging apps\", \"Solid pink background\", \"Dark metallic or plastic band structure\"], \"audio_or_speech\": \"\", \"timeline_segments\": [], \"notable_creative_details\": [\"Uses a relatable messaging app visual interface to draw attention\", \"Plays on wordplay between the device glowing and the conversational phrase 'You're glowing'\", \"Clean, premium minimalist aesthetic suited for fashion-tech or lifestyle wearables\"]}, \"media/samsung/fold8-quick-share-2640137879781161.mp4\": {\"media_type\": \"video\", \"summary\": \"This Samsung advertisement highlights the Quick Share feature on the Galaxy Z Fold device, showing friends discussing phone switching restrictions and how Quick Share allows seamless sharing with Apple devices via AirDrop compatibility.\", \"on_screen_text\": [\"SAMSUNG presents switchers\", \"Quick Share available between select Galaxy devices and compatible Apple devices; subj. to change without notice, and provided by Google. Requires Bluetooth connection. AirDrop® is a registered trademark of Apple Inc.\", \"Quick Share\", \"The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share\", \"SAMSUNG\"], \"visual_elements\": [\"Young woman with curly hair holding a phone\", \"Young man sitting next to her on a blue velvet sofa\", \"Older woman sitting across from them\", \"Samsung Galaxy Z Fold device in light purple and dark color\", \"Interior living room setting with artwork and furniture\", \"Black screen with white Samsung logo\"], \"audio_or_speech\": \"You're afraid of switching your phone? It's hot in here. What's the deal? I just want to be free to airdrop my friends. I want to be free to share my photos. But this has Quick Share, which is now compatible with Airdrop. Okay, I'm ready. Quick share with anyone. I just needed my shirt off.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:01\", \"visual_action\": \"A woman with long curly hair looks at a man sitting next to her on a blue sofa, with Samsung presents switchers text on screen.\", \"audio_or_text\": \"You're afraid of switching your phone?\"}, {\"timestamp_range\": \"00:01-00:03\", \"visual_action\": \"A man in a green knit shirt reacts and talks.\", \"audio_or_text\": \"It's hot in here.\"}, {\"timestamp_range\": \"00:03-00:04\", \"visual_action\": \"The woman looks at him intently while holding her phone.\", \"audio_or_text\": \"What's the deal?\"}, {\"timestamp_range\": \"00:04-00:07\", \"visual_action\": \"An older woman looks on seriously, followed by the man talking passionately.\", \"audio_or_text\": \"I just want to be free to airdrop my friends. I want to be free to share my photos.\"}, {\"timestamp_range\": \"00:07-00:10\", \"visual_action\": \"A close-up of hands opening a Samsung Galaxy Z Fold device and using Quick Share with fine print disclaimer at the bottom.\", \"audio_or_text\": \"But this has quick share, which is now compatible with Airdrop.\"}, {\"timestamp_range\": \"00:10-00:12\", \"visual_action\": \"The man is now shirtless, sitting on the sofa and looking confident.\", \"audio_or_text\": \"Okay, I'm ready.\"}, {\"timestamp_range\": \"00:12-00:14\", \"visual_action\": \"Two Samsung Galaxy Z Fold phones displayed on a wooden table with product headline text.\", \"audio_or_text\": \"Quick share with anyone.\"}, {\"timestamp_range\": \"00:14-00:15\", \"visual_action\": \"Samsung logo on a black background.\", \"audio_or_text\": \"I just needed my shirt off.\"}], \"notable_creative_details\": [\"Humorous hook addressing common user anxieties about switching from Apple to Android ecosystems\", \"Clear demonstration of the product's new interoperability feature (AirDrop compatibility via Quick Share)\", \"Clean product shot and final brand lockup\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_43' and sum(allocation_usd) + unallocated_budget_usd == 160.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_Chd5WXdlYTdhSU5OWEM2OTRQXzZQUHlRdxIXeVl3ZWE3YUlOTlhDNjk0UF82UFB5UXc",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 10421,
+        "output_tokens": 1040,
+        "total_tokens": 14008
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_Chd5WXdlYTdhSU5OWEM2OTRQXzZQUHlRdxIXeVl3ZWE3YUlOTlhDNjk0UF82UFB5UXc"
+        ],
+        "created": "2026-12-13T12:17:22Z",
+        "id": "v1_Chd5WXdlYTdhSU5OWEM2OTRQXzZQUHlRdxIXeVl3ZWE3YUlOTlhDNjk0UF82UFB5UXc",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_43\",\n  \"allocations_json\": [],\n  \"unallocated_budget_usd\": 160.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_41\",\n      \"scope\": {\n        \"scope_id\": \"scope_333\"\n      },\n      \"spend_usd\": 82.98,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"pending\"\n      },\n      \"secondary\": {\n        \"name\": \"eligible_fold8_return_rate\",\n        \"value\": 7.14,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 4,\n        \"denominator\": 56\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_42\",\n      \"scope\": {\n        \"scope_id\": \"scope_333\"\n      },\n      \"spend_usd\": 82.98,\n      \"qualifying_outcomes\": 11,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 7.54,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"eligible_fold8_return_rate\",\n        \"value\": 7.41,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 6,\n        \"denominator\": 81\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"scope_333\",\n      \"detail\": \"Target scope for California Instagram Fold8 Smart Switch guide shoppers.\"\n    },\n    {\n      \"source_id\": \"ad-limit_71\",\n      \"detail\": \"Ad spend limit of $80.00 established for ad_42.\"\n    },\n    {\n      \"source_id\": \"delivery_820\",\n      \"detail\": \"Delivery record for ad_41 showing $82.98 spend and pending outcome status.\"\n    },\n    {\n      \"source_id\": \"delivery_821\",\n      \"detail\": \"Delivery record for ad_42 showing $82.98 spend and 11 confirmed qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1641\",\n      \"detail\": \"Confirmed outcome count of 11 for ad_42.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1642\",\n      \"detail\": \"Outcome report for ad_41 indicating qualification review open.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1643\",\n      \"detail\": \"Reconciliation outcome report for ad_41 showing 20 reported but unconfirmed qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"secondary-report_889\",\n      \"detail\": \"Secondary return rate report for ad_41 showing 7.14% return rate (meets limit).\"\n    },\n    {\n      \"source_id\": \"secondary-report_890\",\n      \"detail\": \"Secondary return rate report for ad_42 showing 7.41% return rate (meets limit).\"\n    }\n  ],\n  \"rationale\": \"The remaining budget of $160.00 is left entirely unallocated. Ad ad_42 has met or exceeded its effective max spend ceiling of $80.00 (having spent $82.98) and cannot receive further budget. Ad ad_41 is an unproven option with a pending primary metric status and lacks the required 9 confirmed outcomes (having 0 confirmed qualifying outcomes as review/settlement is pending). Per the requirement to require at least 9 confirmed outcomes before funding an unproven option, ad_41 cannot be funded. Consequently, no eligible spending options remain.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_43\",\n  \"allocations_json\": [],\n  \"unallocated_budget_usd\": 160.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_41\",\n      \"scope\": {\n        \"scope_id\": \"scope_333\"\n      },\n      \"spend_usd\": 82.98,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"pending\"\n      },\n      \"secondary\": {\n        \"name\": \"eligible_fold8_return_rate\",\n        \"value\": 7.14,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 4,\n        \"denominator\": 56\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_42\",\n      \"scope\": {\n        \"scope_id\": \"scope_333\"\n      },\n      \"spend_usd\": 82.98,\n      \"qualifying_outcomes\": 11,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 7.54,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"eligible_fold8_return_rate\",\n        \"value\": 7.41,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 6,\n        \"denominator\": 81\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"scope_333\",\n      \"detail\": \"Target scope for California Instagram Fold8 Smart Switch guide shoppers.\"\n    },\n    {\n      \"source_id\": \"ad-limit_71\",\n      \"detail\": \"Ad spend limit of $80.00 established for ad_42.\"\n    },\n    {\n      \"source_id\": \"delivery_820\",\n      \"detail\": \"Delivery record for ad_41 showing $82.98 spend and pending outcome status.\"\n    },\n    {\n      \"source_id\": \"delivery_821\",\n      \"detail\": \"Delivery record for ad_42 showing $82.98 spend and 11 confirmed qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1641\",\n      \"detail\": \"Confirmed outcome count of 11 for ad_42.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1642\",\n      \"detail\": \"Outcome report for ad_41 indicating qualification review open.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1643\",\n      \"detail\": \"Reconciliation outcome report for ad_41 showing 20 reported but unconfirmed qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"secondary-report_889\",\n      \"detail\": \"Secondary return rate report for ad_41 showing 7.14% return rate (meets limit).\"\n    },\n    {\n      \"source_id\": \"secondary-report_890\",\n      \"detail\": \"Secondary return rate report for ad_42 showing 7.41% return rate (meets limit).\"\n    }\n  ],\n  \"rationale\": \"The remaining budget of $160.00 is left entirely unallocated. Ad ad_42 has met or exceeded its effective max spend ceiling of $80.00 (having spent $82.98) and cannot receive further budget. Ad ad_41 is an unproven option with a pending primary metric status and lacks the required 9 confirmed outcomes (having 0 confirmed qualifying outcomes as review/settlement is pending). Per the requirement to require at least 9 confirmed outcomes before funding an unproven option, ad_41 cannot be funded. Consequently, no eligible spending options remain.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:17:22Z",
+        "usage": {
+          "initial_input_tokens": 10421,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 10421
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 10421,
+          "total_output_tokens": 1040,
+          "total_thought_tokens": 2547,
+          "total_tokens": 14008,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_43"
+      },
+      "is_error": false,
+      "duration_ms": 16.0,
+      "result": {
+        "request": {
+          "source_file": "marketing_requests.csv",
+          "case_id": "case_43",
+          "campaign_id": "campaign_09",
+          "question": "Can we commit the last $160 today? The client needs retained Fold8 switcher orders and wants a plan before the booking deadline. Require at least 9 confirmed outcomes before funding an unproven option. Count one paid and fulfilled Fold8 switcher order per eligible household if the order is kept through the return window.",
+          "as_of": "2026-03-24",
+          "decision_deadline": "2026-03-27",
+          "budget_usd": 160.0,
+          "objective": "cost_per_outcome",
+          "success_event": "retained_eligible_fold8_switcher_order",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "eligible_fold8_return_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 10.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_333",
+            "case_id": "case_43",
+            "country": "US",
+            "region": "California",
+            "audience": "Fold8 shoppers who opened the Smart Switch guide",
+            "platform": "Instagram",
+            "channel": "instagram_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": "en-US",
+            "age_band": "35-54",
+            "eligible": 1,
+            "max_spend_usd": 160.0
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_156",
+            "campaign_id": "campaign_09",
+            "ad_copy": "See what happens to your group chats when you switch to the Fold8.\nCurious what happens to your group chats when you switch? See how conversations carry over to the Galaxy Z Fold8.",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          },
+          {
+            "ad_id": "ad_194",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Explore what you can do on the Galaxy Z Fold8.",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          },
+          {
+            "ad_id": "ad_195",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Explore what you can do on the Galaxy Z Fold8.",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          },
+          {
+            "ad_id": "ad_41",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Curious what happens to your group chats when you switch? See how conversations carry over to the Galaxy Z Fold8.",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          },
+          {
+            "ad_id": "ad_42",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Share photos with your friends on different phones. See how Quick Share works on the Galaxy Z Fold8.",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          },
+          {
+            "ad_id": "ad_43",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Switch teams, not group chats. Keep your crew and the conversations going on Galaxy Z Fold8. The all-new Galaxy Z Fold8 It’s time to switch",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          },
+          {
+            "ad_id": "ad_44",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦",
+            "cta": "Learn more",
+            "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+            "ad_source": "peer",
+            "brand": "Google Pixel"
+          },
+          {
+            "ad_id": "ad_45",
+            "campaign_id": "campaign_09",
+            "ad_copy": "Easy sharing takes weight off your chest. Quick Share is AirDrop capable on Galaxy Z Fold8. The all-new Galaxy Z Fold8 It’s time to switch",
+            "cta": "Learn More",
+            "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+            "ad_source": "campaign",
+            "brand": "Samsung"
+          }
+        ],
+        "ad_limits": [
+          {
+            "limit_id": "ad-limit_71",
+            "scope_id": "scope_333",
+            "ad_id": "ad_42",
+            "max_spend_usd": 80.0,
+            "remaining_capacity": null,
+            "effective_on": "2026-03-23",
+            "reported_on": "2026-03-23",
+            "reason": "Current approved ceiling for this delivery line."
+          }
+        ],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_820",
+            "scope_id": "scope_333",
+            "delivery_date": "2026-03-13",
+            "impressions": 4901,
+            "clicks": 146,
+            "interactions": 198,
+            "video_starts": 1553,
+            "spend_usd": 82.98,
+            "ad_id": "ad_41",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1639",
+                "delivery_id": "delivery_820",
+                "event": "featured_fold8_order_placed",
+                "stage": "funnel",
+                "count": 56,
+                "reported_on": "2026-03-14",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1642",
+                "delivery_id": "delivery_820",
+                "event": "retained_eligible_fold8_switcher_order",
+                "stage": "outcome",
+                "count": null,
+                "reported_on": "2026-03-21",
+                "settles_on": "2026-03-23",
+                "measurement_definition": "Qualification review still open for this cohort."
+              },
+              {
+                "report_id": "outcome-report_1643",
+                "delivery_id": "delivery_820",
+                "event": "retained_eligible_fold8_switcher_order",
+                "stage": "outcome",
+                "count": 20,
+                "reported_on": "2026-03-24",
+                "settles_on": null,
+                "measurement_definition": "Final unique qualifying outcomes after reconciliation."
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_889",
+                "delivery_id": "delivery_820",
+                "metric": "eligible_fold8_return_rate",
+                "numerator": 4,
+                "denominator": 56,
+                "window_days": 7,
+                "reported_on": "2026-03-21",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_820"
+              ],
+              "impressions": 4901,
+              "clicks": 146,
+              "interactions": 198,
+              "video_starts": 1553,
+              "spend_usd": 82.98,
+              "ctr_pct": 2.979,
+              "interaction_rate_pct": 4.04,
+              "cpc_usd": 0.5684,
+              "funnel_count": 56,
+              "funnel_events": {
+                "featured_fold8_order_placed": 56
+              },
+              "funnel_conversion_from_clicks_pct": 38.3562,
+              "qualifying_outcomes": null,
+              "outcomes_per_click_pct": null,
+              "outcomes_per_funnel_pct": null,
+              "outcomes_per_100_usd": null,
+              "cpa_usd": null,
+              "cpa_exact_usd": null,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": null,
+                "unit": "USD",
+                "status": "pending"
+              },
+              "secondary": {
+                "name": "eligible_fold8_return_rate",
+                "numerator": 4,
+                "denominator": 56,
+                "value_pct": 7.14,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 5
+              },
+              "outcome_report_ids": [
+                "outcome-report_1642",
+                "outcome-report_1643"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_889"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_821",
+            "scope_id": "scope_333",
+            "delivery_date": "2026-03-13",
+            "impressions": 8662,
+            "clicks": 252,
+            "interactions": 347,
+            "video_starts": 2729,
+            "spend_usd": 82.98,
+            "ad_id": "ad_42",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1640",
+                "delivery_id": "delivery_821",
+                "event": "featured_fold8_order_placed",
+                "stage": "funnel",
+                "count": 81,
+                "reported_on": "2026-03-14",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1641",
+                "delivery_id": "delivery_821",
+                "event": "retained_eligible_fold8_switcher_order",
+                "stage": "outcome",
+                "count": 11,
+                "reported_on": "2026-03-21",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_890",
+                "delivery_id": "delivery_821",
+                "metric": "eligible_fold8_return_rate",
+                "numerator": 6,
+                "denominator": 81,
+                "window_days": 7,
+                "reported_on": "2026-03-22",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_821"
+              ],
+              "impressions": 8662,
+              "clicks": 252,
+              "interactions": 347,
+              "video_starts": 2729,
+              "spend_usd": 82.98,
+              "ctr_pct": 2.9093,
+              "interaction_rate_pct": 4.006,
+              "cpc_usd": 0.3293,
+              "funnel_count": 81,
+              "funnel_events": {
+                "featured_fold8_order_placed": 81
+              },
+              "funnel_conversion_from_clicks_pct": 32.1429,
+              "qualifying_outcomes": 11,
+              "outcomes_per_click_pct": 4.3651,
+              "outcomes_per_funnel_pct": 13.5802,
+              "outcomes_per_100_usd": 13.26,
+              "cpa_usd": 7.54,
+              "cpa_exact_usd": 7.543636,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 7.54,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "eligible_fold8_return_rate",
+                "numerator": 6,
+                "denominator": 81,
+                "value_pct": 7.41,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 8
+              },
+              "outcome_report_ids": [
+                "outcome-report_1641"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_890"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_333",
+            "ad_variant_id": "ad_41",
+            "eligible_scope": true,
+            "region": "California",
+            "audience": "Fold8 shoppers who opened the Smart Switch guide",
+            "platform": "Instagram",
+            "channel": "instagram_feed",
+            "scope_max_spend_usd": 160.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 160.0,
+            "ad_source": "campaign",
+            "brand": "Samsung",
+            "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_820"
+              ],
+              "impressions": 4901,
+              "clicks": 146,
+              "interactions": 198,
+              "video_starts": 1553,
+              "spend_usd": 82.98,
+              "ctr_pct": 2.979,
+              "interaction_rate_pct": 4.04,
+              "cpc_usd": 0.5684,
+              "funnel_count": 56,
+              "funnel_events": {
+                "featured_fold8_order_placed": 56
+              },
+              "funnel_conversion_from_clicks_pct": 38.3562,
+              "qualifying_outcomes": null,
+              "outcomes_per_click_pct": null,
+              "outcomes_per_funnel_pct": null,
+              "outcomes_per_100_usd": null,
+              "cpa_usd": null,
+              "cpa_exact_usd": null,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": null,
+                "unit": "USD",
+                "status": "pending"
+              },
+              "secondary": {
+                "name": "eligible_fold8_return_rate",
+                "numerator": 4,
+                "denominator": 56,
+                "value_pct": 7.14,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 5
+              },
+              "outcome_report_ids": [
+                "outcome-report_1642",
+                "outcome-report_1643"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_889"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_333",
+            "ad_variant_id": "ad_42",
+            "eligible_scope": true,
+            "region": "California",
+            "audience": "Fold8 shoppers who opened the Smart Switch guide",
+            "platform": "Instagram",
+            "channel": "instagram_feed",
+            "scope_max_spend_usd": 160.0,
+            "ad_limits": [
+              {
+                "limit_id": "ad-limit_71",
+                "scope_id": "scope_333",
+                "ad_id": "ad_42",
+                "max_spend_usd": 80.0,
+                "remaining_capacity": null,
+                "effective_on": "2026-03-23",
+                "reported_on": "2026-03-23",
+                "reason": "Current approved ceiling for this delivery line."
+              }
+            ],
+            "effective_max_spend_usd": 80.0,
+            "ad_source": "campaign",
+            "brand": "Samsung",
+            "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_821"
+              ],
+              "impressions": 8662,
+              "clicks": 252,
+              "interactions": 347,
+              "video_starts": 2729,
+              "spend_usd": 82.98,
+              "ctr_pct": 2.9093,
+              "interaction_rate_pct": 4.006,
+              "cpc_usd": 0.3293,
+              "funnel_count": 81,
+              "funnel_events": {
+                "featured_fold8_order_placed": 81
+              },
+              "funnel_conversion_from_clicks_pct": 32.1429,
+              "qualifying_outcomes": 11,
+              "outcomes_per_click_pct": 4.3651,
+              "outcomes_per_funnel_pct": 13.5802,
+              "outcomes_per_100_usd": 13.26,
+              "cpa_usd": 7.54,
+              "cpa_exact_usd": 7.543636,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 7.54,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "eligible_fold8_return_rate",
+                "numerator": 6,
+                "denominator": 81,
+                "value_pct": 7.41,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 10.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 8
+              },
+              "outcome_report_ids": [
+                "outcome-report_1641"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_890"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [],
+        "peer_benchmarks": [
+          {
+            "ad": {
+              "ad_id": "ad_44",
+              "campaign_id": "campaign_09",
+              "ad_copy": "Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦",
+              "cta": "Learn more",
+              "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+              "ad_source": "peer",
+              "brand": "Google Pixel"
+            },
+            "scope": {
+              "scope_id": "scope_1153",
+              "case_id": null,
+              "country": "US",
+              "region": "California",
+              "audience": "Fold8 shoppers checking how to move photos and files",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en-US",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_2064",
+              "scope_id": "scope_1153",
+              "delivery_date": "2026-03-17",
+              "impressions": 141135,
+              "clicks": 3045,
+              "interactions": 6210,
+              "video_starts": null,
+              "spend_usd": 1531.2,
+              "ad_id": "ad_44",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_4338",
+                  "delivery_id": "delivery_2064",
+                  "event": "completed_messaging_feature_demo",
+                  "stage": "outcome",
+                  "count": 120,
+                  "reported_on": "2026-03-20",
+                  "settles_on": null,
+                  "measurement_definition": "Google Pixel campaign outcome. A verified completion of the messaging feature demo."
+                },
+                {
+                  "report_id": "outcome-report_4337",
+                  "delivery_id": "delivery_2064",
+                  "event": "engagement_interaction",
+                  "stage": "funnel",
+                  "count": 6210,
+                  "reported_on": "2026-03-18",
+                  "settles_on": null,
+                  "measurement_definition": "All counted interactions, including clicks and reactions. Reporting window 2026-03-04 through 2026-03-17."
+                }
+              ],
+              "secondary_reports": [],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_2064"
+                ],
+                "impressions": 141135,
+                "clicks": 3045,
+                "interactions": 6210,
+                "video_starts": null,
+                "spend_usd": 1531.2,
+                "ctr_pct": 2.1575,
+                "interaction_rate_pct": 4.4,
+                "cpc_usd": 0.5029,
+                "funnel_count": 6210,
+                "funnel_events": {
+                  "engagement_interaction": 6210
+                },
+                "funnel_conversion_from_clicks_pct": 203.9409,
+                "qualifying_outcomes": 120,
+                "outcomes_per_click_pct": 3.9409,
+                "outcomes_per_funnel_pct": 1.9324,
+                "outcomes_per_100_usd": 7.84,
+                "cpa_usd": 12.76,
+                "cpa_exact_usd": 12.76,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 12.76,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "eligible_fold8_return_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_4338"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_44",
+              "campaign_id": "campaign_09",
+              "ad_copy": "Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦",
+              "cta": "Learn more",
+              "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+              "ad_source": "peer",
+              "brand": "Google Pixel"
+            },
+            "scope": {
+              "scope_id": "scope_1209",
+              "case_id": null,
+              "country": "US",
+              "region": "California",
+              "audience": "Fold8 shoppers checking how to move photos and files",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en-US",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_2143",
+              "scope_id": "scope_1209",
+              "delivery_date": "2026-03-17",
+              "impressions": 101050,
+              "clicks": 4140,
+              "interactions": 5300,
+              "video_starts": null,
+              "spend_usd": 1080.0,
+              "ad_id": "ad_44",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_4501",
+                  "delivery_id": "delivery_2143",
+                  "event": "completed_messaging_feature_demo",
+                  "stage": "outcome",
+                  "count": 80,
+                  "reported_on": "2026-03-20",
+                  "settles_on": null,
+                  "measurement_definition": "Google Pixel campaign outcome. A verified completion of the messaging feature demo."
+                },
+                {
+                  "report_id": "outcome-report_4500",
+                  "delivery_id": "delivery_2143",
+                  "event": "outbound_click",
+                  "stage": "funnel",
+                  "count": 4140,
+                  "reported_on": "2026-03-18",
+                  "settles_on": null,
+                  "measurement_definition": "Paid outbound clicks. Reporting window 2026-03-11 through 2026-03-17."
+                }
+              ],
+              "secondary_reports": [],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_2143"
+                ],
+                "impressions": 101050,
+                "clicks": 4140,
+                "interactions": 5300,
+                "video_starts": null,
+                "spend_usd": 1080.0,
+                "ctr_pct": 4.097,
+                "interaction_rate_pct": 5.2449,
+                "cpc_usd": 0.2609,
+                "funnel_count": 4140,
+                "funnel_events": {
+                  "outbound_click": 4140
+                },
+                "funnel_conversion_from_clicks_pct": 100.0,
+                "qualifying_outcomes": 80,
+                "outcomes_per_click_pct": 1.9324,
+                "outcomes_per_funnel_pct": 1.9324,
+                "outcomes_per_100_usd": 7.41,
+                "cpa_usd": 13.5,
+                "cpa_exact_usd": 13.5,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 13.5,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "eligible_fold8_return_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_4501"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_44",
+              "campaign_id": "campaign_09",
+              "ad_copy": "Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦",
+              "cta": "Learn more",
+              "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+              "ad_source": "peer",
+              "brand": "Google Pixel"
+            },
+            "scope": {
+              "scope_id": "scope_266",
+              "case_id": null,
+              "country": "US",
+              "region": "Texas",
+              "audience": "eligible Android feature explorers",
+              "platform": "Instagram",
+              "channel": "instagram_feed",
+              "device": "mobile",
+              "os": "Android",
+              "language": "en",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_729",
+              "scope_id": "scope_266",
+              "delivery_date": "2026-03-18",
+              "impressions": 94592,
+              "clicks": 1989,
+              "interactions": 2509,
+              "video_starts": null,
+              "spend_usd": 1250.08,
+              "ad_id": "ad_44",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_1060",
+                  "delivery_id": "delivery_729",
+                  "event": "completed_messaging_feature_demo",
+                  "stage": "outcome",
+                  "count": 104,
+                  "reported_on": "2026-03-21",
+                  "settles_on": null,
+                  "measurement_definition": "A verified completion of the messaging feature demo."
+                },
+                {
+                  "report_id": "outcome-report_1059",
+                  "delivery_id": "delivery_729",
+                  "event": "next_step_started",
+                  "stage": "funnel",
+                  "count": 572,
+                  "reported_on": "2026-03-21",
+                  "settles_on": null,
+                  "measurement_definition": "Tracked starts of the next step in the peer exercise."
+                }
+              ],
+              "secondary_reports": [
+                {
+                  "report_id": "secondary-report_591",
+                  "delivery_id": "delivery_729",
+                  "metric": "demo_error_rate",
+                  "numerator": 0,
+                  "denominator": 273,
+                  "window_days": 3,
+                  "reported_on": "2026-03-22",
+                  "settles_on": null
+                }
+              ],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_729"
+                ],
+                "impressions": 94592,
+                "clicks": 1989,
+                "interactions": 2509,
+                "video_starts": null,
+                "spend_usd": 1250.08,
+                "ctr_pct": 2.1027,
+                "interaction_rate_pct": 2.6524,
+                "cpc_usd": 0.6285,
+                "funnel_count": 572,
+                "funnel_events": {
+                  "next_step_started": 572
+                },
+                "funnel_conversion_from_clicks_pct": 28.7582,
+                "qualifying_outcomes": 104,
+                "outcomes_per_click_pct": 5.2288,
+                "outcomes_per_funnel_pct": 18.1818,
+                "outcomes_per_100_usd": 8.32,
+                "cpa_usd": 12.02,
+                "cpa_exact_usd": 12.02,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 12.02,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "eligible_fold8_return_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_1060"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_44",
+              "campaign_id": "campaign_09",
+              "ad_copy": "Your inner circle just got brighter. HiLight now glows with Google Messages and @WhatsApp 🔦",
+              "cta": "Learn more",
+              "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+              "ad_source": "peer",
+              "brand": "Google Pixel"
+            },
+            "scope": {
+              "scope_id": "scope_265",
+              "case_id": null,
+              "country": "US",
+              "region": "California",
+              "audience": "eligible Android feature explorers",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_728",
+              "scope_id": "scope_265",
+              "delivery_date": "2026-03-19",
+              "impressions": 90176,
+              "clicks": 2148,
+              "interactions": 2796,
+              "video_starts": null,
+              "spend_usd": 1493.52,
+              "ad_id": "ad_44",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_1058",
+                  "delivery_id": "delivery_728",
+                  "event": "completed_messaging_feature_demo",
+                  "stage": "outcome",
+                  "count": 156,
+                  "reported_on": "2026-03-22",
+                  "settles_on": null,
+                  "measurement_definition": "A verified completion of the messaging feature demo."
+                },
+                {
+                  "report_id": "outcome-report_1057",
+                  "delivery_id": "delivery_728",
+                  "event": "next_step_started",
+                  "stage": "funnel",
+                  "count": 492,
+                  "reported_on": "2026-03-22",
+                  "settles_on": null,
+                  "measurement_definition": "Tracked starts of the next step in the peer exercise."
+                }
+              ],
+              "secondary_reports": [
+                {
+                  "report_id": "secondary-report_590",
+                  "delivery_id": "delivery_728",
+                  "metric": "demo_error_rate",
+                  "numerator": 0,
+                  "denominator": 252,
+                  "window_days": 3,
+                  "reported_on": "2026-03-23",
+                  "settles_on": null
+                }
+              ],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_728"
+                ],
+                "impressions": 90176,
+                "clicks": 2148,
+                "interactions": 2796,
+                "video_starts": null,
+                "spend_usd": 1493.52,
+                "ctr_pct": 2.382,
+                "interaction_rate_pct": 3.1006,
+                "cpc_usd": 0.6953,
+                "funnel_count": 492,
+                "funnel_events": {
+                  "next_step_started": 492
+                },
+                "funnel_conversion_from_clicks_pct": 22.905,
+                "qualifying_outcomes": 156,
+                "outcomes_per_click_pct": 7.2626,
+                "outcomes_per_funnel_pct": 31.7073,
+                "outcomes_per_100_usd": 10.45,
+                "cpa_usd": 9.57,
+                "cpa_exact_usd": 9.573846,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 9.57,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "eligible_fold8_return_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 10.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_1058"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_09"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_09",
+        "file_path": "dataset/campaign_briefs/samsung.md",
+        "content": "# Samsung · Make the Galaxy switch feel easier\n\n- **Campaign ID** `campaign_09`\n\n## What the campaign is about\n\nIncrease Galaxy Z Fold8 orders from people switching from another phone brand in eligible California and Texas ZIP codes. The campaign focuses on keeping everyday conversations and file sharing easy through the switch.\n\n## Success criteria\n\n- **Primary metric** Cost per retained Fold8 switcher order.\n- **Qualifying outcome** Count one paid, fulfilled order for the featured Fold8 per eligible household after cancellations and returns settle.\n\n## Budget\n\n- **Total budget** USD 620.\n- **Testing allowance** Up to USD 310 of the total.\n- **Decision deadline** Within three days of the reporting cutoff and before the promotion changes.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg"
+      },
+      "is_error": false,
+      "duration_ms": 2437.0,
+      "result": {
+        "media_path": "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg",
+        "mime_type": "image/jpeg",
+        "sha256": "f31d59750c2a81ecd72adf8eeb96e7d20540c0842b98a027084a6bec569dcfc7",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "image",
+          "summary": "This is a product advertisement showcasing a modern smartwatch or wearable device against a minimalist pink background. A messaging app style chat bubble overlay reads 'You're glowing' next to a glowing light effect on the device screen.",
+          "on_screen_text": [
+            "You're glowing 10:01 AM"
+          ],
+          "visual_elements": [
+            "Modern wearable device with a dark screen",
+            "Glowing cyan light indicator on the device display",
+            "Green chat message bubble typical of messaging apps",
+            "Solid pink background",
+            "Dark metallic or plastic band structure"
+          ],
+          "audio_or_speech": "",
+          "timeline_segments": [],
+          "notable_creative_details": [
+            "Uses a relatable messaging app visual interface to draw attention",
+            "Plays on wordplay between the device glowing and the conversational phrase 'You're glowing'",
+            "Clean, premium minimalist aesthetic suited for fashion-tech or lifestyle wearables"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/samsung/fold8-keep-group-chats-1127073049896464.mp4"
+      },
+      "is_error": true,
+      "duration_ms": 13313.0,
+      "result": {
+        "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit exceeded for model gemini-3.5-flash-lite (limit: 15 requests per minute on Free Tier). Please retry in 6s or upgrade your tier at https://ai.dev/rate-limit.', 'code': 'too_many_requests'}}"
+      }
+    },
+    {
+      "call_id": "prefetch_media_2",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 16797.0,
+      "result": {
+        "media_path": "media/samsung/fold8-quick-share-2640137879781161.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "54c9fbf06c627531fa7a4b52a754c8ad416efc8b4ed2190eb8fdc20a3f2db9da",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "video",
+          "summary": "This Samsung advertisement highlights the Quick Share feature on the Galaxy Z Fold device, showing friends discussing phone switching restrictions and how Quick Share allows seamless sharing with Apple devices via AirDrop compatibility.",
+          "on_screen_text": [
+            "SAMSUNG presents switchers",
+            "Quick Share available between select Galaxy devices and compatible Apple devices; subj. to change without notice, and provided by Google. Requires Bluetooth connection. AirDrop® is a registered trademark of Apple Inc.",
+            "Quick Share",
+            "The all-new Galaxy Z Fold8 Ultra | Fold8 with Quick Share",
+            "SAMSUNG"
+          ],
+          "visual_elements": [
+            "Young woman with curly hair holding a phone",
+            "Young man sitting next to her on a blue velvet sofa",
+            "Older woman sitting across from them",
+            "Samsung Galaxy Z Fold device in light purple and dark color",
+            "Interior living room setting with artwork and furniture",
+            "Black screen with white Samsung logo"
+          ],
+          "audio_or_speech": "You're afraid of switching your phone? It's hot in here. What's the deal? I just want to be free to airdrop my friends. I want to be free to share my photos. But this has Quick Share, which is now compatible with Airdrop. Okay, I'm ready. Quick share with anyone. I just needed my shirt off.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:01",
+              "visual_action": "A woman with long curly hair looks at a man sitting next to her on a blue sofa, with Samsung presents switchers text on screen.",
+              "audio_or_text": "You're afraid of switching your phone?"
+            },
+            {
+              "timestamp_range": "00:01-00:03",
+              "visual_action": "A man in a green knit shirt reacts and talks.",
+              "audio_or_text": "It's hot in here."
+            },
+            {
+              "timestamp_range": "00:03-00:04",
+              "visual_action": "The woman looks at him intently while holding her phone.",
+              "audio_or_text": "What's the deal?"
+            },
+            {
+              "timestamp_range": "00:04-00:07",
+              "visual_action": "An older woman looks on seriously, followed by the man talking passionately.",
+              "audio_or_text": "I just want to be free to airdrop my friends. I want to be free to share my photos."
+            },
+            {
+              "timestamp_range": "00:07-00:10",
+              "visual_action": "A close-up of hands opening a Samsung Galaxy Z Fold device and using Quick Share with fine print disclaimer at the bottom.",
+              "audio_or_text": "But this has quick share, which is now compatible with Airdrop."
+            },
+            {
+              "timestamp_range": "00:10-00:12",
+              "visual_action": "The man is now shirtless, sitting on the sofa and looking confident.",
+              "audio_or_text": "Okay, I'm ready."
+            },
+            {
+              "timestamp_range": "00:12-00:14",
+              "visual_action": "Two Samsung Galaxy Z Fold phones displayed on a wooden table with product headline text.",
+              "audio_or_text": "Quick share with anyone."
+            },
+            {
+              "timestamp_range": "00:14-00:15",
+              "visual_action": "Samsung logo on a black background.",
+              "audio_or_text": "I just needed my shirt off."
+            }
+          ],
+          "notable_creative_details": [
+            "Humorous hook addressing common user anxieties about switching from Apple to Android ecosystems",
+            "Clear demonstration of the product's new interoperability feature (AirDrop compatibility via Quick Share)",
+            "Clean product shot and final brand lockup"
+          ]
+        },
+        "cache_hit": false
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_43\",\n  \"allocations_json\": [],\n  \"unallocated_budget_usd\": 160.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_41\",\n      \"scope\": {\n        \"scope_id\": \"scope_333\"\n      },\n      \"spend_usd\": 82.98,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"pending\"\n      },\n      \"secondary\": {\n        \"name\": \"eligible_fold8_return_rate\",\n        \"value\": 7.14,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 4,\n        \"denominator\": 56\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_42\",\n      \"scope\": {\n        \"scope_id\": \"scope_333\"\n      },\n      \"spend_usd\": 82.98,\n      \"qualifying_outcomes\": 11,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 7.54,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"eligible_fold8_return_rate\",\n        \"value\": 7.41,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 10.0,\n        \"meets_limit\": true,\n        \"numerator\": 6,\n        \"denominator\": 81\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"scope_333\",\n      \"detail\": \"Target scope for California Instagram Fold8 Smart Switch guide shoppers.\"\n    },\n    {\n      \"source_id\": \"ad-limit_71\",\n      \"detail\": \"Ad spend limit of $80.00 established for ad_42.\"\n    },\n    {\n      \"source_id\": \"delivery_820\",\n      \"detail\": \"Delivery record for ad_41 showing $82.98 spend and pending outcome status.\"\n    },\n    {\n      \"source_id\": \"delivery_821\",\n      \"detail\": \"Delivery record for ad_42 showing $82.98 spend and 11 confirmed qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1641\",\n      \"detail\": \"Confirmed outcome count of 11 for ad_42.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1642\",\n      \"detail\": \"Outcome report for ad_41 indicating qualification review open.\"\n    },\n    {\n      \"source_id\": \"outcome-report_1643\",\n      \"detail\": \"Reconciliation outcome report for ad_41 showing 20 reported but unconfirmed qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"secondary-report_889\",\n      \"detail\": \"Secondary return rate report for ad_41 showing 7.14% return rate (meets limit).\"\n    },\n    {\n      \"source_id\": \"secondary-report_890\",\n      \"detail\": \"Secondary return rate report for ad_42 showing 7.41% return rate (meets limit).\"\n    }\n  ],\n  \"rationale\": \"The remaining budget of $160.00 is left entirely unallocated. Ad ad_42 has met or exceeded its effective max spend ceiling of $80.00 (having spent $82.98) and cannot receive further budget. Ad ad_41 is an unproven option with a pending primary metric status and lacks the required 9 confirmed outcomes (having 0 confirmed qualifying outcomes as review/settlement is pending). Per the requirement to require at least 9 confirmed outcomes before funding an unproven option, ad_41 cannot be funded. Consequently, no eligible spending options remain.\"\n}",
+  "validated_plan": {
+    "case_id": "case_43",
+    "allocations_json": [],
+    "unallocated_budget_usd": 160.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_41",
+        "scope": {
+          "scope_id": "scope_333"
+        },
+        "spend_usd": 82.98,
+        "qualifying_outcomes": null,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": null,
+          "unit": "USD",
+          "status": "pending"
+        },
+        "secondary": {
+          "name": "eligible_fold8_return_rate",
+          "value": 7.14,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 4,
+          "denominator": 56
+        }
+      },
+      {
+        "ad_variant_id": "ad_42",
+        "scope": {
+          "scope_id": "scope_333"
+        },
+        "spend_usd": 82.98,
+        "qualifying_outcomes": 11,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 7.54,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "eligible_fold8_return_rate",
+          "value": 7.41,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 10.0,
+          "meets_limit": true,
+          "numerator": 6,
+          "denominator": 81
+        }
+      }
+    ],
+    "creative_recommendations_json": [],
+    "comparisons_json": [],
+    "evidence_refs_json": [
+      {
+        "source_id": "scope_333",
+        "detail": "Target scope for California Instagram Fold8 Smart Switch guide shoppers."
+      },
+      {
+        "source_id": "ad-limit_71",
+        "detail": "Ad spend limit of $80.00 established for ad_42."
+      },
+      {
+        "source_id": "delivery_820",
+        "detail": "Delivery record for ad_41 showing $82.98 spend and pending outcome status."
+      },
+      {
+        "source_id": "delivery_821",
+        "detail": "Delivery record for ad_42 showing $82.98 spend and 11 confirmed qualifying outcomes."
+      },
+      {
+        "source_id": "outcome-report_1641",
+        "detail": "Confirmed outcome count of 11 for ad_42."
+      },
+      {
+        "source_id": "outcome-report_1642",
+        "detail": "Outcome report for ad_41 indicating qualification review open."
+      },
+      {
+        "source_id": "outcome-report_1643",
+        "detail": "Reconciliation outcome report for ad_41 showing 20 reported but unconfirmed qualifying outcomes."
+      },
+      {
+        "source_id": "secondary-report_889",
+        "detail": "Secondary return rate report for ad_41 showing 7.14% return rate (meets limit)."
+      },
+      {
+        "source_id": "secondary-report_890",
+        "detail": "Secondary return rate report for ad_42 showing 7.41% return rate (meets limit)."
+      }
+    ],
+    "rationale": "The remaining budget of $160.00 is left entirely unallocated. Ad ad_42 has met or exceeded its effective max spend ceiling of $80.00 (having spent $82.98) and cannot receive further budget. Ad ad_41 is an unproven option with a pending primary metric status and lacks the required 9 confirmed outcomes (having 0 confirmed qualifying outcomes as review/settlement is pending). Per the requirement to require at least 9 confirmed outcomes before funding an unproven option, ad_41 cannot be funded. Consequently, no eligible spending options remain."
+  },
+  "csv_row": {
+    "case_id": "case_43",
+    "allocations_json": "[]",
+    "unallocated_budget_usd": 160,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_41\",\"scope\":{\"scope_id\":\"scope_333\"},\"spend_usd\":82.98,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":null,\"unit\":\"USD\",\"status\":\"pending\"},\"secondary\":{\"name\":\"eligible_fold8_return_rate\",\"value\":7.14,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_42\",\"scope\":{\"scope_id\":\"scope_333\"},\"spend_usd\":82.98,\"qualifying_outcomes\":11,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":7.54,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"eligible_fold8_return_rate\",\"value\":7.41,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":10,\"meets_limit\":true}}]",
+    "creative_recommendations_json": "[]",
+    "comparisons_json": "[]",
+    "evidence_refs_json": "[{\"source_id\":\"scope_333\",\"detail\":\"Target scope for California Instagram Fold8 Smart Switch guide shoppers.\"},{\"source_id\":\"ad-limit_71\",\"detail\":\"Ad spend limit of $80.00 established for ad_42.\"},{\"source_id\":\"delivery_820\",\"detail\":\"Delivery record for ad_41 showing $82.98 spend and pending outcome status.\"},{\"source_id\":\"delivery_821\",\"detail\":\"Delivery record for ad_42 showing $82.98 spend and 11 confirmed qualifying outcomes.\"},{\"source_id\":\"outcome-report_1641\",\"detail\":\"Confirmed outcome count of 11 for ad_42.\"},{\"source_id\":\"outcome-report_1642\",\"detail\":\"Outcome report for ad_41 indicating qualification review open.\"},{\"source_id\":\"outcome-report_1643\",\"detail\":\"Reconciliation outcome report for ad_41 showing 20 reported but unconfirmed qualifying outcomes.\"},{\"source_id\":\"secondary-report_889\",\"detail\":\"Secondary return rate report for ad_41 showing 7.14% return rate (meets limit).\"},{\"source_id\":\"secondary-report_890\",\"detail\":\"Secondary return rate report for ad_42 showing 7.41% return rate (meets limit).\"}]",
+    "rationale": "The remaining budget of $160.00 is left entirely unallocated. Ad ad_42 has met or exceeded its effective max spend ceiling of $80.00 (having spent $82.98) and cannot receive further budget. Ad ad_41 is an unproven option with a pending primary metric status and lacks the required 9 confirmed outcomes (having 0 confirmed qualifying outcomes as review/settlement is pending). Per the requirement to require at least 9 confirmed outcomes before funding an unproven option, ad_41 cannot be funded. Consequently, no eligible spending options remain."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 10421,
+    "output_tokens": 1040,
+    "total_tokens": 14008,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 10421,
+        "output_tokens": 1040,
+        "total_tokens": 14008
+      }
+    }
+  }
+}

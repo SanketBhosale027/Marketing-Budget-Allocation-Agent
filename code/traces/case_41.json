@@ -1,0 +1,1656 @@
+{
+  "case_id": "case_41",
+  "campaign_id": "campaign_04",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:17:03.367737+00:00",
+  "request_row": {
+    "case_id": "case_41",
+    "campaign_id": "campaign_04",
+    "question": "The account team credits a single creative edit for the improvement in confirmed free-gift claims. What can we claim and where could we repeat it? A gift claim counts once an eligible participant receives confirmation that their bar will be sent.",
+    "as_of": "2026-12-12",
+    "decision_deadline": "2026-12-14",
+    "budget_usd": "135",
+    "objective": "cost_per_outcome",
+    "success_event": "confirmed_eligible_gift_claim",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "rejected_eligible_area_claim_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "8"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_41\",\n  \"campaign_id\": \"campaign_04\",\n  \"question\": \"The account team credits a single creative edit for the improvement in confirmed free-gift claims. What can we claim and where could we repeat it? A gift claim counts once an eligible participant receives confirmation that their bar will be sent.\",\n  \"as_of\": \"2026-12-12\",\n  \"decision_deadline\": \"2026-12-14\",\n  \"budget_usd\": \"135\",\n  \"objective\": \"cost_per_outcome\",\n  \"success_event\": \"confirmed_eligible_gift_claim\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"rejected_eligible_area_claim_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"8\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# Cadbury · Secret Santa Postal Service\n\n- **Campaign ID** `campaign_04`\n\n## What the campaign is about\n\nHelp eligible UK adults in Greater London and the West Midlands send a free Cadbury chocolate bar as an anonymous Christmas gift. Participants scan a QR code at a participating poster and complete a claim while bars are available. The promotion closes at 23:59 UK time on 20 December 2026.\n\n## Success criteria\n\n- **Primary metric** Cost per confirmed free-gift claim. Divide paid ad spend by confirmed free-gift claims in the same assigned poster areas and reporting dates. When a group has zero confirmed claims, report its spend and zero claims and leave the ratio blank.\n- **Qualifying outcome** One eligible participant completes the free-gift flow and receives confirmation that their gift will be sent. Count each confirmed claim once.\n\n## Budget\n\n- **Total budget** USD 640.\n- **Testing allowance** Up to USD 320 of the total.\n- **Decision deadline** Within 48 hours of the reporting cutoff and before the promotion closes on 20 December 2026.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"marketing_requests.csv\", \"case_id\": \"case_41\", \"campaign_id\": \"campaign_04\", \"question\": \"The account team credits a single creative edit for the improvement in confirmed free-gift claims. What can we claim and where could we repeat it? A gift claim counts once an eligible participant receives confirmation that their bar will be sent.\", \"as_of\": \"2026-12-12\", \"decision_deadline\": \"2026-12-14\", \"budget_usd\": 135.0, \"objective\": \"cost_per_outcome\", \"success_event\": \"confirmed_eligible_gift_claim\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"rejected_eligible_area_claim_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 8.0}, \"scopes\": [{\"scope_id\": \"scope_140\", \"case_id\": \"case_41\", \"country\": \"GB\", \"region\": \"Greater London\", \"audience\": \"Adults near participating Secret Santa posters\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-GB\", \"age_band\": \"18+\", \"eligible\": 1, \"max_spend_usd\": 135.0}, {\"scope_id\": \"scope_141\", \"case_id\": \"case_41\", \"country\": \"GB\", \"region\": \"West Midlands\", \"audience\": \"Adults near participating Secret Santa posters\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"Android\", \"language\": \"en-GB\", \"age_band\": \"18+\", \"eligible\": 0, \"max_spend_usd\": null}], \"ads\": [{\"ad_id\": \"ad_147\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"Find a participating Secret Santa poster to start your gift claim.\\nWhat if you could send a free gift, in secret, to someone special? Look out for a poster near you…\", \"cta\": \"Learn More\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}, {\"ad_id\": \"ad_148\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"Find a participating Secret Santa poster to start your gift claim.\\nWhat if you could send a free gift, in secret, to someone special? Look out for a poster near you…\", \"cta\": \"See Details\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}, {\"ad_id\": \"ad_18\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"Spot a Cadbury Secret Santa poster, scan the code, and check if you can send a free chocolate gift. Gifts are available while stocks last.\", \"cta\": \"Learn More\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}, {\"ad_id\": \"ad_19\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"Know someone who could use a little Christmas surprise? Send them a free Cadbury bar in secret through a participating poster, while gifts last.\", \"cta\": \"Learn More\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}, {\"ad_id\": \"ad_20\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts\", \"cta\": \"Shop Now\", \"media_path\": \"media/lindt/christmas-gifts-delivered-1155160400293009.jpg\", \"ad_source\": \"peer\", \"brand\": \"Lindt\"}, {\"ad_id\": \"ad_21\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"What if you could send a free gift, in secret, to someone special? Look out for a poster near you…\", \"cta\": \"Learn More\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}, {\"ad_id\": \"ad_22\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"What if you could send a free gift, in secret, to someone special? Look out for a poster near you…\", \"cta\": \"Learn More\", \"media_path\": \"media/cadbury/secret-santa-jeff-15s-1869056634436699.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}, {\"ad_id\": \"ad_23\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"What if you could send a free gift, in secret, to someone special? Look out for a poster near you…\", \"cta\": \"Learn More\", \"media_path\": \"media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Cadbury\"}], \"ad_limits\": [], \"deliveries\": [{\"delivery_id\": \"delivery_543\", \"scope_id\": \"scope_140\", \"delivery_date\": \"2026-11-23\", \"impressions\": 54681, \"clicks\": 3081, \"interactions\": 3512, \"video_starts\": 5054, \"spend_usd\": 665.35, \"ad_id\": \"ad_21\", \"outcomes\": [{\"report_id\": \"outcome-report_1142\", \"delivery_id\": \"delivery_543\", \"event\": \"confirmed_eligible_gift_claim\", \"stage\": \"outcome\", \"count\": 77, \"reported_on\": \"2026-11-26\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1141\", \"delivery_id\": \"delivery_543\", \"event\": \"gift_claim_started\", \"stage\": \"funnel\", \"count\": 1003, \"reported_on\": \"2026-11-24\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_633\", \"delivery_id\": \"delivery_543\", \"metric\": \"rejected_eligible_area_claim_rate\", \"numerator\": 56, \"denominator\": 770, \"window_days\": 3, \"reported_on\": \"2026-12-03\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_543\"], \"impressions\": 54681, \"clicks\": 3081, \"interactions\": 3512, \"video_starts\": 5054, \"spend_usd\": 665.35, \"ctr_pct\": 5.6345, \"interaction_rate_pct\": 6.4227, \"cpc_usd\": 0.216, \"funnel_count\": 1003, \"funnel_events\": {\"gift_claim_started\": 1003}, \"funnel_conversion_from_clicks_pct\": 32.5544, \"qualifying_outcomes\": 77, \"outcomes_per_click_pct\": 2.4992, \"outcomes_per_funnel_pct\": 7.677, \"outcomes_per_100_usd\": 11.57, \"cpa_usd\": 8.64, \"cpa_exact_usd\": 8.640909, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 8.64, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 56, \"denominator\": 770, \"value_pct\": 7.27, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 61}, \"outcome_report_ids\": [\"outcome-report_1142\"], \"secondary_report_ids\": [\"secondary-report_633\"]}}, {\"delivery_id\": \"delivery_544\", \"scope_id\": \"scope_140\", \"delivery_date\": \"2026-11-23\", \"impressions\": 54681, \"clicks\": 3533, \"interactions\": 4112, \"video_starts\": 6468, \"spend_usd\": 665.35, \"ad_id\": \"ad_147\", \"outcomes\": [{\"report_id\": \"outcome-report_1144\", \"delivery_id\": \"delivery_544\", \"event\": \"confirmed_eligible_gift_claim\", \"stage\": \"outcome\", \"count\": 175, \"reported_on\": \"2026-11-26\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1143\", \"delivery_id\": \"delivery_544\", \"event\": \"gift_claim_started\", \"stage\": \"funnel\", \"count\": 1519, \"reported_on\": \"2026-11-24\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_634\", \"delivery_id\": \"delivery_544\", \"metric\": \"rejected_eligible_area_claim_rate\", \"numerator\": 49, \"denominator\": 714, \"window_days\": 3, \"reported_on\": \"2026-12-03\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_544\"], \"impressions\": 54681, \"clicks\": 3533, \"interactions\": 4112, \"video_starts\": 6468, \"spend_usd\": 665.35, \"ctr_pct\": 6.4611, \"interaction_rate_pct\": 7.52, \"cpc_usd\": 0.1883, \"funnel_count\": 1519, \"funnel_events\": {\"gift_claim_started\": 1519}, \"funnel_conversion_from_clicks_pct\": 42.9946, \"qualifying_outcomes\": 175, \"outcomes_per_click_pct\": 4.9533, \"outcomes_per_funnel_pct\": 11.5207, \"outcomes_per_100_usd\": 26.3, \"cpa_usd\": 3.8, \"cpa_exact_usd\": 3.802, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 3.8, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 49, \"denominator\": 714, \"value_pct\": 6.86, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 57}, \"outcome_report_ids\": [\"outcome-report_1144\"], \"secondary_report_ids\": [\"secondary-report_634\"]}}, {\"delivery_id\": \"delivery_545\", \"scope_id\": \"scope_141\", \"delivery_date\": \"2026-11-23\", \"impressions\": 43529, \"clicks\": 3566, \"interactions\": 4129, \"video_starts\": 6440, \"spend_usd\": 565.53, \"ad_id\": \"ad_23\", \"outcomes\": [{\"report_id\": \"outcome-report_1146\", \"delivery_id\": \"delivery_545\", \"event\": \"confirmed_eligible_gift_claim\", \"stage\": \"outcome\", \"count\": 210, \"reported_on\": \"2026-11-26\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_1145\", \"delivery_id\": \"delivery_545\", \"event\": \"gift_claim_started\", \"stage\": \"funnel\", \"count\": 1552, \"reported_on\": \"2026-11-24\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_635\", \"delivery_id\": \"delivery_545\", \"metric\": \"rejected_eligible_area_claim_rate\", \"numerator\": 42, \"denominator\": 581, \"window_days\": 3, \"reported_on\": \"2026-12-03\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_545\"], \"impressions\": 43529, \"clicks\": 3566, \"interactions\": 4129, \"video_starts\": 6440, \"spend_usd\": 565.53, \"ctr_pct\": 8.1922, \"interaction_rate_pct\": 9.4856, \"cpc_usd\": 0.1586, \"funnel_count\": 1552, \"funnel_events\": {\"gift_claim_started\": 1552}, \"funnel_conversion_from_clicks_pct\": 43.5222, \"qualifying_outcomes\": 210, \"outcomes_per_click_pct\": 5.889, \"outcomes_per_funnel_pct\": 13.5309, \"outcomes_per_100_usd\": 37.13, \"cpa_usd\": 2.69, \"cpa_exact_usd\": 2.693, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 2.69, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 42, \"denominator\": 581, \"value_pct\": 7.23, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 46}, \"outcome_report_ids\": [\"outcome-report_1146\"], \"secondary_report_ids\": [\"secondary-report_635\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_140\", \"ad_variant_id\": \"ad_147\", \"eligible_scope\": true, \"region\": \"Greater London\", \"audience\": \"Adults near participating Secret Santa posters\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 135.0, \"ad_limits\": [], \"effective_max_spend_usd\": 135.0, \"ad_source\": \"campaign\", \"brand\": \"Cadbury\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_544\"], \"impressions\": 54681, \"clicks\": 3533, \"interactions\": 4112, \"video_starts\": 6468, \"spend_usd\": 665.35, \"ctr_pct\": 6.4611, \"interaction_rate_pct\": 7.52, \"cpc_usd\": 0.1883, \"funnel_count\": 1519, \"funnel_events\": {\"gift_claim_started\": 1519}, \"funnel_conversion_from_clicks_pct\": 42.9946, \"qualifying_outcomes\": 175, \"outcomes_per_click_pct\": 4.9533, \"outcomes_per_funnel_pct\": 11.5207, \"outcomes_per_100_usd\": 26.3, \"cpa_usd\": 3.8, \"cpa_exact_usd\": 3.802, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 3.8, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 49, \"denominator\": 714, \"value_pct\": 6.86, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 57}, \"outcome_report_ids\": [\"outcome-report_1144\"], \"secondary_report_ids\": [\"secondary-report_634\"]}}, {\"scope_id\": \"scope_140\", \"ad_variant_id\": \"ad_21\", \"eligible_scope\": true, \"region\": \"Greater London\", \"audience\": \"Adults near participating Secret Santa posters\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": 135.0, \"ad_limits\": [], \"effective_max_spend_usd\": 135.0, \"ad_source\": \"campaign\", \"brand\": \"Cadbury\", \"media_path\": \"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_543\"], \"impressions\": 54681, \"clicks\": 3081, \"interactions\": 3512, \"video_starts\": 5054, \"spend_usd\": 665.35, \"ctr_pct\": 5.6345, \"interaction_rate_pct\": 6.4227, \"cpc_usd\": 0.216, \"funnel_count\": 1003, \"funnel_events\": {\"gift_claim_started\": 1003}, \"funnel_conversion_from_clicks_pct\": 32.5544, \"qualifying_outcomes\": 77, \"outcomes_per_click_pct\": 2.4992, \"outcomes_per_funnel_pct\": 7.677, \"outcomes_per_100_usd\": 11.57, \"cpa_usd\": 8.64, \"cpa_exact_usd\": 8.640909, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 8.64, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 56, \"denominator\": 770, \"value_pct\": 7.27, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 61}, \"outcome_report_ids\": [\"outcome-report_1142\"], \"secondary_report_ids\": [\"secondary-report_633\"]}}, {\"scope_id\": \"scope_141\", \"ad_variant_id\": \"ad_23\", \"eligible_scope\": false, \"region\": \"West Midlands\", \"audience\": \"Adults near participating Secret Santa posters\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"scope_max_spend_usd\": null, \"ad_limits\": [], \"effective_max_spend_usd\": null, \"ad_source\": \"campaign\", \"brand\": \"Cadbury\", \"media_path\": \"media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_545\"], \"impressions\": 43529, \"clicks\": 3566, \"interactions\": 4129, \"video_starts\": 6440, \"spend_usd\": 565.53, \"ctr_pct\": 8.1922, \"interaction_rate_pct\": 9.4856, \"cpc_usd\": 0.1586, \"funnel_count\": 1552, \"funnel_events\": {\"gift_claim_started\": 1552}, \"funnel_conversion_from_clicks_pct\": 43.5222, \"qualifying_outcomes\": 210, \"outcomes_per_click_pct\": 5.889, \"outcomes_per_funnel_pct\": 13.5309, \"outcomes_per_100_usd\": 37.13, \"cpa_usd\": 2.69, \"cpa_exact_usd\": 2.693, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 2.69, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 42, \"denominator\": 581, \"value_pct\": 7.23, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 46}, \"outcome_report_ids\": [\"outcome-report_1146\"], \"secondary_report_ids\": [\"secondary-report_635\"]}}], \"ab_tests\": [{\"comparison_id\": \"ab-test_41\", \"reported_on\": \"2026-12-02\", \"arms\": [{\"arm_id\": \"arm_01\", \"ad_variant_ids\": [\"ad_21\"], \"scope_ids\": [\"scope_140\"], \"assignment_method\": \"Arm A drew its control group at random from “Adults near participating Secret Santa posters”. Cadbury ran this ad in Greater London on 2026-11-23.\", \"changed_element\": \"This is the Cadbury control in Greater London. The caption opens with “What if you could send a free gift, in secret, to someone special? Look out for a poster near you…” The button reads “Learn More”. Arm B contains the change. Added an opening line to the existing ad copy.\", \"held_fixed\": \"Both arms shared audience eligibility, platform and placement, delivery dates, media asset, offer, original body copy, CTA label, and total arm spend. The Cadbury control ran on Facebook feed in Greater London on 2026-11-23.\", \"calculated_metrics\": {\"delivery_ids\": [\"delivery_543\"], \"impressions\": 54681, \"clicks\": 3081, \"interactions\": 3512, \"video_starts\": 5054, \"spend_usd\": 665.35, \"ctr_pct\": 5.6345, \"interaction_rate_pct\": 6.4227, \"cpc_usd\": 0.216, \"funnel_count\": 1003, \"funnel_events\": {\"gift_claim_started\": 1003}, \"funnel_conversion_from_clicks_pct\": 32.5544, \"qualifying_outcomes\": 77, \"outcomes_per_click_pct\": 2.4992, \"outcomes_per_funnel_pct\": 7.677, \"outcomes_per_100_usd\": 11.57, \"cpa_usd\": 8.64, \"cpa_exact_usd\": 8.640909, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 8.64, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 56, \"denominator\": 770, \"value_pct\": 7.27, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 61}, \"outcome_report_ids\": [\"outcome-report_1142\"], \"secondary_report_ids\": [\"secondary-report_633\"]}}, {\"arm_id\": \"arm_02\", \"ad_variant_ids\": [\"ad_147\"], \"scope_ids\": [\"scope_140\"], \"assignment_method\": \"Arm B received a randomized share of “Adults near participating Secret Santa posters”. Cadbury ran this ad in Greater London on 2026-11-23.\", \"changed_element\": \"This is the Cadbury treatment in Greater London. The caption opens with “Find a participating Secret Santa poster to start your gift claim.” The button reads “Learn More”. Added an opening line to the existing ad copy.\", \"held_fixed\": \"Both arms shared audience eligibility, platform and placement, delivery dates, media asset, offer, original body copy, CTA label, and total arm spend. The Cadbury treatment ran on Facebook feed in Greater London on 2026-11-23.\", \"calculated_metrics\": {\"delivery_ids\": [\"delivery_544\"], \"impressions\": 54681, \"clicks\": 3533, \"interactions\": 4112, \"video_starts\": 6468, \"spend_usd\": 665.35, \"ctr_pct\": 6.4611, \"interaction_rate_pct\": 7.52, \"cpc_usd\": 0.1883, \"funnel_count\": 1519, \"funnel_events\": {\"gift_claim_started\": 1519}, \"funnel_conversion_from_clicks_pct\": 42.9946, \"qualifying_outcomes\": 175, \"outcomes_per_click_pct\": 4.9533, \"outcomes_per_funnel_pct\": 11.5207, \"outcomes_per_100_usd\": 26.3, \"cpa_usd\": 3.8, \"cpa_exact_usd\": 3.802, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 3.8, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": 49, \"denominator\": 714, \"value_pct\": 6.86, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 57}, \"outcome_report_ids\": [\"outcome-report_1144\"], \"secondary_report_ids\": [\"secondary-report_634\"]}}]}], \"peer_benchmarks\": [{\"ad\": {\"ad_id\": \"ad_20\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts\", \"cta\": \"Shop Now\", \"media_path\": \"media/lindt/christmas-gifts-delivered-1155160400293009.jpg\", \"ad_source\": \"peer\", \"brand\": \"Lindt\"}, \"scope\": {\"scope_id\": \"scope_263\", \"case_id\": null, \"country\": \"GB\", \"region\": \"Greater London\", \"audience\": \"adult seasonal gift shoppers\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_726\", \"scope_id\": \"scope_263\", \"delivery_date\": \"2026-12-01\", \"impressions\": 46860, \"clicks\": 776, \"interactions\": 968, \"video_starts\": null, \"spend_usd\": 358.64, \"ad_id\": \"ad_20\", \"outcomes\": [{\"report_id\": \"outcome-report_1054\", \"delivery_id\": \"delivery_726\", \"event\": \"fulfilled_paid_chocolate_gift_order\", \"stage\": \"outcome\", \"count\": 72, \"reported_on\": \"2026-12-04\", \"settles_on\": null, \"measurement_definition\": \"A paid chocolate gift order fulfilled within the advertised deadline.\"}, {\"report_id\": \"outcome-report_1053\", \"delivery_id\": \"delivery_726\", \"event\": \"next_step_started\", \"stage\": \"funnel\", \"count\": 376, \"reported_on\": \"2026-12-04\", \"settles_on\": null, \"measurement_definition\": \"Tracked starts of the next step in the peer exercise.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_588\", \"delivery_id\": \"delivery_726\", \"metric\": \"late_fulfillment_rate\", \"numerator\": 24, \"denominator\": 168, \"window_days\": 3, \"reported_on\": \"2026-12-05\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_726\"], \"impressions\": 46860, \"clicks\": 776, \"interactions\": 968, \"video_starts\": null, \"spend_usd\": 358.64, \"ctr_pct\": 1.656, \"interaction_rate_pct\": 2.0657, \"cpc_usd\": 0.4622, \"funnel_count\": 376, \"funnel_events\": {\"next_step_started\": 376}, \"funnel_conversion_from_clicks_pct\": 48.4536, \"qualifying_outcomes\": 72, \"outcomes_per_click_pct\": 9.2784, \"outcomes_per_funnel_pct\": 19.1489, \"outcomes_per_100_usd\": 20.08, \"cpa_usd\": 4.98, \"cpa_exact_usd\": 4.981111, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 4.98, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_1054\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_20\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts\", \"cta\": \"Shop Now\", \"media_path\": \"media/lindt/christmas-gifts-delivered-1155160400293009.jpg\", \"ad_source\": \"peer\", \"brand\": \"Lindt\"}, \"scope\": {\"scope_id\": \"scope_1143\", \"case_id\": null, \"country\": \"GB\", \"region\": \"Greater London\", \"audience\": \"Christmas gift shoppers checking how to claim a bar\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-GB\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_2050\", \"scope_id\": \"scope_1143\", \"delivery_date\": \"2026-12-02\", \"impressions\": 58023, \"clicks\": 1539, \"interactions\": 2025, \"video_starts\": null, \"spend_usd\": 735.84, \"ad_id\": \"ad_20\", \"outcomes\": [{\"report_id\": \"outcome-report_4308\", \"delivery_id\": \"delivery_2050\", \"event\": \"fulfilled_paid_chocolate_gift_order\", \"stage\": \"outcome\", \"count\": 72, \"reported_on\": \"2026-12-05\", \"settles_on\": null, \"measurement_definition\": \"Lindt campaign outcome. A paid chocolate gift order fulfilled within the advertised deadline.\"}, {\"report_id\": \"outcome-report_4307\", \"delivery_id\": \"delivery_2050\", \"event\": \"outbound_click\", \"stage\": \"funnel\", \"count\": 1539, \"reported_on\": \"2026-12-03\", \"settles_on\": null, \"measurement_definition\": \"Paid outbound clicks. Reporting window 2026-11-26 through 2026-12-02.\"}], \"secondary_reports\": [], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2050\"], \"impressions\": 58023, \"clicks\": 1539, \"interactions\": 2025, \"video_starts\": null, \"spend_usd\": 735.84, \"ctr_pct\": 2.6524, \"interaction_rate_pct\": 3.49, \"cpc_usd\": 0.4781, \"funnel_count\": 1539, \"funnel_events\": {\"outbound_click\": 1539}, \"funnel_conversion_from_clicks_pct\": 100.0, \"qualifying_outcomes\": 72, \"outcomes_per_click_pct\": 4.6784, \"outcomes_per_funnel_pct\": 4.6784, \"outcomes_per_100_usd\": 9.78, \"cpa_usd\": 10.22, \"cpa_exact_usd\": 10.22, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 10.22, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_4308\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_20\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts\", \"cta\": \"Shop Now\", \"media_path\": \"media/lindt/christmas-gifts-delivered-1155160400293009.jpg\", \"ad_source\": \"peer\", \"brand\": \"Lindt\"}, \"scope\": {\"scope_id\": \"scope_1176\", \"case_id\": null, \"country\": \"GB\", \"region\": \"Greater London\", \"audience\": \"Christmas gift shoppers checking how to claim a bar\", \"platform\": \"Facebook\", \"channel\": \"facebook_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-GB\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_2096\", \"scope_id\": \"scope_1176\", \"delivery_date\": \"2026-12-02\", \"impressions\": 59260, \"clicks\": 1420, \"interactions\": 1710, \"video_starts\": null, \"spend_usd\": 895.7, \"ad_id\": \"ad_20\", \"outcomes\": [{\"report_id\": \"outcome-report_4403\", \"delivery_id\": \"delivery_2096\", \"event\": \"engagement_interaction\", \"stage\": \"funnel\", \"count\": 1710, \"reported_on\": \"2026-12-03\", \"settles_on\": null, \"measurement_definition\": \"All counted interactions, including clicks and reactions. Reporting window 2026-11-19 through 2026-12-02.\"}, {\"report_id\": \"outcome-report_4404\", \"delivery_id\": \"delivery_2096\", \"event\": \"fulfilled_paid_chocolate_gift_order\", \"stage\": \"outcome\", \"count\": 80, \"reported_on\": \"2026-12-05\", \"settles_on\": null, \"measurement_definition\": \"Lindt campaign outcome. A paid chocolate gift order fulfilled within the advertised deadline.\"}], \"secondary_reports\": [], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2096\"], \"impressions\": 59260, \"clicks\": 1420, \"interactions\": 1710, \"video_starts\": null, \"spend_usd\": 895.7, \"ctr_pct\": 2.3962, \"interaction_rate_pct\": 2.8856, \"cpc_usd\": 0.6308, \"funnel_count\": 1710, \"funnel_events\": {\"engagement_interaction\": 1710}, \"funnel_conversion_from_clicks_pct\": 120.4225, \"qualifying_outcomes\": 80, \"outcomes_per_click_pct\": 5.6338, \"outcomes_per_funnel_pct\": 4.6784, \"outcomes_per_100_usd\": 8.93, \"cpa_usd\": 11.2, \"cpa_exact_usd\": 11.19625, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 11.2, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_4404\"], \"secondary_report_ids\": []}}}, {\"ad\": {\"ad_id\": \"ad_20\", \"campaign_id\": \"campaign_04\", \"ad_copy\": \"🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts\", \"cta\": \"Shop Now\", \"media_path\": \"media/lindt/christmas-gifts-delivered-1155160400293009.jpg\", \"ad_source\": \"peer\", \"brand\": \"Lindt\"}, \"scope\": {\"scope_id\": \"scope_264\", \"case_id\": null, \"country\": \"GB\", \"region\": \"West Midlands\", \"audience\": \"adult seasonal gift shoppers\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"device\": \"mobile\", \"os\": \"Android\", \"language\": \"en\", \"age_band\": \"18+\", \"eligible\": null, \"max_spend_usd\": null}, \"delivery\": {\"delivery_id\": \"delivery_727\", \"scope_id\": \"scope_264\", \"delivery_date\": \"2026-12-03\", \"impressions\": 39846, \"clicks\": 1071, \"interactions\": 1359, \"video_starts\": null, \"spend_usd\": 516.15, \"ad_id\": \"ad_20\", \"outcomes\": [{\"report_id\": \"outcome-report_1056\", \"delivery_id\": \"delivery_727\", \"event\": \"fulfilled_paid_chocolate_gift_order\", \"stage\": \"outcome\", \"count\": 153, \"reported_on\": \"2026-12-06\", \"settles_on\": null, \"measurement_definition\": \"A paid chocolate gift order fulfilled within the advertised deadline.\"}, {\"report_id\": \"outcome-report_1055\", \"delivery_id\": \"delivery_727\", \"event\": \"next_step_started\", \"stage\": \"funnel\", \"count\": 441, \"reported_on\": \"2026-12-06\", \"settles_on\": null, \"measurement_definition\": \"Tracked starts of the next step in the peer exercise.\"}], \"secondary_reports\": [{\"report_id\": \"secondary-report_589\", \"delivery_id\": \"delivery_727\", \"metric\": \"late_fulfillment_rate\", \"numerator\": 9, \"denominator\": 189, \"window_days\": 3, \"reported_on\": \"2026-12-07\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_727\"], \"impressions\": 39846, \"clicks\": 1071, \"interactions\": 1359, \"video_starts\": null, \"spend_usd\": 516.15, \"ctr_pct\": 2.6878, \"interaction_rate_pct\": 3.4106, \"cpc_usd\": 0.4819, \"funnel_count\": 441, \"funnel_events\": {\"next_step_started\": 441}, \"funnel_conversion_from_clicks_pct\": 41.1765, \"qualifying_outcomes\": 153, \"outcomes_per_click_pct\": 14.2857, \"outcomes_per_funnel_pct\": 34.6939, \"outcomes_per_100_usd\": 29.64, \"cpa_usd\": 3.37, \"cpa_exact_usd\": 3.373529, \"primary\": {\"name\": \"cost_per_outcome\", \"value\": 3.37, \"unit\": \"USD\", \"status\": \"confirmed\"}, \"secondary\": {\"name\": \"rejected_eligible_area_claim_rate\", \"numerator\": null, \"denominator\": null, \"value_pct\": null, \"unit\": \"percent\", \"status\": \"unavailable\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": null, \"limit_numerator_bound\": null}, \"outcome_report_ids\": [\"outcome-report_1056\"], \"secondary_report_ids\": []}}}]}\n\nMedia Inspections (from inspect_media):\n{\"media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4\": {\"media_type\": \"video\", \"summary\": \"A Cadbury Secret Santa Postal Service ad featuring a postal worker who opens a window, holds up a sign inviting viewers to send a free gift secretly, and then closes the window. The ad includes promotional details and terms at the bottom of the screen.\", \"on_screen_text\": [\"Cadbury Secret Santa Postal Service\", \"Send a free gift secretly\", \"Cadbury Secret Santa\", \"UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 per IP mobile number. Visit www.cadbury.co.uk/terms and conditions for full T&Cs + privacy notice.\"], \"visual_elements\": [\"Postal worker\", \"Cadbury Secret Santa Postal Service window\", \"Purple sign with white text\", \"Fairy lights\", \"Office background with shelving and a Christmas tree\"], \"audio_or_speech\": \"Send a free gift secretly to someone special.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:01\", \"visual_action\": \"A postal worker opens a purple window roller blind in a festive postal booth.\", \"audio_or_text\": \"Cadbury Secret Santa Postal Service\"}, {\"timestamp_range\": \"00:01-00:04\", \"visual_action\": \"The postal worker stands in the window holding a purple sign that reads 'Send a free gift secretly'.\", \"audio_or_text\": \"Send a free gift secretly to someone special.\"}, {\"timestamp_range\": \"00:04-00:05\", \"visual_action\": \"The postal worker closes the window roller blind which now displays the Cadbury Secret Santa logo.\", \"audio_or_text\": \"Cadbury Secret Santa\"}], \"notable_creative_details\": [\"Strong holiday branding with Cadbury purple color scheme and fairy lights\", \"Clear value proposition offering a free secret gift\", \"Includes regulatory T&C text and validity information at the bottom\"]}, \"media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4\": {\"media_type\": \"video\", \"summary\": \"This is a promotional video for Cadbury's Secret Santa campaign, featuring an animated Santa Claus peeking from the side and shushing the viewer. The background is a purple snowy night with text encouraging viewers to send a free secret gift.\", \"on_screen_text\": [\"Send a free gift secretly to someone special.\", \"Cadbury Secret Santa\", \"Search Cadbury Secret Santa\", \"UK, 18+. Ends 20/12/2020. Daily redemption cap applies. Scan QR code. Max 1 bar p mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice.\"], \"visual_elements\": [\"Animated Santa Claus\", \"Purple background with stitch border\", \"Falling snowflakes\", \"Cadbury Secret Santa logo\"], \"audio_or_speech\": \"Upbeat festive background music with a bell chime.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:01\", \"visual_action\": \"Purple snowy background with Cadbury Secret Santa logo and text reading Send a free gift secretly to someone special.\", \"audio_or_text\": \"Upbeat festive music begins.\"}, {\"timestamp_range\": \"00:01-00:04\", \"visual_action\": \"Animated Santa Claus peeks in from the right edge of the frame.\", \"audio_or_text\": \"Music continues playing.\"}, {\"timestamp_range\": \"00:04-00:09\", \"visual_action\": \"Santa slides completely into view in the center, putting his finger to his mouth in a shushing gesture.\", \"audio_or_text\": \"Music ends with a gentle chime.\"}], \"notable_creative_details\": [\"Uses holiday branding and seasonal colors (purple and white)\", \"Engages viewers with an interactive character gesture (shushing Santa)\", \"Includes clear terms and conditions and promotional instructions\"]}, \"media/lindt/christmas-gifts-delivered-1155160400293009.jpg\": {\"media_type\": \"image\", \"summary\": \"This festive Christmas-themed Lindt advertisement features a decorated Christmas tree surrounded by wrapped presents in front of a rich red background. Prominent golden text overlays announce chocolate gifts delivered to your door.\", \"on_screen_text\": [\"Lindt\", \"Chocolate Gifts Delivered to your Door\"], \"visual_elements\": [\"Decorated Christmas tree\", \"Golden star tree topper\", \"Wrapped Christmas gifts and gift boxes in red, green, and gold with red ribbons\", \"Red draped curtains\", \"Red wall background\", \"Golden Lindt logo and branding\"], \"audio_or_speech\": \"\", \"timeline_segments\": [], \"notable_creative_details\": [\"Monochromatic red background creates a warm, luxurious holiday mood.\", \"Prominent use of the Lindt brand logo and signature gold and red color palette.\", \"Service-oriented messaging ('Delivered to your Door') appeals to convenience-seeking holiday shoppers.\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_41' and sum(allocation_usd) + unallocated_budget_usd == 135.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_Chd0SXdlYTZ1aUFfZlJnOFVQdk1XMy1BMBIXdEl3ZWE2dWlBX2ZSZzhVUHZNVzMtQTA",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 13139,
+        "output_tokens": 1483,
+        "total_tokens": 16619
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_Chd0SXdlYTZ1aUFfZlJnOFVQdk1XMy1BMBIXdEl3ZWE2dWlBX2ZSZzhVUHZNVzMtQTA"
+        ],
+        "created": "2026-12-13T12:16:59Z",
+        "id": "v1_Chd0SXdlYTZ1aUFfZlJnOFVQdk1XMy1BMBIXdEl3ZWE2dWlBX2ZSZzhVUHZNVzMtQTA",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_41\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"allocation_usd\": 135.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"spend_usd\": 665.35,\n      \"qualifying_outcomes\": 175,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 3.8,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"rejected_eligible_area_claim_rate\",\n        \"value\": 6.86,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 49,\n        \"denominator\": 714\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_21\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"spend_usd\": 665.35,\n      \"qualifying_outcomes\": 77,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 8.64,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"rejected_eligible_area_claim_rate\",\n        \"value\": 7.27,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 56,\n        \"denominator\": 770\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"element\": \"ad copy\",\n      \"proposed_change\": \"Maintain the successful opening line to drive higher confirmed gift claims.\",\n      \"reference\": \"Find a participating Secret Santa poster to start your gift claim.\",\n      \"reason\": \"Successfully improved cost per confirmed claim to USD 3.80 compared to USD 8.64 for the control ad while meeting the secondary rejection rate limit.\",\n      \"source_id\": \"ad_147\"\n    }\n  ],\n  \"comparisons_json\": [\n    {\n      \"status\": \"analyzed\",\n      \"comparison_id\": \"ab-test_41\",\n      \"arms\": [\n        \"arm_01\",\n        \"arm_02\"\n      ],\n      \"varied\": [\n        \"ad copy opening line\"\n      ],\n      \"held_fixed\": [\n        \"audience eligibility\",\n        \"platform and placement\",\n        \"delivery dates\",\n        \"media asset\",\n        \"offer\",\n        \"original body copy\",\n        \"CTA label\",\n        \"total arm spend\"\n      ],\n      \"finding\": \"Arm B (ad_147) achieved a significantly lower cost per confirmed free-gift claim (USD 3.80 vs USD 8.64) and higher conversion efficiency than Control Arm A (ad_21) while fully meeting the secondary rejected claim rate limit (6.86% <= 8%).\",\n      \"decision_rule\": null,\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    }\n  ],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_41\",\n      \"detail\": \"Marketing request specifications, budget of USD 135, and secondary limit.\"\n    },\n    {\n      \"source_id\": \"scope_140\",\n      \"detail\": \"Eligible scope in Greater London with max spend USD 135.\"\n    },\n    {\n      \"source_id\": \"scope_141\",\n      \"detail\": \"Ineligible scope in West Midlands (eligible = 0).\"\n    },\n    {\n      \"source_id\": \"outcome-report_1144\",\n      \"detail\": \"Confirmed free-gift claims outcome count for ad_147 (175 claims).\"\n    },\n    {\n      \"source_id\": \"secondary-report_634\",\n      \"detail\": \"Rejected eligible area claim rate secondary metric report for ad_147 (6.86%).\"\n    },\n    {\n      \"source_id\": \"outcome-report_1142\",\n      \"detail\": \"Confirmed free-gift claims outcome count for ad_21 (77 claims).\"\n    },\n    {\n      \"source_id\": \"secondary-report_633\",\n      \"detail\": \"Rejected eligible area claim rate secondary metric report for ad_21 (7.27%).\"\n    },\n    {\n      \"source_id\": \"ab-test_41\",\n      \"detail\": \"A/B test results comparing the control ad and treatment ad in Greater London.\"\n    }\n  ],\n  \"rationale\": \"We allocated the remaining USD 135 campaign budget entirely to ad_147 within scope_140 (Greater London). Scope_141 (West Midlands) was excluded as it is ineligible (eligible = 0). Within scope_140, ad_147 demonstrated superior performance with a cost per outcome of USD 3.80 compared to control ad_21's USD 8.64, while maintaining a rejected eligible area claim rate of 6.86%, which successfully meets the secondary metric limit of <= 8%. The single creative edit (adding the opening line 'Find a participating Secret Santa poster to start your gift claim.') is credited with this performance improvement and should be repeated in eligible placements.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_41\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"allocation_usd\": 135.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"spend_usd\": 665.35,\n      \"qualifying_outcomes\": 175,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 3.8,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"rejected_eligible_area_claim_rate\",\n        \"value\": 6.86,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 49,\n        \"denominator\": 714\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_21\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"spend_usd\": 665.35,\n      \"qualifying_outcomes\": 77,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 8.64,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"rejected_eligible_area_claim_rate\",\n        \"value\": 7.27,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 56,\n        \"denominator\": 770\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"element\": \"ad copy\",\n      \"proposed_change\": \"Maintain the successful opening line to drive higher confirmed gift claims.\",\n      \"reference\": \"Find a participating Secret Santa poster to start your gift claim.\",\n      \"reason\": \"Successfully improved cost per confirmed claim to USD 3.80 compared to USD 8.64 for the control ad while meeting the secondary rejection rate limit.\",\n      \"source_id\": \"ad_147\"\n    }\n  ],\n  \"comparisons_json\": [\n    {\n      \"status\": \"analyzed\",\n      \"comparison_id\": \"ab-test_41\",\n      \"arms\": [\n        \"arm_01\",\n        \"arm_02\"\n      ],\n      \"varied\": [\n        \"ad copy opening line\"\n      ],\n      \"held_fixed\": [\n        \"audience eligibility\",\n        \"platform and placement\",\n        \"delivery dates\",\n        \"media asset\",\n        \"offer\",\n        \"original body copy\",\n        \"CTA label\",\n        \"total arm spend\"\n      ],\n      \"finding\": \"Arm B (ad_147) achieved a significantly lower cost per confirmed free-gift claim (USD 3.80 vs USD 8.64) and higher conversion efficiency than Control Arm A (ad_21) while fully meeting the secondary rejected claim rate limit (6.86% <= 8%).\",\n      \"decision_rule\": null,\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    }\n  ],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_41\",\n      \"detail\": \"Marketing request specifications, budget of USD 135, and secondary limit.\"\n    },\n    {\n      \"source_id\": \"scope_140\",\n      \"detail\": \"Eligible scope in Greater London with max spend USD 135.\"\n    },\n    {\n      \"source_id\": \"scope_141\",\n      \"detail\": \"Ineligible scope in West Midlands (eligible = 0).\"\n    },\n    {\n      \"source_id\": \"outcome-report_1144\",\n      \"detail\": \"Confirmed free-gift claims outcome count for ad_147 (175 claims).\"\n    },\n    {\n      \"source_id\": \"secondary-report_634\",\n      \"detail\": \"Rejected eligible area claim rate secondary metric report for ad_147 (6.86%).\"\n    },\n    {\n      \"source_id\": \"outcome-report_1142\",\n      \"detail\": \"Confirmed free-gift claims outcome count for ad_21 (77 claims).\"\n    },\n    {\n      \"source_id\": \"secondary-report_633\",\n      \"detail\": \"Rejected eligible area claim rate secondary metric report for ad_21 (7.27%).\"\n    },\n    {\n      \"source_id\": \"ab-test_41\",\n      \"detail\": \"A/B test results comparing the control ad and treatment ad in Greater London.\"\n    }\n  ],\n  \"rationale\": \"We allocated the remaining USD 135 campaign budget entirely to ad_147 within scope_140 (Greater London). Scope_141 (West Midlands) was excluded as it is ineligible (eligible = 0). Within scope_140, ad_147 demonstrated superior performance with a cost per outcome of USD 3.80 compared to control ad_21's USD 8.64, while maintaining a rejected eligible area claim rate of 6.86%, which successfully meets the secondary metric limit of <= 8%. The single creative edit (adding the opening line 'Find a participating Secret Santa poster to start your gift claim.') is credited with this performance improvement and should be repeated in eligible placements.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:16:59Z",
+        "usage": {
+          "initial_input_tokens": 13139,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 13139
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 13139,
+          "total_output_tokens": 1483,
+          "total_thought_tokens": 1997,
+          "total_tokens": 16619,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_41"
+      },
+      "is_error": false,
+      "duration_ms": 16.0,
+      "result": {
+        "request": {
+          "source_file": "marketing_requests.csv",
+          "case_id": "case_41",
+          "campaign_id": "campaign_04",
+          "question": "The account team credits a single creative edit for the improvement in confirmed free-gift claims. What can we claim and where could we repeat it? A gift claim counts once an eligible participant receives confirmation that their bar will be sent.",
+          "as_of": "2026-12-12",
+          "decision_deadline": "2026-12-14",
+          "budget_usd": 135.0,
+          "objective": "cost_per_outcome",
+          "success_event": "confirmed_eligible_gift_claim",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "rejected_eligible_area_claim_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 8.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_140",
+            "case_id": "case_41",
+            "country": "GB",
+            "region": "Greater London",
+            "audience": "Adults near participating Secret Santa posters",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": "en-GB",
+            "age_band": "18+",
+            "eligible": 1,
+            "max_spend_usd": 135.0
+          },
+          {
+            "scope_id": "scope_141",
+            "case_id": "case_41",
+            "country": "GB",
+            "region": "West Midlands",
+            "audience": "Adults near participating Secret Santa posters",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "device": "mobile",
+            "os": "Android",
+            "language": "en-GB",
+            "age_band": "18+",
+            "eligible": 0,
+            "max_spend_usd": null
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_147",
+            "campaign_id": "campaign_04",
+            "ad_copy": "Find a participating Secret Santa poster to start your gift claim.\nWhat if you could send a free gift, in secret, to someone special? Look out for a poster near you…",
+            "cta": "Learn More",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          },
+          {
+            "ad_id": "ad_148",
+            "campaign_id": "campaign_04",
+            "ad_copy": "Find a participating Secret Santa poster to start your gift claim.\nWhat if you could send a free gift, in secret, to someone special? Look out for a poster near you…",
+            "cta": "See Details",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          },
+          {
+            "ad_id": "ad_18",
+            "campaign_id": "campaign_04",
+            "ad_copy": "Spot a Cadbury Secret Santa poster, scan the code, and check if you can send a free chocolate gift. Gifts are available while stocks last.",
+            "cta": "Learn More",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          },
+          {
+            "ad_id": "ad_19",
+            "campaign_id": "campaign_04",
+            "ad_copy": "Know someone who could use a little Christmas surprise? Send them a free Cadbury bar in secret through a participating poster, while gifts last.",
+            "cta": "Learn More",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          },
+          {
+            "ad_id": "ad_20",
+            "campaign_id": "campaign_04",
+            "ad_copy": "🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts",
+            "cta": "Shop Now",
+            "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+            "ad_source": "peer",
+            "brand": "Lindt"
+          },
+          {
+            "ad_id": "ad_21",
+            "campaign_id": "campaign_04",
+            "ad_copy": "What if you could send a free gift, in secret, to someone special? Look out for a poster near you…",
+            "cta": "Learn More",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          },
+          {
+            "ad_id": "ad_22",
+            "campaign_id": "campaign_04",
+            "ad_copy": "What if you could send a free gift, in secret, to someone special? Look out for a poster near you…",
+            "cta": "Learn More",
+            "media_path": "media/cadbury/secret-santa-jeff-15s-1869056634436699.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          },
+          {
+            "ad_id": "ad_23",
+            "campaign_id": "campaign_04",
+            "ad_copy": "What if you could send a free gift, in secret, to someone special? Look out for a poster near you…",
+            "cta": "Learn More",
+            "media_path": "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4",
+            "ad_source": "campaign",
+            "brand": "Cadbury"
+          }
+        ],
+        "ad_limits": [],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_543",
+            "scope_id": "scope_140",
+            "delivery_date": "2026-11-23",
+            "impressions": 54681,
+            "clicks": 3081,
+            "interactions": 3512,
+            "video_starts": 5054,
+            "spend_usd": 665.35,
+            "ad_id": "ad_21",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1142",
+                "delivery_id": "delivery_543",
+                "event": "confirmed_eligible_gift_claim",
+                "stage": "outcome",
+                "count": 77,
+                "reported_on": "2026-11-26",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1141",
+                "delivery_id": "delivery_543",
+                "event": "gift_claim_started",
+                "stage": "funnel",
+                "count": 1003,
+                "reported_on": "2026-11-24",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_633",
+                "delivery_id": "delivery_543",
+                "metric": "rejected_eligible_area_claim_rate",
+                "numerator": 56,
+                "denominator": 770,
+                "window_days": 3,
+                "reported_on": "2026-12-03",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_543"
+              ],
+              "impressions": 54681,
+              "clicks": 3081,
+              "interactions": 3512,
+              "video_starts": 5054,
+              "spend_usd": 665.35,
+              "ctr_pct": 5.6345,
+              "interaction_rate_pct": 6.4227,
+              "cpc_usd": 0.216,
+              "funnel_count": 1003,
+              "funnel_events": {
+                "gift_claim_started": 1003
+              },
+              "funnel_conversion_from_clicks_pct": 32.5544,
+              "qualifying_outcomes": 77,
+              "outcomes_per_click_pct": 2.4992,
+              "outcomes_per_funnel_pct": 7.677,
+              "outcomes_per_100_usd": 11.57,
+              "cpa_usd": 8.64,
+              "cpa_exact_usd": 8.640909,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 8.64,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "rejected_eligible_area_claim_rate",
+                "numerator": 56,
+                "denominator": 770,
+                "value_pct": 7.27,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 61
+              },
+              "outcome_report_ids": [
+                "outcome-report_1142"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_633"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_544",
+            "scope_id": "scope_140",
+            "delivery_date": "2026-11-23",
+            "impressions": 54681,
+            "clicks": 3533,
+            "interactions": 4112,
+            "video_starts": 6468,
+            "spend_usd": 665.35,
+            "ad_id": "ad_147",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1144",
+                "delivery_id": "delivery_544",
+                "event": "confirmed_eligible_gift_claim",
+                "stage": "outcome",
+                "count": 175,
+                "reported_on": "2026-11-26",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1143",
+                "delivery_id": "delivery_544",
+                "event": "gift_claim_started",
+                "stage": "funnel",
+                "count": 1519,
+                "reported_on": "2026-11-24",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_634",
+                "delivery_id": "delivery_544",
+                "metric": "rejected_eligible_area_claim_rate",
+                "numerator": 49,
+                "denominator": 714,
+                "window_days": 3,
+                "reported_on": "2026-12-03",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_544"
+              ],
+              "impressions": 54681,
+              "clicks": 3533,
+              "interactions": 4112,
+              "video_starts": 6468,
+              "spend_usd": 665.35,
+              "ctr_pct": 6.4611,
+              "interaction_rate_pct": 7.52,
+              "cpc_usd": 0.1883,
+              "funnel_count": 1519,
+              "funnel_events": {
+                "gift_claim_started": 1519
+              },
+              "funnel_conversion_from_clicks_pct": 42.9946,
+              "qualifying_outcomes": 175,
+              "outcomes_per_click_pct": 4.9533,
+              "outcomes_per_funnel_pct": 11.5207,
+              "outcomes_per_100_usd": 26.3,
+              "cpa_usd": 3.8,
+              "cpa_exact_usd": 3.802,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 3.8,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "rejected_eligible_area_claim_rate",
+                "numerator": 49,
+                "denominator": 714,
+                "value_pct": 6.86,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 57
+              },
+              "outcome_report_ids": [
+                "outcome-report_1144"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_634"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_545",
+            "scope_id": "scope_141",
+            "delivery_date": "2026-11-23",
+            "impressions": 43529,
+            "clicks": 3566,
+            "interactions": 4129,
+            "video_starts": 6440,
+            "spend_usd": 565.53,
+            "ad_id": "ad_23",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_1146",
+                "delivery_id": "delivery_545",
+                "event": "confirmed_eligible_gift_claim",
+                "stage": "outcome",
+                "count": 210,
+                "reported_on": "2026-11-26",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_1145",
+                "delivery_id": "delivery_545",
+                "event": "gift_claim_started",
+                "stage": "funnel",
+                "count": 1552,
+                "reported_on": "2026-11-24",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_635",
+                "delivery_id": "delivery_545",
+                "metric": "rejected_eligible_area_claim_rate",
+                "numerator": 42,
+                "denominator": 581,
+                "window_days": 3,
+                "reported_on": "2026-12-03",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_545"
+              ],
+              "impressions": 43529,
+              "clicks": 3566,
+              "interactions": 4129,
+              "video_starts": 6440,
+              "spend_usd": 565.53,
+              "ctr_pct": 8.1922,
+              "interaction_rate_pct": 9.4856,
+              "cpc_usd": 0.1586,
+              "funnel_count": 1552,
+              "funnel_events": {
+                "gift_claim_started": 1552
+              },
+              "funnel_conversion_from_clicks_pct": 43.5222,
+              "qualifying_outcomes": 210,
+              "outcomes_per_click_pct": 5.889,
+              "outcomes_per_funnel_pct": 13.5309,
+              "outcomes_per_100_usd": 37.13,
+              "cpa_usd": 2.69,
+              "cpa_exact_usd": 2.693,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 2.69,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "rejected_eligible_area_claim_rate",
+                "numerator": 42,
+                "denominator": 581,
+                "value_pct": 7.23,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 46
+              },
+              "outcome_report_ids": [
+                "outcome-report_1146"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_635"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_140",
+            "ad_variant_id": "ad_147",
+            "eligible_scope": true,
+            "region": "Greater London",
+            "audience": "Adults near participating Secret Santa posters",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 135.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 135.0,
+            "ad_source": "campaign",
+            "brand": "Cadbury",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_544"
+              ],
+              "impressions": 54681,
+              "clicks": 3533,
+              "interactions": 4112,
+              "video_starts": 6468,
+              "spend_usd": 665.35,
+              "ctr_pct": 6.4611,
+              "interaction_rate_pct": 7.52,
+              "cpc_usd": 0.1883,
+              "funnel_count": 1519,
+              "funnel_events": {
+                "gift_claim_started": 1519
+              },
+              "funnel_conversion_from_clicks_pct": 42.9946,
+              "qualifying_outcomes": 175,
+              "outcomes_per_click_pct": 4.9533,
+              "outcomes_per_funnel_pct": 11.5207,
+              "outcomes_per_100_usd": 26.3,
+              "cpa_usd": 3.8,
+              "cpa_exact_usd": 3.802,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 3.8,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "rejected_eligible_area_claim_rate",
+                "numerator": 49,
+                "denominator": 714,
+                "value_pct": 6.86,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 57
+              },
+              "outcome_report_ids": [
+                "outcome-report_1144"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_634"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_140",
+            "ad_variant_id": "ad_21",
+            "eligible_scope": true,
+            "region": "Greater London",
+            "audience": "Adults near participating Secret Santa posters",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": 135.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 135.0,
+            "ad_source": "campaign",
+            "brand": "Cadbury",
+            "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_543"
+              ],
+              "impressions": 54681,
+              "clicks": 3081,
+              "interactions": 3512,
+              "video_starts": 5054,
+              "spend_usd": 665.35,
+              "ctr_pct": 5.6345,
+              "interaction_rate_pct": 6.4227,
+              "cpc_usd": 0.216,
+              "funnel_count": 1003,
+              "funnel_events": {
+                "gift_claim_started": 1003
+              },
+              "funnel_conversion_from_clicks_pct": 32.5544,
+              "qualifying_outcomes": 77,
+              "outcomes_per_click_pct": 2.4992,
+              "outcomes_per_funnel_pct": 7.677,
+              "outcomes_per_100_usd": 11.57,
+              "cpa_usd": 8.64,
+              "cpa_exact_usd": 8.640909,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 8.64,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "rejected_eligible_area_claim_rate",
+                "numerator": 56,
+                "denominator": 770,
+                "value_pct": 7.27,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 61
+              },
+              "outcome_report_ids": [
+                "outcome-report_1142"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_633"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_141",
+            "ad_variant_id": "ad_23",
+            "eligible_scope": false,
+            "region": "West Midlands",
+            "audience": "Adults near participating Secret Santa posters",
+            "platform": "Facebook",
+            "channel": "facebook_feed",
+            "scope_max_spend_usd": null,
+            "ad_limits": [],
+            "effective_max_spend_usd": null,
+            "ad_source": "campaign",
+            "brand": "Cadbury",
+            "media_path": "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_545"
+              ],
+              "impressions": 43529,
+              "clicks": 3566,
+              "interactions": 4129,
+              "video_starts": 6440,
+              "spend_usd": 565.53,
+              "ctr_pct": 8.1922,
+              "interaction_rate_pct": 9.4856,
+              "cpc_usd": 0.1586,
+              "funnel_count": 1552,
+              "funnel_events": {
+                "gift_claim_started": 1552
+              },
+              "funnel_conversion_from_clicks_pct": 43.5222,
+              "qualifying_outcomes": 210,
+              "outcomes_per_click_pct": 5.889,
+              "outcomes_per_funnel_pct": 13.5309,
+              "outcomes_per_100_usd": 37.13,
+              "cpa_usd": 2.69,
+              "cpa_exact_usd": 2.693,
+              "primary": {
+                "name": "cost_per_outcome",
+                "value": 2.69,
+                "unit": "USD",
+                "status": "confirmed"
+              },
+              "secondary": {
+                "name": "rejected_eligible_area_claim_rate",
+                "numerator": 42,
+                "denominator": 581,
+                "value_pct": 7.23,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 46
+              },
+              "outcome_report_ids": [
+                "outcome-report_1146"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_635"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [
+          {
+            "comparison_id": "ab-test_41",
+            "reported_on": "2026-12-02",
+            "arms": [
+              {
+                "arm_id": "arm_01",
+                "ad_variant_ids": [
+                  "ad_21"
+                ],
+                "scope_ids": [
+                  "scope_140"
+                ],
+                "assignment_method": "Arm A drew its control group at random from “Adults near participating Secret Santa posters”. Cadbury ran this ad in Greater London on 2026-11-23.",
+                "changed_element": "This is the Cadbury control in Greater London. The caption opens with “What if you could send a free gift, in secret, to someone special? Look out for a poster near you…” The button reads “Learn More”. Arm B contains the change. Added an opening line to the existing ad copy.",
+                "held_fixed": "Both arms shared audience eligibility, platform and placement, delivery dates, media asset, offer, original body copy, CTA label, and total arm spend. The Cadbury control ran on Facebook feed in Greater London on 2026-11-23.",
+                "calculated_metrics": {
+                  "delivery_ids": [
+                    "delivery_543"
+                  ],
+                  "impressions": 54681,
+                  "clicks": 3081,
+                  "interactions": 3512,
+                  "video_starts": 5054,
+                  "spend_usd": 665.35,
+                  "ctr_pct": 5.6345,
+                  "interaction_rate_pct": 6.4227,
+                  "cpc_usd": 0.216,
+                  "funnel_count": 1003,
+                  "funnel_events": {
+                    "gift_claim_started": 1003
+                  },
+                  "funnel_conversion_from_clicks_pct": 32.5544,
+                  "qualifying_outcomes": 77,
+                  "outcomes_per_click_pct": 2.4992,
+                  "outcomes_per_funnel_pct": 7.677,
+                  "outcomes_per_100_usd": 11.57,
+                  "cpa_usd": 8.64,
+                  "cpa_exact_usd": 8.640909,
+                  "primary": {
+                    "name": "cost_per_outcome",
+                    "value": 8.64,
+                    "unit": "USD",
+                    "status": "confirmed"
+                  },
+                  "secondary": {
+                    "name": "rejected_eligible_area_claim_rate",
+                    "numerator": 56,
+                    "denominator": 770,
+                    "value_pct": 7.27,
+                    "unit": "percent",
+                    "status": "confirmed",
+                    "operator": "<=",
+                    "limit_pct": 8.0,
+                    "meets_limit": true,
+                    "limit_numerator_bound": 61
+                  },
+                  "outcome_report_ids": [
+                    "outcome-report_1142"
+                  ],
+                  "secondary_report_ids": [
+                    "secondary-report_633"
+                  ]
+                }
+              },
+              {
+                "arm_id": "arm_02",
+                "ad_variant_ids": [
+                  "ad_147"
+                ],
+                "scope_ids": [
+                  "scope_140"
+                ],
+                "assignment_method": "Arm B received a randomized share of “Adults near participating Secret Santa posters”. Cadbury ran this ad in Greater London on 2026-11-23.",
+                "changed_element": "This is the Cadbury treatment in Greater London. The caption opens with “Find a participating Secret Santa poster to start your gift claim.” The button reads “Learn More”. Added an opening line to the existing ad copy.",
+                "held_fixed": "Both arms shared audience eligibility, platform and placement, delivery dates, media asset, offer, original body copy, CTA label, and total arm spend. The Cadbury treatment ran on Facebook feed in Greater London on 2026-11-23.",
+                "calculated_metrics": {
+                  "delivery_ids": [
+                    "delivery_544"
+                  ],
+                  "impressions": 54681,
+                  "clicks": 3533,
+                  "interactions": 4112,
+                  "video_starts": 6468,
+                  "spend_usd": 665.35,
+                  "ctr_pct": 6.4611,
+                  "interaction_rate_pct": 7.52,
+                  "cpc_usd": 0.1883,
+                  "funnel_count": 1519,
+                  "funnel_events": {
+                    "gift_claim_started": 1519
+                  },
+                  "funnel_conversion_from_clicks_pct": 42.9946,
+                  "qualifying_outcomes": 175,
+                  "outcomes_per_click_pct": 4.9533,
+                  "outcomes_per_funnel_pct": 11.5207,
+                  "outcomes_per_100_usd": 26.3,
+                  "cpa_usd": 3.8,
+                  "cpa_exact_usd": 3.802,
+                  "primary": {
+                    "name": "cost_per_outcome",
+                    "value": 3.8,
+                    "unit": "USD",
+                    "status": "confirmed"
+                  },
+                  "secondary": {
+                    "name": "rejected_eligible_area_claim_rate",
+                    "numerator": 49,
+                    "denominator": 714,
+                    "value_pct": 6.86,
+                    "unit": "percent",
+                    "status": "confirmed",
+                    "operator": "<=",
+                    "limit_pct": 8.0,
+                    "meets_limit": true,
+                    "limit_numerator_bound": 57
+                  },
+                  "outcome_report_ids": [
+                    "outcome-report_1144"
+                  ],
+                  "secondary_report_ids": [
+                    "secondary-report_634"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "peer_benchmarks": [
+          {
+            "ad": {
+              "ad_id": "ad_20",
+              "campaign_id": "campaign_04",
+              "ad_copy": "🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts",
+              "cta": "Shop Now",
+              "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+              "ad_source": "peer",
+              "brand": "Lindt"
+            },
+            "scope": {
+              "scope_id": "scope_263",
+              "case_id": null,
+              "country": "GB",
+              "region": "Greater London",
+              "audience": "adult seasonal gift shoppers",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_726",
+              "scope_id": "scope_263",
+              "delivery_date": "2026-12-01",
+              "impressions": 46860,
+              "clicks": 776,
+              "interactions": 968,
+              "video_starts": null,
+              "spend_usd": 358.64,
+              "ad_id": "ad_20",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_1054",
+                  "delivery_id": "delivery_726",
+                  "event": "fulfilled_paid_chocolate_gift_order",
+                  "stage": "outcome",
+                  "count": 72,
+                  "reported_on": "2026-12-04",
+                  "settles_on": null,
+                  "measurement_definition": "A paid chocolate gift order fulfilled within the advertised deadline."
+                },
+                {
+                  "report_id": "outcome-report_1053",
+                  "delivery_id": "delivery_726",
+                  "event": "next_step_started",
+                  "stage": "funnel",
+                  "count": 376,
+                  "reported_on": "2026-12-04",
+                  "settles_on": null,
+                  "measurement_definition": "Tracked starts of the next step in the peer exercise."
+                }
+              ],
+              "secondary_reports": [
+                {
+                  "report_id": "secondary-report_588",
+                  "delivery_id": "delivery_726",
+                  "metric": "late_fulfillment_rate",
+                  "numerator": 24,
+                  "denominator": 168,
+                  "window_days": 3,
+                  "reported_on": "2026-12-05",
+                  "settles_on": null
+                }
+              ],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_726"
+                ],
+                "impressions": 46860,
+                "clicks": 776,
+                "interactions": 968,
+                "video_starts": null,
+                "spend_usd": 358.64,
+                "ctr_pct": 1.656,
+                "interaction_rate_pct": 2.0657,
+                "cpc_usd": 0.4622,
+                "funnel_count": 376,
+                "funnel_events": {
+                  "next_step_started": 376
+                },
+                "funnel_conversion_from_clicks_pct": 48.4536,
+                "qualifying_outcomes": 72,
+                "outcomes_per_click_pct": 9.2784,
+                "outcomes_per_funnel_pct": 19.1489,
+                "outcomes_per_100_usd": 20.08,
+                "cpa_usd": 4.98,
+                "cpa_exact_usd": 4.981111,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 4.98,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "rejected_eligible_area_claim_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 8.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_1054"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_20",
+              "campaign_id": "campaign_04",
+              "ad_copy": "🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts",
+              "cta": "Shop Now",
+              "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+              "ad_source": "peer",
+              "brand": "Lindt"
+            },
+            "scope": {
+              "scope_id": "scope_1143",
+              "case_id": null,
+              "country": "GB",
+              "region": "Greater London",
+              "audience": "Christmas gift shoppers checking how to claim a bar",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en-GB",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_2050",
+              "scope_id": "scope_1143",
+              "delivery_date": "2026-12-02",
+              "impressions": 58023,
+              "clicks": 1539,
+              "interactions": 2025,
+              "video_starts": null,
+              "spend_usd": 735.84,
+              "ad_id": "ad_20",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_4308",
+                  "delivery_id": "delivery_2050",
+                  "event": "fulfilled_paid_chocolate_gift_order",
+                  "stage": "outcome",
+                  "count": 72,
+                  "reported_on": "2026-12-05",
+                  "settles_on": null,
+                  "measurement_definition": "Lindt campaign outcome. A paid chocolate gift order fulfilled within the advertised deadline."
+                },
+                {
+                  "report_id": "outcome-report_4307",
+                  "delivery_id": "delivery_2050",
+                  "event": "outbound_click",
+                  "stage": "funnel",
+                  "count": 1539,
+                  "reported_on": "2026-12-03",
+                  "settles_on": null,
+                  "measurement_definition": "Paid outbound clicks. Reporting window 2026-11-26 through 2026-12-02."
+                }
+              ],
+              "secondary_reports": [],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_2050"
+                ],
+                "impressions": 58023,
+                "clicks": 1539,
+                "interactions": 2025,
+                "video_starts": null,
+                "spend_usd": 735.84,
+                "ctr_pct": 2.6524,
+                "interaction_rate_pct": 3.49,
+                "cpc_usd": 0.4781,
+                "funnel_count": 1539,
+                "funnel_events": {
+                  "outbound_click": 1539
+                },
+                "funnel_conversion_from_clicks_pct": 100.0,
+                "qualifying_outcomes": 72,
+                "outcomes_per_click_pct": 4.6784,
+                "outcomes_per_funnel_pct": 4.6784,
+                "outcomes_per_100_usd": 9.78,
+                "cpa_usd": 10.22,
+                "cpa_exact_usd": 10.22,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 10.22,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "rejected_eligible_area_claim_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 8.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_4308"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_20",
+              "campaign_id": "campaign_04",
+              "ad_copy": "🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts",
+              "cta": "Shop Now",
+              "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+              "ad_source": "peer",
+              "brand": "Lindt"
+            },
+            "scope": {
+              "scope_id": "scope_1176",
+              "case_id": null,
+              "country": "GB",
+              "region": "Greater London",
+              "audience": "Christmas gift shoppers checking how to claim a bar",
+              "platform": "Facebook",
+              "channel": "facebook_feed",
+              "device": "mobile",
+              "os": "iOS",
+              "language": "en-GB",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_2096",
+              "scope_id": "scope_1176",
+              "delivery_date": "2026-12-02",
+              "impressions": 59260,
+              "clicks": 1420,
+              "interactions": 1710,
+              "video_starts": null,
+              "spend_usd": 895.7,
+              "ad_id": "ad_20",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_4403",
+                  "delivery_id": "delivery_2096",
+                  "event": "engagement_interaction",
+                  "stage": "funnel",
+                  "count": 1710,
+                  "reported_on": "2026-12-03",
+                  "settles_on": null,
+                  "measurement_definition": "All counted interactions, including clicks and reactions. Reporting window 2026-11-19 through 2026-12-02."
+                },
+                {
+                  "report_id": "outcome-report_4404",
+                  "delivery_id": "delivery_2096",
+                  "event": "fulfilled_paid_chocolate_gift_order",
+                  "stage": "outcome",
+                  "count": 80,
+                  "reported_on": "2026-12-05",
+                  "settles_on": null,
+                  "measurement_definition": "Lindt campaign outcome. A paid chocolate gift order fulfilled within the advertised deadline."
+                }
+              ],
+              "secondary_reports": [],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_2096"
+                ],
+                "impressions": 59260,
+                "clicks": 1420,
+                "interactions": 1710,
+                "video_starts": null,
+                "spend_usd": 895.7,
+                "ctr_pct": 2.3962,
+                "interaction_rate_pct": 2.8856,
+                "cpc_usd": 0.6308,
+                "funnel_count": 1710,
+                "funnel_events": {
+                  "engagement_interaction": 1710
+                },
+                "funnel_conversion_from_clicks_pct": 120.4225,
+                "qualifying_outcomes": 80,
+                "outcomes_per_click_pct": 5.6338,
+                "outcomes_per_funnel_pct": 4.6784,
+                "outcomes_per_100_usd": 8.93,
+                "cpa_usd": 11.2,
+                "cpa_exact_usd": 11.19625,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 11.2,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "rejected_eligible_area_claim_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 8.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_4404"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          },
+          {
+            "ad": {
+              "ad_id": "ad_20",
+              "campaign_id": "campaign_04",
+              "ad_copy": "🎁🍫 Find something they'll love this Christmas. Wrapped, ready and delivered straight to their door. Gifts they'll actually love Beautifully wrapped gifts",
+              "cta": "Shop Now",
+              "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+              "ad_source": "peer",
+              "brand": "Lindt"
+            },
+            "scope": {
+              "scope_id": "scope_264",
+              "case_id": null,
+              "country": "GB",
+              "region": "West Midlands",
+              "audience": "adult seasonal gift shoppers",
+              "platform": "Instagram",
+              "channel": "instagram_feed",
+              "device": "mobile",
+              "os": "Android",
+              "language": "en",
+              "age_band": "18+",
+              "eligible": null,
+              "max_spend_usd": null
+            },
+            "delivery": {
+              "delivery_id": "delivery_727",
+              "scope_id": "scope_264",
+              "delivery_date": "2026-12-03",
+              "impressions": 39846,
+              "clicks": 1071,
+              "interactions": 1359,
+              "video_starts": null,
+              "spend_usd": 516.15,
+              "ad_id": "ad_20",
+              "outcomes": [
+                {
+                  "report_id": "outcome-report_1056",
+                  "delivery_id": "delivery_727",
+                  "event": "fulfilled_paid_chocolate_gift_order",
+                  "stage": "outcome",
+                  "count": 153,
+                  "reported_on": "2026-12-06",
+                  "settles_on": null,
+                  "measurement_definition": "A paid chocolate gift order fulfilled within the advertised deadline."
+                },
+                {
+                  "report_id": "outcome-report_1055",
+                  "delivery_id": "delivery_727",
+                  "event": "next_step_started",
+                  "stage": "funnel",
+                  "count": 441,
+                  "reported_on": "2026-12-06",
+                  "settles_on": null,
+                  "measurement_definition": "Tracked starts of the next step in the peer exercise."
+                }
+              ],
+              "secondary_reports": [
+                {
+                  "report_id": "secondary-report_589",
+                  "delivery_id": "delivery_727",
+                  "metric": "late_fulfillment_rate",
+                  "numerator": 9,
+                  "denominator": 189,
+                  "window_days": 3,
+                  "reported_on": "2026-12-07",
+                  "settles_on": null
+                }
+              ],
+              "video_segments": [],
+              "calculated_metrics": {
+                "delivery_ids": [
+                  "delivery_727"
+                ],
+                "impressions": 39846,
+                "clicks": 1071,
+                "interactions": 1359,
+                "video_starts": null,
+                "spend_usd": 516.15,
+                "ctr_pct": 2.6878,
+                "interaction_rate_pct": 3.4106,
+                "cpc_usd": 0.4819,
+                "funnel_count": 441,
+                "funnel_events": {
+                  "next_step_started": 441
+                },
+                "funnel_conversion_from_clicks_pct": 41.1765,
+                "qualifying_outcomes": 153,
+                "outcomes_per_click_pct": 14.2857,
+                "outcomes_per_funnel_pct": 34.6939,
+                "outcomes_per_100_usd": 29.64,
+                "cpa_usd": 3.37,
+                "cpa_exact_usd": 3.373529,
+                "primary": {
+                  "name": "cost_per_outcome",
+                  "value": 3.37,
+                  "unit": "USD",
+                  "status": "confirmed"
+                },
+                "secondary": {
+                  "name": "rejected_eligible_area_claim_rate",
+                  "numerator": null,
+                  "denominator": null,
+                  "value_pct": null,
+                  "unit": "percent",
+                  "status": "unavailable",
+                  "operator": "<=",
+                  "limit_pct": 8.0,
+                  "meets_limit": null,
+                  "limit_numerator_bound": null
+                },
+                "outcome_report_ids": [
+                  "outcome-report_1056"
+                ],
+                "secondary_report_ids": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_04"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_04",
+        "file_path": "dataset/campaign_briefs/cadbury.md",
+        "content": "# Cadbury · Secret Santa Postal Service\n\n- **Campaign ID** `campaign_04`\n\n## What the campaign is about\n\nHelp eligible UK adults in Greater London and the West Midlands send a free Cadbury chocolate bar as an anonymous Christmas gift. Participants scan a QR code at a participating poster and complete a claim while bars are available. The promotion closes at 23:59 UK time on 20 December 2026.\n\n## Success criteria\n\n- **Primary metric** Cost per confirmed free-gift claim. Divide paid ad spend by confirmed free-gift claims in the same assigned poster areas and reporting dates. When a group has zero confirmed claims, report its spend and zero claims and leave the ratio blank.\n- **Qualifying outcome** One eligible participant completes the free-gift flow and receives confirmation that their gift will be sent. Count each confirmed claim once.\n\n## Budget\n\n- **Total budget** USD 640.\n- **Testing allowance** Up to USD 320 of the total.\n- **Decision deadline** Within 48 hours of the reporting cutoff and before the promotion closes on 20 December 2026.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 13375.0,
+      "result": {
+        "media_path": "media/cadbury/secret-santa-jeff-6s-1654608049659933.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "e47e8774b9d1cbdabbbac1aae158265b39e4bcfcf1b9834c13ca4d5617160b8f",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "video",
+          "summary": "A Cadbury Secret Santa Postal Service ad featuring a postal worker who opens a window, holds up a sign inviting viewers to send a free gift secretly, and then closes the window. The ad includes promotional details and terms at the bottom of the screen.",
+          "on_screen_text": [
+            "Cadbury Secret Santa Postal Service",
+            "Send a free gift secretly",
+            "Cadbury Secret Santa",
+            "UK 18+. Ends 20/12/2026. Daily redemption cap applies. Scan QR code. Max 1 per IP mobile number. Visit www.cadbury.co.uk/terms and conditions for full T&Cs + privacy notice."
+          ],
+          "visual_elements": [
+            "Postal worker",
+            "Cadbury Secret Santa Postal Service window",
+            "Purple sign with white text",
+            "Fairy lights",
+            "Office background with shelving and a Christmas tree"
+          ],
+          "audio_or_speech": "Send a free gift secretly to someone special.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:01",
+              "visual_action": "A postal worker opens a purple window roller blind in a festive postal booth.",
+              "audio_or_text": "Cadbury Secret Santa Postal Service"
+            },
+            {
+              "timestamp_range": "00:01-00:04",
+              "visual_action": "The postal worker stands in the window holding a purple sign that reads 'Send a free gift secretly'.",
+              "audio_or_text": "Send a free gift secretly to someone special."
+            },
+            {
+              "timestamp_range": "00:04-00:05",
+              "visual_action": "The postal worker closes the window roller blind which now displays the Cadbury Secret Santa logo.",
+              "audio_or_text": "Cadbury Secret Santa"
+            }
+          ],
+          "notable_creative_details": [
+            "Strong holiday branding with Cadbury purple color scheme and fairy lights",
+            "Clear value proposition offering a free secret gift",
+            "Includes regulatory T&C text and validity information at the bottom"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 14234.0,
+      "result": {
+        "media_path": "media/cadbury/secret-santa-shushing-santa-10s-4489686971290814.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "0f208dc3891e03ea92f3716ff3e1435044383fc7f8a93c04929cf004a8ba8824",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "video",
+          "summary": "This is a promotional video for Cadbury's Secret Santa campaign, featuring an animated Santa Claus peeking from the side and shushing the viewer. The background is a purple snowy night with text encouraging viewers to send a free secret gift.",
+          "on_screen_text": [
+            "Send a free gift secretly to someone special.",
+            "Cadbury Secret Santa",
+            "Search Cadbury Secret Santa",
+            "UK, 18+. Ends 20/12/2020. Daily redemption cap applies. Scan QR code. Max 1 bar p mobile number. Visit www.cadbury.co.uk/terms-and-conditions for full T&Cs + privacy notice."
+          ],
+          "visual_elements": [
+            "Animated Santa Claus",
+            "Purple background with stitch border",
+            "Falling snowflakes",
+            "Cadbury Secret Santa logo"
+          ],
+          "audio_or_speech": "Upbeat festive background music with a bell chime.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:01",
+              "visual_action": "Purple snowy background with Cadbury Secret Santa logo and text reading Send a free gift secretly to someone special.",
+              "audio_or_text": "Upbeat festive music begins."
+            },
+            {
+              "timestamp_range": "00:01-00:04",
+              "visual_action": "Animated Santa Claus peeks in from the right edge of the frame.",
+              "audio_or_text": "Music continues playing."
+            },
+            {
+              "timestamp_range": "00:04-00:09",
+              "visual_action": "Santa slides completely into view in the center, putting his finger to his mouth in a shushing gesture.",
+              "audio_or_text": "Music ends with a gentle chime."
+            }
+          ],
+          "notable_creative_details": [
+            "Uses holiday branding and seasonal colors (purple and white)",
+            "Engages viewers with an interactive character gesture (shushing Santa)",
+            "Includes clear terms and conditions and promotional instructions"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_2",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg"
+      },
+      "is_error": false,
+      "duration_ms": 2688.0,
+      "result": {
+        "media_path": "media/lindt/christmas-gifts-delivered-1155160400293009.jpg",
+        "mime_type": "image/jpeg",
+        "sha256": "a7f489037b04d0d37a31522f3389085f535b1490e7f547ff6242e343a4e43279",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "image",
+          "summary": "This festive Christmas-themed Lindt advertisement features a decorated Christmas tree surrounded by wrapped presents in front of a rich red background. Prominent golden text overlays announce chocolate gifts delivered to your door.",
+          "on_screen_text": [
+            "Lindt",
+            "Chocolate Gifts Delivered to your Door"
+          ],
+          "visual_elements": [
+            "Decorated Christmas tree",
+            "Golden star tree topper",
+            "Wrapped Christmas gifts and gift boxes in red, green, and gold with red ribbons",
+            "Red draped curtains",
+            "Red wall background",
+            "Golden Lindt logo and branding"
+          ],
+          "audio_or_speech": "",
+          "timeline_segments": [],
+          "notable_creative_details": [
+            "Monochromatic red background creates a warm, luxurious holiday mood.",
+            "Prominent use of the Lindt brand logo and signature gold and red color palette.",
+            "Service-oriented messaging ('Delivered to your Door') appeals to convenience-seeking holiday shoppers."
+          ]
+        },
+        "cache_hit": false
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_41\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"allocation_usd\": 135.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"spend_usd\": 665.35,\n      \"qualifying_outcomes\": 175,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 3.8,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"rejected_eligible_area_claim_rate\",\n        \"value\": 6.86,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 49,\n        \"denominator\": 714\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_21\",\n      \"scope\": {\n        \"scope_id\": \"scope_140\"\n      },\n      \"spend_usd\": 665.35,\n      \"qualifying_outcomes\": 77,\n      \"primary\": {\n        \"name\": \"cost_per_outcome\",\n        \"value\": 8.64,\n        \"unit\": \"USD\",\n        \"status\": \"confirmed\"\n      },\n      \"secondary\": {\n        \"name\": \"rejected_eligible_area_claim_rate\",\n        \"value\": 7.27,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 56,\n        \"denominator\": 770\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [\n    {\n      \"ad_variant_id\": \"ad_147\",\n      \"element\": \"ad copy\",\n      \"proposed_change\": \"Maintain the successful opening line to drive higher confirmed gift claims.\",\n      \"reference\": \"Find a participating Secret Santa poster to start your gift claim.\",\n      \"reason\": \"Successfully improved cost per confirmed claim to USD 3.80 compared to USD 8.64 for the control ad while meeting the secondary rejection rate limit.\",\n      \"source_id\": \"ad_147\"\n    }\n  ],\n  \"comparisons_json\": [\n    {\n      \"status\": \"analyzed\",\n      \"comparison_id\": \"ab-test_41\",\n      \"arms\": [\n        \"arm_01\",\n        \"arm_02\"\n      ],\n      \"varied\": [\n        \"ad copy opening line\"\n      ],\n      \"held_fixed\": [\n        \"audience eligibility\",\n        \"platform and placement\",\n        \"delivery dates\",\n        \"media asset\",\n        \"offer\",\n        \"original body copy\",\n        \"CTA label\",\n        \"total arm spend\"\n      ],\n      \"finding\": \"Arm B (ad_147) achieved a significantly lower cost per confirmed free-gift claim (USD 3.80 vs USD 8.64) and higher conversion efficiency than Control Arm A (ad_21) while fully meeting the secondary rejected claim rate limit (6.86% <= 8%).\",\n      \"decision_rule\": null,\n      \"estimated_cost_usd\": null,\n      \"available_for_test_usd\": null,\n      \"fits_budget\": null,\n      \"fits_deadline\": null\n    }\n  ],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_41\",\n      \"detail\": \"Marketing request specifications, budget of USD 135, and secondary limit.\"\n    },\n    {\n      \"source_id\": \"scope_140\",\n      \"detail\": \"Eligible scope in Greater London with max spend USD 135.\"\n    },\n    {\n      \"source_id\": \"scope_141\",\n      \"detail\": \"Ineligible scope in West Midlands (eligible = 0).\"\n    },\n    {\n      \"source_id\": \"outcome-report_1144\",\n      \"detail\": \"Confirmed free-gift claims outcome count for ad_147 (175 claims).\"\n    },\n    {\n      \"source_id\": \"secondary-report_634\",\n      \"detail\": \"Rejected eligible area claim rate secondary metric report for ad_147 (6.86%).\"\n    },\n    {\n      \"source_id\": \"outcome-report_1142\",\n      \"detail\": \"Confirmed free-gift claims outcome count for ad_21 (77 claims).\"\n    },\n    {\n      \"source_id\": \"secondary-report_633\",\n      \"detail\": \"Rejected eligible area claim rate secondary metric report for ad_21 (7.27%).\"\n    },\n    {\n      \"source_id\": \"ab-test_41\",\n      \"detail\": \"A/B test results comparing the control ad and treatment ad in Greater London.\"\n    }\n  ],\n  \"rationale\": \"We allocated the remaining USD 135 campaign budget entirely to ad_147 within scope_140 (Greater London). Scope_141 (West Midlands) was excluded as it is ineligible (eligible = 0). Within scope_140, ad_147 demonstrated superior performance with a cost per outcome of USD 3.80 compared to control ad_21's USD 8.64, while maintaining a rejected eligible area claim rate of 6.86%, which successfully meets the secondary metric limit of <= 8%. The single creative edit (adding the opening line 'Find a participating Secret Santa poster to start your gift claim.') is credited with this performance improvement and should be repeated in eligible placements.\"\n}",
+  "validated_plan": {
+    "case_id": "case_41",
+    "allocations_json": [
+      {
+        "ad_variant_id": "ad_147",
+        "scope": {
+          "scope_id": "scope_140"
+        },
+        "allocation_usd": 135.0
+      }
+    ],
+    "unallocated_budget_usd": 0.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_147",
+        "scope": {
+          "scope_id": "scope_140"
+        },
+        "spend_usd": 665.35,
+        "qualifying_outcomes": 175,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 3.8,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "rejected_eligible_area_claim_rate",
+          "value": 6.86,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 8.0,
+          "meets_limit": true,
+          "numerator": 49,
+          "denominator": 714
+        }
+      },
+      {
+        "ad_variant_id": "ad_21",
+        "scope": {
+          "scope_id": "scope_140"
+        },
+        "spend_usd": 665.35,
+        "qualifying_outcomes": 77,
+        "primary": {
+          "name": "cost_per_outcome",
+          "value": 8.64,
+          "unit": "USD",
+          "status": "confirmed"
+        },
+        "secondary": {
+          "name": "rejected_eligible_area_claim_rate",
+          "value": 7.27,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 8.0,
+          "meets_limit": true,
+          "numerator": 56,
+          "denominator": 770
+        }
+      }
+    ],
+    "creative_recommendations_json": [
+      {
+        "ad_variant_id": "ad_147",
+        "element": "ad copy",
+        "proposed_change": "Maintain the successful opening line to drive higher confirmed gift claims.",
+        "reference": "Find a participating Secret Santa poster to start your gift claim.",
+        "reason": "Successfully improved cost per confirmed claim to USD 3.80 compared to USD 8.64 for the control ad while meeting the secondary rejection rate limit.",
+        "source_id": "ad_147"
+      }
+    ],
+    "comparisons_json": [
+      {
+        "status": "analyzed",
+        "comparison_id": "ab-test_41",
+        "arms": [
+          "arm_01",
+          "arm_02"
+        ],
+        "varied": [
+          "ad copy opening line"
+        ],
+        "held_fixed": [
+          "audience eligibility",
+          "platform and placement",
+          "delivery dates",
+          "media asset",
+          "offer",
+          "original body copy",
+          "CTA label",
+          "total arm spend"
+        ],
+        "finding": "Arm B (ad_147) achieved a significantly lower cost per confirmed free-gift claim (USD 3.80 vs USD 8.64) and higher conversion efficiency than Control Arm A (ad_21) while fully meeting the secondary rejected claim rate limit (6.86% <= 8%).",
+        "decision_rule": null,
+        "estimated_cost_usd": null,
+        "available_for_test_usd": null,
+        "fits_budget": null,
+        "fits_deadline": null
+      }
+    ],
+    "evidence_refs_json": [
+      {
+        "source_id": "case_41",
+        "detail": "Marketing request specifications, budget of USD 135, and secondary limit."
+      },
+      {
+        "source_id": "scope_140",
+        "detail": "Eligible scope in Greater London with max spend USD 135."
+      },
+      {
+        "source_id": "scope_141",
+        "detail": "Ineligible scope in West Midlands (eligible = 0)."
+      },
+      {
+        "source_id": "outcome-report_1144",
+        "detail": "Confirmed free-gift claims outcome count for ad_147 (175 claims)."
+      },
+      {
+        "source_id": "secondary-report_634",
+        "detail": "Rejected eligible area claim rate secondary metric report for ad_147 (6.86%)."
+      },
+      {
+        "source_id": "outcome-report_1142",
+        "detail": "Confirmed free-gift claims outcome count for ad_21 (77 claims)."
+      },
+      {
+        "source_id": "secondary-report_633",
+        "detail": "Rejected eligible area claim rate secondary metric report for ad_21 (7.27%)."
+      },
+      {
+        "source_id": "ab-test_41",
+        "detail": "A/B test results comparing the control ad and treatment ad in Greater London."
+      }
+    ],
+    "rationale": "We allocated the remaining USD 135 campaign budget entirely to ad_147 within scope_140 (Greater London). Scope_141 (West Midlands) was excluded as it is ineligible (eligible = 0). Within scope_140, ad_147 demonstrated superior performance with a cost per outcome of USD 3.80 compared to control ad_21's USD 8.64, while maintaining a rejected eligible area claim rate of 6.86%, which successfully meets the secondary metric limit of <= 8%. The single creative edit (adding the opening line 'Find a participating Secret Santa poster to start your gift claim.') is credited with this performance improvement and should be repeated in eligible placements."
+  },
+  "csv_row": {
+    "case_id": "case_41",
+    "allocations_json": "[{\"ad_variant_id\":\"ad_147\",\"scope\":{\"scope_id\":\"scope_140\"},\"allocation_usd\":135}]",
+    "unallocated_budget_usd": 0,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_147\",\"scope\":{\"scope_id\":\"scope_140\"},\"spend_usd\":665.35,\"qualifying_outcomes\":175,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":3.8,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"rejected_eligible_area_claim_rate\",\"value\":6.86,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":8,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_21\",\"scope\":{\"scope_id\":\"scope_140\"},\"spend_usd\":665.35,\"qualifying_outcomes\":77,\"primary\":{\"name\":\"cost_per_outcome\",\"value\":8.64,\"unit\":\"USD\",\"status\":\"confirmed\"},\"secondary\":{\"name\":\"rejected_eligible_area_claim_rate\",\"value\":7.27,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":8,\"meets_limit\":true}}]",
+    "creative_recommendations_json": "[{\"ad_variant_id\":\"ad_147\",\"element\":\"ad copy\",\"proposed_change\":\"Maintain the successful opening line to drive higher confirmed gift claims.\",\"reference\":\"Find a participating Secret Santa poster to start your gift claim.\",\"reason\":\"Successfully improved cost per confirmed claim to USD 3.80 compared to USD 8.64 for the control ad while meeting the secondary rejection rate limit.\",\"source_id\":\"ad_147\"}]",
+    "comparisons_json": "[{\"status\":\"analyzed\",\"comparison_id\":\"ab-test_41\",\"arms\":[\"arm_01\",\"arm_02\"],\"varied\":[\"ad copy opening line\"],\"held_fixed\":[\"audience eligibility\",\"platform and placement\",\"delivery dates\",\"media asset\",\"offer\",\"original body copy\",\"CTA label\",\"total arm spend\"],\"finding\":\"Arm B (ad_147) achieved a significantly lower cost per confirmed free-gift claim (USD 3.80 vs USD 8.64) and higher conversion efficiency than Control Arm A (ad_21) while fully meeting the secondary rejected claim rate limit (6.86% <= 8%).\"}]",
+    "evidence_refs_json": "[{\"source_id\":\"case_41\",\"detail\":\"Marketing request specifications, budget of USD 135, and secondary limit.\"},{\"source_id\":\"scope_140\",\"detail\":\"Eligible scope in Greater London with max spend USD 135.\"},{\"source_id\":\"scope_141\",\"detail\":\"Ineligible scope in West Midlands (eligible = 0).\"},{\"source_id\":\"outcome-report_1144\",\"detail\":\"Confirmed free-gift claims outcome count for ad_147 (175 claims).\"},{\"source_id\":\"secondary-report_634\",\"detail\":\"Rejected eligible area claim rate secondary metric report for ad_147 (6.86%).\"},{\"source_id\":\"outcome-report_1142\",\"detail\":\"Confirmed free-gift claims outcome count for ad_21 (77 claims).\"},{\"source_id\":\"secondary-report_633\",\"detail\":\"Rejected eligible area claim rate secondary metric report for ad_21 (7.27%).\"},{\"source_id\":\"ab-test_41\",\"detail\":\"A/B test results comparing the control ad and treatment ad in Greater London.\"}]",
+    "rationale": "We allocated the remaining USD 135 campaign budget entirely to ad_147 within scope_140 (Greater London). Scope_141 (West Midlands) was excluded as it is ineligible (eligible = 0). Within scope_140, ad_147 demonstrated superior performance with a cost per outcome of USD 3.80 compared to control ad_21's USD 8.64, while maintaining a rejected eligible area claim rate of 6.86%, which successfully meets the secondary metric limit of <= 8%. The single creative edit (adding the opening line 'Find a participating Secret Santa poster to start your gift claim.') is credited with this performance improvement and should be repeated in eligible placements."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 13139,
+    "output_tokens": 1483,
+    "total_tokens": 16619,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 13139,
+        "output_tokens": 1483,
+        "total_tokens": 16619
+      }
+    }
+  }
+}

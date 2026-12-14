@@ -1,0 +1,789 @@
+{
+  "case_id": "case_44",
+  "campaign_id": "campaign_11",
+  "requested_model": "gemini-3.5-flash-lite",
+  "final_model": "gemini-3.5-flash-lite",
+  "timestamp_utc": "2026-12-13T12:17:23.195248+00:00",
+  "request_row": {
+    "case_id": "case_44",
+    "campaign_id": "campaign_11",
+    "question": "We can run one more $125 block for Barnes & Noble. This request is to maximize the contribution from retained eligible units while preserving our service limit. Which product should lead? Calculate value using the signed contribution per qualifying unit for each product. The signed contribution terms published and effective on 2026-12-15 are $22 per qualifying unit for ad_50 and $25 for ad_51. These amounts already reflect returns and offer credits. Count paid, fulfilled orders for eligible playsets that customers keep through the return window.",
+    "as_of": "2026-12-16",
+    "decision_deadline": "2026-12-19",
+    "budget_usd": "125",
+    "objective": "net_value",
+    "success_event": "retained_eligible_playset_order",
+    "outcome_value_usd": "",
+    "incentive_cost_usd": "",
+    "secondary_metric": "late_gift_delivery_rate",
+    "secondary_operator": "<=",
+    "secondary_limit_pct": "8"
+  },
+  "system_instruction": "You are a senior performance marketing analyst at an agency deciding how to allocate each client's remaining campaign budget.\n\nWorkflow:\n1. Review the retrieved `case_data`, `campaign_brief`, and any `media_inspections` (calling tools if additional data is needed).\n2. Base allocations ONLY on evidence available by `as_of` in eligible scopes (`eligible_scope == true`), respecting every `scope_max_spend_usd`, `ad_limits`, `effective_max_spend_usd`, `budget_usd`, and the client's `secondary_metric` limit (`meets_limit == true`).\n3. Never allocate budget to an ineligible scope, an ad failing the secondary limit, or a pending variant whose secondary limit is still `null` when a compliant confirmed option exists (or leave unsupported spend in `unallocated_budget_usd`).\n4. Ensure `sum(allocation_usd) + unallocated_budget_usd == budget_usd`.\n5. Follow `dataset/output_json.md` strictly:\n   - Every `_json` field is a JSON array (`[]` if none).\n   - Use `null` for pending/unavailable metric `value` or `meets_limit`; never substitute `0` for a pending count. Use `0` only for a confirmed zero.\n   - In `decision_metrics_json`, report `primary` and `secondary` for each relevant ad and scope; do not put `numerator` or `denominator` inside `secondary`.\n   - In `comparisons_json`: completed tests use `status=\"analyzed\"`, the recorded `comparison_id`, recorded `arm_id`s (e.g. `arm_01`, `arm_02`), `finding` (with primary/secondary results and counts), and `decision_rule=null`; future tests use `status=\"proposed\"`, `comparison_id=null`, short arm names, `finding=null`, and `decision_rule` (remember multi-day metrics settle after their `window_days`, not within a short `decision_deadline`). Set `estimated_cost_usd`, `available_for_test_usd`, and `fits_budget` ONLY when the request specifies test prices (otherwise `null`); set `fits_deadline` ONLY when the request specifies a deadline for the test result (otherwise `null`).\n   - In `creative_recommendations_json`: use `ad_variant_id=null` only for a brand-new creative with no base ad. Put ONLY the exact short reference in `reference` (e.g. `00:03–00:04`, exact copy phrase, or concise visual detail) and cite the supporting `source_id` (e.g. `video-segment_02` or `ad_XX`).\n   - In `evidence_refs_json`: cite the specific `outcome-report_*` and `secondary-report_*` IDs behind each metric alongside `case_*`, `scope_*`, `ad-limit_*`, `ab-test_*`, `video-segment_*`, and key `delivery_*` IDs.\n   - In `rationale`: concisely explain the allocation, why non-compliant/pending/ineligible options were excluded (including settlement dates when relevant), and any proposed creative edit or A/B test.",
+  "initial_prompt": "Produce ONLY the final JSON campaign allocation plan for this marketing request row.\n\nRequest Row:\n{\n  \"case_id\": \"case_44\",\n  \"campaign_id\": \"campaign_11\",\n  \"question\": \"We can run one more $125 block for Barnes & Noble. This request is to maximize the contribution from retained eligible units while preserving our service limit. Which product should lead? Calculate value using the signed contribution per qualifying unit for each product. The signed contribution terms published and effective on 2026-12-15 are $22 per qualifying unit for ad_50 and $25 for ad_51. These amounts already reflect returns and offer credits. Count paid, fulfilled orders for eligible playsets that customers keep through the return window.\",\n  \"as_of\": \"2026-12-16\",\n  \"decision_deadline\": \"2026-12-19\",\n  \"budget_usd\": \"125\",\n  \"objective\": \"net_value\",\n  \"success_event\": \"retained_eligible_playset_order\",\n  \"outcome_value_usd\": \"\",\n  \"incentive_cost_usd\": \"\",\n  \"secondary_metric\": \"late_gift_delivery_rate\",\n  \"secondary_operator\": \"<=\",\n  \"secondary_limit_pct\": \"8\"\n}\n\nCampaign Brief (from get_campaign_brief):\n# Barnes & Noble · Sell Calico Critters playsets through Barnes & Noble\n\n- **Campaign ID** `campaign_11`\n\n## What the campaign is about\n\nSell Calico Critters Cozy Cottage and Country Home playsets through Barnes & Noble during the gift-shopping window. The campaign targets adult gift shoppers in eligible delivery areas in the US Northeast and Midwest.\n\n## Success criteria\n\n- **Primary metric** Net contribution from fulfilled playset orders after returns and ad spend.\n- **Qualifying outcome** One paid, fulfilled Barnes & Noble order containing an eligible playset after the exercise return window.\n\n## Budget\n\n- **Total budget** USD 440.\n- **Testing allowance** Up to USD 220 of the total.\n- **Decision deadline** Within three days of the reporting cutoff and before the last eligible gift-delivery date.\n\n\nCase Data (from get_case_data):\n{\"request\": {\"source_file\": \"marketing_requests.csv\", \"case_id\": \"case_44\", \"campaign_id\": \"campaign_11\", \"question\": \"We can run one more $125 block for Barnes & Noble. This request is to maximize the contribution from retained eligible units while preserving our service limit. Which product should lead? Calculate value using the signed contribution per qualifying unit for each product. The signed contribution terms published and effective on 2026-12-15 are $22 per qualifying unit for ad_50 and $25 for ad_51. These amounts already reflect returns and offer credits. Count paid, fulfilled orders for eligible playsets that customers keep through the return window.\", \"as_of\": \"2026-12-16\", \"decision_deadline\": \"2026-12-19\", \"budget_usd\": 125.0, \"objective\": \"net_value\", \"success_event\": \"retained_eligible_playset_order\", \"outcome_value_usd\": null, \"incentive_cost_usd\": null, \"secondary_metric\": \"late_gift_delivery_rate\", \"secondary_operator\": \"<=\", \"secondary_limit_pct\": 8.0}, \"scopes\": [{\"scope_id\": \"scope_1380\", \"case_id\": \"case_44\", \"country\": \"US\", \"region\": \"Northeast\", \"audience\": \"Gift shoppers browsing the Calico Critters playsets\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"device\": \"mobile\", \"os\": \"iOS\", \"language\": \"en-US\", \"age_band\": \"18+\", \"eligible\": 1, \"max_spend_usd\": 125.0}], \"ads\": [{\"ad_id\": \"ad_159\", \"campaign_id\": \"campaign_11\", \"ad_copy\": \"Check when the Cozy Cottage playset can arrive before ordering.\\nShopping for a Calico Critters fan? Take a closer look at the Cozy Cottage playset and check delivery before you order.\", \"cta\": \"Shop now\", \"media_path\": \"media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\"}, {\"ad_id\": \"ad_50\", \"campaign_id\": \"campaign_11\", \"ad_copy\": \"Shopping for a Calico Critters fan? Take a closer look at the Cozy Cottage playset and check delivery before you order.\", \"cta\": \"Shop now\", \"media_path\": \"media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\"}, {\"ad_id\": \"ad_51\", \"campaign_id\": \"campaign_11\", \"ad_copy\": \"Set the scene for a new story with the Calico Critters Country Home playset. See what comes in the set at Barnes & Noble.\", \"cta\": \"Shop Now\", \"media_path\": \"media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\"}, {\"ad_id\": \"ad_52\", \"campaign_id\": \"campaign_11\", \"ad_copy\": \"Discover the Calico Critters Red Roof Cozy Cottage—your new home-sweet-home in Calico Village! 🏡✨\", \"cta\": \"Shop now\", \"media_path\": \"media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\"}, {\"ad_id\": \"ad_53\", \"campaign_id\": \"campaign_11\", \"ad_copy\": \"Welcome to imaginative learning! 🏠 The Red Roof Country Home playset inspires creative storytelling, nurturing social skills & emotional intelligence.\", \"cta\": \"Shop Now\", \"media_path\": \"media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4\", \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\"}], \"ad_limits\": [], \"deliveries\": [{\"delivery_id\": \"delivery_2374\", \"scope_id\": \"scope_1380\", \"delivery_date\": \"2026-12-02\", \"impressions\": 61271, \"clicks\": 1947, \"interactions\": 2719, \"video_starts\": 11610, \"spend_usd\": 775.1, \"ad_id\": \"ad_50\", \"outcomes\": [{\"report_id\": \"outcome-report_4983\", \"delivery_id\": \"delivery_2374\", \"event\": \"playset_order_placed\", \"stage\": \"funnel\", \"count\": 420, \"reported_on\": \"2026-12-03\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_4984\", \"delivery_id\": \"delivery_2374\", \"event\": \"retained_eligible_playset_order\", \"stage\": \"outcome\", \"count\": 200, \"reported_on\": \"2026-12-09\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_2385\", \"delivery_id\": \"delivery_2374\", \"metric\": \"late_gift_delivery_rate\", \"numerator\": 18, \"denominator\": 420, \"window_days\": 3, \"reported_on\": \"2026-12-05\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2374\"], \"impressions\": 61271, \"clicks\": 1947, \"interactions\": 2719, \"video_starts\": 11610, \"spend_usd\": 775.1, \"ctr_pct\": 3.1777, \"interaction_rate_pct\": 4.4377, \"cpc_usd\": 0.3981, \"funnel_count\": 420, \"funnel_events\": {\"playset_order_placed\": 420}, \"funnel_conversion_from_clicks_pct\": 21.5716, \"qualifying_outcomes\": 200, \"outcomes_per_click_pct\": 10.2722, \"outcomes_per_funnel_pct\": 47.619, \"outcomes_per_100_usd\": 25.8, \"cpa_usd\": 3.88, \"cpa_exact_usd\": 3.8755, \"primary\": {\"name\": \"net_value\", \"value\": null, \"unit\": \"USD\", \"status\": \"unavailable\"}, \"secondary\": {\"name\": \"late_gift_delivery_rate\", \"numerator\": 18, \"denominator\": 420, \"value_pct\": 4.29, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 33}, \"outcome_report_ids\": [\"outcome-report_4984\"], \"secondary_report_ids\": [\"secondary-report_2385\"]}}, {\"delivery_id\": \"delivery_2375\", \"scope_id\": \"scope_1380\", \"delivery_date\": \"2026-12-02\", \"impressions\": 58277, \"clicks\": 1984, \"interactions\": 2591, \"video_starts\": 24840, \"spend_usd\": 775.1, \"ad_id\": \"ad_51\", \"outcomes\": [{\"report_id\": \"outcome-report_4985\", \"delivery_id\": \"delivery_2375\", \"event\": \"playset_order_placed\", \"stage\": \"funnel\", \"count\": 496, \"reported_on\": \"2026-12-05\", \"settles_on\": null, \"measurement_definition\": null}, {\"report_id\": \"outcome-report_4986\", \"delivery_id\": \"delivery_2375\", \"event\": \"retained_eligible_playset_order\", \"stage\": \"outcome\", \"count\": 160, \"reported_on\": \"2026-12-09\", \"settles_on\": null, \"measurement_definition\": null}], \"secondary_reports\": [{\"report_id\": \"secondary-report_2386\", \"delivery_id\": \"delivery_2375\", \"metric\": \"late_gift_delivery_rate\", \"numerator\": 24, \"denominator\": 496, \"window_days\": 3, \"reported_on\": \"2026-12-09\", \"settles_on\": null}], \"video_segments\": [], \"calculated_metrics\": {\"delivery_ids\": [\"delivery_2375\"], \"impressions\": 58277, \"clicks\": 1984, \"interactions\": 2591, \"video_starts\": 24840, \"spend_usd\": 775.1, \"ctr_pct\": 3.4044, \"interaction_rate_pct\": 4.446, \"cpc_usd\": 0.3907, \"funnel_count\": 496, \"funnel_events\": {\"playset_order_placed\": 496}, \"funnel_conversion_from_clicks_pct\": 25.0, \"qualifying_outcomes\": 160, \"outcomes_per_click_pct\": 8.0645, \"outcomes_per_funnel_pct\": 32.2581, \"outcomes_per_100_usd\": 20.64, \"cpa_usd\": 4.84, \"cpa_exact_usd\": 4.844375, \"primary\": {\"name\": \"net_value\", \"value\": null, \"unit\": \"USD\", \"status\": \"unavailable\"}, \"secondary\": {\"name\": \"late_gift_delivery_rate\", \"numerator\": 24, \"denominator\": 496, \"value_pct\": 4.84, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 39}, \"outcome_report_ids\": [\"outcome-report_4986\"], \"secondary_report_ids\": [\"secondary-report_2386\"]}}], \"ad_scope_summary\": [{\"scope_id\": \"scope_1380\", \"ad_variant_id\": \"ad_50\", \"eligible_scope\": true, \"region\": \"Northeast\", \"audience\": \"Gift shoppers browsing the Calico Critters playsets\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"scope_max_spend_usd\": 125.0, \"ad_limits\": [], \"effective_max_spend_usd\": 125.0, \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\", \"media_path\": \"media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_2374\"], \"impressions\": 61271, \"clicks\": 1947, \"interactions\": 2719, \"video_starts\": 11610, \"spend_usd\": 775.1, \"ctr_pct\": 3.1777, \"interaction_rate_pct\": 4.4377, \"cpc_usd\": 0.3981, \"funnel_count\": 420, \"funnel_events\": {\"playset_order_placed\": 420}, \"funnel_conversion_from_clicks_pct\": 21.5716, \"qualifying_outcomes\": 200, \"outcomes_per_click_pct\": 10.2722, \"outcomes_per_funnel_pct\": 47.619, \"outcomes_per_100_usd\": 25.8, \"cpa_usd\": 3.88, \"cpa_exact_usd\": 3.8755, \"primary\": {\"name\": \"net_value\", \"value\": null, \"unit\": \"USD\", \"status\": \"unavailable\"}, \"secondary\": {\"name\": \"late_gift_delivery_rate\", \"numerator\": 18, \"denominator\": 420, \"value_pct\": 4.29, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 33}, \"outcome_report_ids\": [\"outcome-report_4984\"], \"secondary_report_ids\": [\"secondary-report_2385\"]}}, {\"scope_id\": \"scope_1380\", \"ad_variant_id\": \"ad_51\", \"eligible_scope\": true, \"region\": \"Northeast\", \"audience\": \"Gift shoppers browsing the Calico Critters playsets\", \"platform\": \"Instagram\", \"channel\": \"instagram_feed\", \"scope_max_spend_usd\": 125.0, \"ad_limits\": [], \"effective_max_spend_usd\": 125.0, \"ad_source\": \"campaign\", \"brand\": \"Barnes & Noble\", \"media_path\": \"media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4\", \"delivery_count\": 1, \"metrics\": {\"delivery_ids\": [\"delivery_2375\"], \"impressions\": 58277, \"clicks\": 1984, \"interactions\": 2591, \"video_starts\": 24840, \"spend_usd\": 775.1, \"ctr_pct\": 3.4044, \"interaction_rate_pct\": 4.446, \"cpc_usd\": 0.3907, \"funnel_count\": 496, \"funnel_events\": {\"playset_order_placed\": 496}, \"funnel_conversion_from_clicks_pct\": 25.0, \"qualifying_outcomes\": 160, \"outcomes_per_click_pct\": 8.0645, \"outcomes_per_funnel_pct\": 32.2581, \"outcomes_per_100_usd\": 20.64, \"cpa_usd\": 4.84, \"cpa_exact_usd\": 4.844375, \"primary\": {\"name\": \"net_value\", \"value\": null, \"unit\": \"USD\", \"status\": \"unavailable\"}, \"secondary\": {\"name\": \"late_gift_delivery_rate\", \"numerator\": 24, \"denominator\": 496, \"value_pct\": 4.84, \"unit\": \"percent\", \"status\": \"confirmed\", \"operator\": \"<=\", \"limit_pct\": 8.0, \"meets_limit\": true, \"limit_numerator_bound\": 39}, \"outcome_report_ids\": [\"outcome-report_4986\"], \"secondary_report_ids\": [\"secondary-report_2386\"]}}], \"ab_tests\": [], \"peer_benchmarks\": []}\n\nMedia Inspections (from inspect_media):\n{\"media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4\": {\"media_type\": \"video\", \"summary\": \"A holiday-themed commercial for Calico Critters showcases the Red Roof Country Home Gift Set - Secret Attic Playroom. Children and critters come to life in a magical holiday celebration filled with music, presents, and festive cheer.\", \"on_screen_text\": [\"Calico Critters\", \"Each set sold separately.\", \"Batteries not included.\", \"Dramatization used for advertising purpose.\", \"Red Roof Country Home Gift Set - Secret Attic Playroom - Ensemble cadeau Maison de campagne au toit rouge - Salle de jeux secrète du grenier\", \"EPOCH\"], \"visual_elements\": [\"Calico Critters dollhouse\", \"Flocked animal figures (rabbits, koalas, cats, giraffes, elephants)\", \"Young girl playing with toys\", \"Holiday decorations and Christmas tree\", \"Toy piano and presents\", \"Snowy background and starry night window view\", \"Product packaging box\"], \"audio_or_speech\": \"Calico Critters! Come and see, it's holiday time! Everyone is full of joy, waiting for the party to begin. Families and friends are arriving, singing and dancing. Happy moments and love, it's a magical night, sharing laughter, warmth, and heartfelt moments together. Best wishes from Red Roof Country Home Secret Attic Playroom.\", \"timeline_segments\": [{\"timestamp_range\": \"00:00-00:02\", \"visual_action\": \"Title card with Calico Critters logo over a blurred dollhouse background with falling snowflakes.\", \"audio_or_text\": \"Calico Critters!\"}, {\"timestamp_range\": \"00:02-00:05\", \"visual_action\": \"Close-up of the Red Roof Country Home dollhouse opening up to reveal interior rooms and critters.\", \"audio_or_text\": \"Come and see! It's holiday time!\"}, {\"timestamp_range\": \"00:05-00:08\", \"visual_action\": \"A young girl playing with the dollhouse and figures on a wooden table.\", \"audio_or_text\": \"Everyone is full of joy, waiting for the party to begin.\"}, {\"timestamp_range\": \"00:08-00:11\", \"visual_action\": \"Close-ups of figures interacting, turning on a light switch, and greeting at the door.\", \"audio_or_text\": \"Families and friends are arriving,\"}, {\"timestamp_range\": \"00:11-00:15\", \"visual_action\": \"Critters carrying wrapped presents in front of a Christmas tree in the snowy yard and living room.\", \"audio_or_text\": \"singing and dancing. Happy moments and love,\"}, {\"timestamp_range\": \"00:15-00:20\", \"visual_action\": \"Critters gathered around a miniature piano and Christmas tree celebrating together.\", \"audio_or_text\": \"it's a magical night, sharing laughter, warmth, and heartfelt moments together.\"}, {\"timestamp_range\": \"00:20-00:26\", \"visual_action\": \"Wide shot of the lit dollhouse at night with snow falling, then two figures looking out a window at the moon.\", \"audio_or_text\": \"Best wishes from Red Roof Country Home...\"}, {\"timestamp_range\": \"00:26-00:29\", \"visual_action\": \"A young girl holding a rabbit figure smiling, followed by the product packaging box display.\", \"audio_or_text\": \"...Secret Attic Playroom.\"}], \"notable_creative_details\": [\"Festive holiday theme with animated falling snowflakes and Christmas decorations\", \"Bilingual product packaging featuring English and French text\", \"Employs stop-motion style charm with live-action child integration\", \"Clear legal disclosures and product disclaimers on screen\"]}}\n\nOutput ONLY a valid JSON object matching the schema with case_id='case_44' and sum(allocation_usd) + unallocated_budget_usd == 125.",
+  "tool_declarations": [
+    {
+      "type": "function",
+      "name": "get_campaign_brief",
+      "description": "Read the campaign brief markdown file for a given campaign_id.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "campaign_id": {
+            "type": "string",
+            "description": "The campaign ID, e.g. 'campaign_03'."
+          }
+        },
+        "required": [
+          "campaign_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "get_case_data",
+      "description": "Query all SQLite datasets for a case_id up to as_of and compute exact delivery, funnel, outcome, CPA, secondary metric, limit checks, A/B test, video segment, and peer benchmark data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "description": "The request case ID, e.g. 'case_01' or 'case_100'."
+          }
+        },
+        "required": [
+          "case_id"
+        ]
+      }
+    },
+    {
+      "type": "function",
+      "name": "inspect_media",
+      "description": "Inspect a local .jpg or .mp4 ad creative using Gemini multimodal analysis (cached locally in JSON so repeat calls are instant).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "media_path": {
+            "type": "string",
+            "description": "Media path from ads.sqlite, e.g. 'media/att/bring-your-phone-still-1448495016928983.jpg'."
+          }
+        },
+        "required": [
+          "media_path"
+        ]
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_index": 0,
+      "phase": "structured_output",
+      "model": "gemini-3.5-flash-lite",
+      "interaction_id": "v1_Chd5b3dlYTU3cUJfcTRqdU1Qc05IWi1RRRIXeW93ZWE1N3FCX3E0anVNUHNOSFotUUU",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 5957,
+        "output_tokens": 1148,
+        "total_tokens": 8478
+      },
+      "raw_interaction": {
+        "status": "completed",
+        "continuation_ids": [
+          "v1_Chd5b3dlYTU3cUJfcTRqdU1Qc05IWi1RRRIXeW93ZWE1N3FCX3E0anVNUHNOSFotUUU"
+        ],
+        "created": "2026-12-13T12:17:20Z",
+        "id": "v1_Chd5b3dlYTU3cUJfcTRqdU1Qc05IWi1RRRIXeW93ZWE1N3FCX3E0anVNUHNOSFotUUU",
+        "model": "gemini-3.5-flash-lite",
+        "output_text": "{\n  \"case_id\": \"case_44\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_50\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"allocation_usd\": 125.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_50\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"spend_usd\": 775.1,\n      \"qualifying_outcomes\": 200,\n      \"primary\": {\n        \"name\": \"net_value\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"unavailable\"\n      },\n      \"secondary\": {\n        \"name\": \"late_gift_delivery_rate\",\n        \"value\": 4.29,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 18,\n        \"denominator\": 420\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_51\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"spend_usd\": 775.1,\n      \"qualifying_outcomes\": 160,\n      \"primary\": {\n        \"name\": \"net_value\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"unavailable\"\n      },\n      \"secondary\": {\n        \"name\": \"late_gift_delivery_rate\",\n        \"value\": 4.84,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 24,\n        \"denominator\": 496\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_44\",\n      \"detail\": \"Marketing request details specifying $125 budget, objective, and signed contribution terms of $22 for ad_50 and $25 for ad_51.\"\n    },\n    {\n      \"source_id\": \"scope_1380\",\n      \"detail\": \"Eligible scope for Instagram Feed targeting US Northeast gift shoppers with a max spend of $125.\"\n    },\n    {\n      \"source_id\": \"delivery_2374\",\n      \"detail\": \"Historical delivery data for ad_50 showing 775.10 USD spend and 200 qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"delivery_2375\",\n      \"detail\": \"Historical delivery data for ad_51 showing 775.10 USD spend and 160 qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"outcome-report_4984\",\n      \"detail\": \"Retained eligible playset order count (200) for ad_50.\"\n    },\n    {\n      \"source_id\": \"outcome-report_4986\",\n      \"detail\": \"Retained eligible playset order count (160) for ad_51.\"\n    },\n    {\n      \"source_id\": \"secondary-report_2385\",\n      \"detail\": \"Late gift delivery rate report for ad_50 (4.29%, meeting the <=8% limit).\"\n    },\n    {\n      \"source_id\": \"secondary-report_2386\",\n      \"detail\": \"Late gift delivery rate report for ad_51 (4.84%, meeting the <=8% limit).\"\n    }\n  ],\n  \"rationale\": \"Ad_50 (Cozy Cottage) achieves 25.8 qualifying outcomes per $100 USD which, at a signed contribution of $22 per qualifying unit, yields an expected net contribution efficiency of $5.68 per USD. Ad_51 (Country Home) achieves 20.64 qualifying outcomes per $100 USD which, at $25 per qualifying unit, yields $5.16 per USD. Both ads satisfy the secondary service limit for late gift delivery (4.29% and 4.84% respectively against the 8.0% limit). Because ad_50 delivers higher expected net contribution per dollar spent, the entire $125 block is allocated to ad_50 in scope_1380.\"\n}",
+        "service_tier": "standard",
+        "steps": [
+          {
+            "signature": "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",
+            "type": "thought"
+          },
+          {
+            "content": [
+              {
+                "text": "{\n  \"case_id\": \"case_44\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_50\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"allocation_usd\": 125.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_50\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"spend_usd\": 775.1,\n      \"qualifying_outcomes\": 200,\n      \"primary\": {\n        \"name\": \"net_value\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"unavailable\"\n      },\n      \"secondary\": {\n        \"name\": \"late_gift_delivery_rate\",\n        \"value\": 4.29,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 18,\n        \"denominator\": 420\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_51\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"spend_usd\": 775.1,\n      \"qualifying_outcomes\": 160,\n      \"primary\": {\n        \"name\": \"net_value\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"unavailable\"\n      },\n      \"secondary\": {\n        \"name\": \"late_gift_delivery_rate\",\n        \"value\": 4.84,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 24,\n        \"denominator\": 496\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_44\",\n      \"detail\": \"Marketing request details specifying $125 budget, objective, and signed contribution terms of $22 for ad_50 and $25 for ad_51.\"\n    },\n    {\n      \"source_id\": \"scope_1380\",\n      \"detail\": \"Eligible scope for Instagram Feed targeting US Northeast gift shoppers with a max spend of $125.\"\n    },\n    {\n      \"source_id\": \"delivery_2374\",\n      \"detail\": \"Historical delivery data for ad_50 showing 775.10 USD spend and 200 qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"delivery_2375\",\n      \"detail\": \"Historical delivery data for ad_51 showing 775.10 USD spend and 160 qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"outcome-report_4984\",\n      \"detail\": \"Retained eligible playset order count (200) for ad_50.\"\n    },\n    {\n      \"source_id\": \"outcome-report_4986\",\n      \"detail\": \"Retained eligible playset order count (160) for ad_51.\"\n    },\n    {\n      \"source_id\": \"secondary-report_2385\",\n      \"detail\": \"Late gift delivery rate report for ad_50 (4.29%, meeting the <=8% limit).\"\n    },\n    {\n      \"source_id\": \"secondary-report_2386\",\n      \"detail\": \"Late gift delivery rate report for ad_51 (4.84%, meeting the <=8% limit).\"\n    }\n  ],\n  \"rationale\": \"Ad_50 (Cozy Cottage) achieves 25.8 qualifying outcomes per $100 USD which, at a signed contribution of $22 per qualifying unit, yields an expected net contribution efficiency of $5.68 per USD. Ad_51 (Country Home) achieves 20.64 qualifying outcomes per $100 USD which, at $25 per qualifying unit, yields $5.16 per USD. Both ads satisfy the secondary service limit for late gift delivery (4.29% and 4.84% respectively against the 8.0% limit). Because ad_50 delivers higher expected net contribution per dollar spent, the entire $125 block is allocated to ad_50 in scope_1380.\"\n}",
+                "type": "text"
+              }
+            ],
+            "type": "model_output"
+          }
+        ],
+        "updated": "2026-12-13T12:17:20Z",
+        "usage": {
+          "initial_input_tokens": 5957,
+          "input_tokens_by_modality": [
+            {
+              "modality": "text",
+              "tokens": 5957
+            }
+          ],
+          "total_cached_tokens": 0,
+          "total_input_tokens": 5957,
+          "total_output_tokens": 1148,
+          "total_thought_tokens": 1373,
+          "total_tokens": 8478,
+          "total_tool_use_tokens": 0
+        },
+        "object": "interaction"
+      }
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_id": "prefetch_case_data",
+      "tool_name": "get_case_data",
+      "arguments": {
+        "case_id": "case_44"
+      },
+      "is_error": false,
+      "duration_ms": 15.0,
+      "result": {
+        "request": {
+          "source_file": "marketing_requests.csv",
+          "case_id": "case_44",
+          "campaign_id": "campaign_11",
+          "question": "We can run one more $125 block for Barnes & Noble. This request is to maximize the contribution from retained eligible units while preserving our service limit. Which product should lead? Calculate value using the signed contribution per qualifying unit for each product. The signed contribution terms published and effective on 2026-12-15 are $22 per qualifying unit for ad_50 and $25 for ad_51. These amounts already reflect returns and offer credits. Count paid, fulfilled orders for eligible playsets that customers keep through the return window.",
+          "as_of": "2026-12-16",
+          "decision_deadline": "2026-12-19",
+          "budget_usd": 125.0,
+          "objective": "net_value",
+          "success_event": "retained_eligible_playset_order",
+          "outcome_value_usd": null,
+          "incentive_cost_usd": null,
+          "secondary_metric": "late_gift_delivery_rate",
+          "secondary_operator": "<=",
+          "secondary_limit_pct": 8.0
+        },
+        "scopes": [
+          {
+            "scope_id": "scope_1380",
+            "case_id": "case_44",
+            "country": "US",
+            "region": "Northeast",
+            "audience": "Gift shoppers browsing the Calico Critters playsets",
+            "platform": "Instagram",
+            "channel": "instagram_feed",
+            "device": "mobile",
+            "os": "iOS",
+            "language": "en-US",
+            "age_band": "18+",
+            "eligible": 1,
+            "max_spend_usd": 125.0
+          }
+        ],
+        "ads": [
+          {
+            "ad_id": "ad_159",
+            "campaign_id": "campaign_11",
+            "ad_copy": "Check when the Cozy Cottage playset can arrive before ordering.\nShopping for a Calico Critters fan? Take a closer look at the Cozy Cottage playset and check delivery before you order.",
+            "cta": "Shop now",
+            "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4",
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble"
+          },
+          {
+            "ad_id": "ad_50",
+            "campaign_id": "campaign_11",
+            "ad_copy": "Shopping for a Calico Critters fan? Take a closer look at the Cozy Cottage playset and check delivery before you order.",
+            "cta": "Shop now",
+            "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4",
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble"
+          },
+          {
+            "ad_id": "ad_51",
+            "campaign_id": "campaign_11",
+            "ad_copy": "Set the scene for a new story with the Calico Critters Country Home playset. See what comes in the set at Barnes & Noble.",
+            "cta": "Shop Now",
+            "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4",
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble"
+          },
+          {
+            "ad_id": "ad_52",
+            "campaign_id": "campaign_11",
+            "ad_copy": "Discover the Calico Critters Red Roof Cozy Cottage—your new home-sweet-home in Calico Village! 🏡✨",
+            "cta": "Shop now",
+            "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4",
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble"
+          },
+          {
+            "ad_id": "ad_53",
+            "campaign_id": "campaign_11",
+            "ad_copy": "Welcome to imaginative learning! 🏠 The Red Roof Country Home playset inspires creative storytelling, nurturing social skills & emotional intelligence.",
+            "cta": "Shop Now",
+            "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4",
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble"
+          }
+        ],
+        "ad_limits": [],
+        "deliveries": [
+          {
+            "delivery_id": "delivery_2374",
+            "scope_id": "scope_1380",
+            "delivery_date": "2026-12-02",
+            "impressions": 61271,
+            "clicks": 1947,
+            "interactions": 2719,
+            "video_starts": 11610,
+            "spend_usd": 775.1,
+            "ad_id": "ad_50",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_4983",
+                "delivery_id": "delivery_2374",
+                "event": "playset_order_placed",
+                "stage": "funnel",
+                "count": 420,
+                "reported_on": "2026-12-03",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_4984",
+                "delivery_id": "delivery_2374",
+                "event": "retained_eligible_playset_order",
+                "stage": "outcome",
+                "count": 200,
+                "reported_on": "2026-12-09",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_2385",
+                "delivery_id": "delivery_2374",
+                "metric": "late_gift_delivery_rate",
+                "numerator": 18,
+                "denominator": 420,
+                "window_days": 3,
+                "reported_on": "2026-12-05",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_2374"
+              ],
+              "impressions": 61271,
+              "clicks": 1947,
+              "interactions": 2719,
+              "video_starts": 11610,
+              "spend_usd": 775.1,
+              "ctr_pct": 3.1777,
+              "interaction_rate_pct": 4.4377,
+              "cpc_usd": 0.3981,
+              "funnel_count": 420,
+              "funnel_events": {
+                "playset_order_placed": 420
+              },
+              "funnel_conversion_from_clicks_pct": 21.5716,
+              "qualifying_outcomes": 200,
+              "outcomes_per_click_pct": 10.2722,
+              "outcomes_per_funnel_pct": 47.619,
+              "outcomes_per_100_usd": 25.8,
+              "cpa_usd": 3.88,
+              "cpa_exact_usd": 3.8755,
+              "primary": {
+                "name": "net_value",
+                "value": null,
+                "unit": "USD",
+                "status": "unavailable"
+              },
+              "secondary": {
+                "name": "late_gift_delivery_rate",
+                "numerator": 18,
+                "denominator": 420,
+                "value_pct": 4.29,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 33
+              },
+              "outcome_report_ids": [
+                "outcome-report_4984"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_2385"
+              ]
+            }
+          },
+          {
+            "delivery_id": "delivery_2375",
+            "scope_id": "scope_1380",
+            "delivery_date": "2026-12-02",
+            "impressions": 58277,
+            "clicks": 1984,
+            "interactions": 2591,
+            "video_starts": 24840,
+            "spend_usd": 775.1,
+            "ad_id": "ad_51",
+            "outcomes": [
+              {
+                "report_id": "outcome-report_4985",
+                "delivery_id": "delivery_2375",
+                "event": "playset_order_placed",
+                "stage": "funnel",
+                "count": 496,
+                "reported_on": "2026-12-05",
+                "settles_on": null,
+                "measurement_definition": null
+              },
+              {
+                "report_id": "outcome-report_4986",
+                "delivery_id": "delivery_2375",
+                "event": "retained_eligible_playset_order",
+                "stage": "outcome",
+                "count": 160,
+                "reported_on": "2026-12-09",
+                "settles_on": null,
+                "measurement_definition": null
+              }
+            ],
+            "secondary_reports": [
+              {
+                "report_id": "secondary-report_2386",
+                "delivery_id": "delivery_2375",
+                "metric": "late_gift_delivery_rate",
+                "numerator": 24,
+                "denominator": 496,
+                "window_days": 3,
+                "reported_on": "2026-12-09",
+                "settles_on": null
+              }
+            ],
+            "video_segments": [],
+            "calculated_metrics": {
+              "delivery_ids": [
+                "delivery_2375"
+              ],
+              "impressions": 58277,
+              "clicks": 1984,
+              "interactions": 2591,
+              "video_starts": 24840,
+              "spend_usd": 775.1,
+              "ctr_pct": 3.4044,
+              "interaction_rate_pct": 4.446,
+              "cpc_usd": 0.3907,
+              "funnel_count": 496,
+              "funnel_events": {
+                "playset_order_placed": 496
+              },
+              "funnel_conversion_from_clicks_pct": 25.0,
+              "qualifying_outcomes": 160,
+              "outcomes_per_click_pct": 8.0645,
+              "outcomes_per_funnel_pct": 32.2581,
+              "outcomes_per_100_usd": 20.64,
+              "cpa_usd": 4.84,
+              "cpa_exact_usd": 4.844375,
+              "primary": {
+                "name": "net_value",
+                "value": null,
+                "unit": "USD",
+                "status": "unavailable"
+              },
+              "secondary": {
+                "name": "late_gift_delivery_rate",
+                "numerator": 24,
+                "denominator": 496,
+                "value_pct": 4.84,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 39
+              },
+              "outcome_report_ids": [
+                "outcome-report_4986"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_2386"
+              ]
+            }
+          }
+        ],
+        "ad_scope_summary": [
+          {
+            "scope_id": "scope_1380",
+            "ad_variant_id": "ad_50",
+            "eligible_scope": true,
+            "region": "Northeast",
+            "audience": "Gift shoppers browsing the Calico Critters playsets",
+            "platform": "Instagram",
+            "channel": "instagram_feed",
+            "scope_max_spend_usd": 125.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 125.0,
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble",
+            "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_2374"
+              ],
+              "impressions": 61271,
+              "clicks": 1947,
+              "interactions": 2719,
+              "video_starts": 11610,
+              "spend_usd": 775.1,
+              "ctr_pct": 3.1777,
+              "interaction_rate_pct": 4.4377,
+              "cpc_usd": 0.3981,
+              "funnel_count": 420,
+              "funnel_events": {
+                "playset_order_placed": 420
+              },
+              "funnel_conversion_from_clicks_pct": 21.5716,
+              "qualifying_outcomes": 200,
+              "outcomes_per_click_pct": 10.2722,
+              "outcomes_per_funnel_pct": 47.619,
+              "outcomes_per_100_usd": 25.8,
+              "cpa_usd": 3.88,
+              "cpa_exact_usd": 3.8755,
+              "primary": {
+                "name": "net_value",
+                "value": null,
+                "unit": "USD",
+                "status": "unavailable"
+              },
+              "secondary": {
+                "name": "late_gift_delivery_rate",
+                "numerator": 18,
+                "denominator": 420,
+                "value_pct": 4.29,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 33
+              },
+              "outcome_report_ids": [
+                "outcome-report_4984"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_2385"
+              ]
+            }
+          },
+          {
+            "scope_id": "scope_1380",
+            "ad_variant_id": "ad_51",
+            "eligible_scope": true,
+            "region": "Northeast",
+            "audience": "Gift shoppers browsing the Calico Critters playsets",
+            "platform": "Instagram",
+            "channel": "instagram_feed",
+            "scope_max_spend_usd": 125.0,
+            "ad_limits": [],
+            "effective_max_spend_usd": 125.0,
+            "ad_source": "campaign",
+            "brand": "Barnes & Noble",
+            "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4",
+            "delivery_count": 1,
+            "metrics": {
+              "delivery_ids": [
+                "delivery_2375"
+              ],
+              "impressions": 58277,
+              "clicks": 1984,
+              "interactions": 2591,
+              "video_starts": 24840,
+              "spend_usd": 775.1,
+              "ctr_pct": 3.4044,
+              "interaction_rate_pct": 4.446,
+              "cpc_usd": 0.3907,
+              "funnel_count": 496,
+              "funnel_events": {
+                "playset_order_placed": 496
+              },
+              "funnel_conversion_from_clicks_pct": 25.0,
+              "qualifying_outcomes": 160,
+              "outcomes_per_click_pct": 8.0645,
+              "outcomes_per_funnel_pct": 32.2581,
+              "outcomes_per_100_usd": 20.64,
+              "cpa_usd": 4.84,
+              "cpa_exact_usd": 4.844375,
+              "primary": {
+                "name": "net_value",
+                "value": null,
+                "unit": "USD",
+                "status": "unavailable"
+              },
+              "secondary": {
+                "name": "late_gift_delivery_rate",
+                "numerator": 24,
+                "denominator": 496,
+                "value_pct": 4.84,
+                "unit": "percent",
+                "status": "confirmed",
+                "operator": "<=",
+                "limit_pct": 8.0,
+                "meets_limit": true,
+                "limit_numerator_bound": 39
+              },
+              "outcome_report_ids": [
+                "outcome-report_4986"
+              ],
+              "secondary_report_ids": [
+                "secondary-report_2386"
+              ]
+            }
+          }
+        ],
+        "ab_tests": [],
+        "peer_benchmarks": []
+      }
+    },
+    {
+      "call_id": "prefetch_campaign_brief",
+      "tool_name": "get_campaign_brief",
+      "arguments": {
+        "campaign_id": "campaign_11"
+      },
+      "is_error": false,
+      "duration_ms": 0.0,
+      "result": {
+        "campaign_id": "campaign_11",
+        "file_path": "dataset/campaign_briefs/barnes-and-noble.md",
+        "content": "# Barnes & Noble · Sell Calico Critters playsets through Barnes & Noble\n\n- **Campaign ID** `campaign_11`\n\n## What the campaign is about\n\nSell Calico Critters Cozy Cottage and Country Home playsets through Barnes & Noble during the gift-shopping window. The campaign targets adult gift shoppers in eligible delivery areas in the US Northeast and Midwest.\n\n## Success criteria\n\n- **Primary metric** Net contribution from fulfilled playset orders after returns and ad spend.\n- **Qualifying outcome** One paid, fulfilled Barnes & Noble order containing an eligible playset after the exercise return window.\n\n## Budget\n\n- **Total budget** USD 440.\n- **Testing allowance** Up to USD 220 of the total.\n- **Decision deadline** Within three days of the reporting cutoff and before the last eligible gift-delivery date.\n"
+      }
+    },
+    {
+      "call_id": "prefetch_media_0",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4"
+      },
+      "is_error": false,
+      "duration_ms": 14313.0,
+      "result": {
+        "media_path": "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4",
+        "mime_type": "video/mp4",
+        "sha256": "24dcb1dc7c3a13ee9bc232efc0e5181a6590c9436124182ac2cc628a6a5a3317",
+        "model": "gemini-3.5-flash-lite",
+        "analysis": {
+          "media_type": "video",
+          "summary": "A holiday-themed commercial for Calico Critters showcases the Red Roof Country Home Gift Set - Secret Attic Playroom. Children and critters come to life in a magical holiday celebration filled with music, presents, and festive cheer.",
+          "on_screen_text": [
+            "Calico Critters",
+            "Each set sold separately.",
+            "Batteries not included.",
+            "Dramatization used for advertising purpose.",
+            "Red Roof Country Home Gift Set - Secret Attic Playroom - Ensemble cadeau Maison de campagne au toit rouge - Salle de jeux secrète du grenier",
+            "EPOCH"
+          ],
+          "visual_elements": [
+            "Calico Critters dollhouse",
+            "Flocked animal figures (rabbits, koalas, cats, giraffes, elephants)",
+            "Young girl playing with toys",
+            "Holiday decorations and Christmas tree",
+            "Toy piano and presents",
+            "Snowy background and starry night window view",
+            "Product packaging box"
+          ],
+          "audio_or_speech": "Calico Critters! Come and see, it's holiday time! Everyone is full of joy, waiting for the party to begin. Families and friends are arriving, singing and dancing. Happy moments and love, it's a magical night, sharing laughter, warmth, and heartfelt moments together. Best wishes from Red Roof Country Home Secret Attic Playroom.",
+          "timeline_segments": [
+            {
+              "timestamp_range": "00:00-00:02",
+              "visual_action": "Title card with Calico Critters logo over a blurred dollhouse background with falling snowflakes.",
+              "audio_or_text": "Calico Critters!"
+            },
+            {
+              "timestamp_range": "00:02-00:05",
+              "visual_action": "Close-up of the Red Roof Country Home dollhouse opening up to reveal interior rooms and critters.",
+              "audio_or_text": "Come and see! It's holiday time!"
+            },
+            {
+              "timestamp_range": "00:05-00:08",
+              "visual_action": "A young girl playing with the dollhouse and figures on a wooden table.",
+              "audio_or_text": "Everyone is full of joy, waiting for the party to begin."
+            },
+            {
+              "timestamp_range": "00:08-00:11",
+              "visual_action": "Close-ups of figures interacting, turning on a light switch, and greeting at the door.",
+              "audio_or_text": "Families and friends are arriving,"
+            },
+            {
+              "timestamp_range": "00:11-00:15",
+              "visual_action": "Critters carrying wrapped presents in front of a Christmas tree in the snowy yard and living room.",
+              "audio_or_text": "singing and dancing. Happy moments and love,"
+            },
+            {
+              "timestamp_range": "00:15-00:20",
+              "visual_action": "Critters gathered around a miniature piano and Christmas tree celebrating together.",
+              "audio_or_text": "it's a magical night, sharing laughter, warmth, and heartfelt moments together."
+            },
+            {
+              "timestamp_range": "00:20-00:26",
+              "visual_action": "Wide shot of the lit dollhouse at night with snow falling, then two figures looking out a window at the moon.",
+              "audio_or_text": "Best wishes from Red Roof Country Home..."
+            },
+            {
+              "timestamp_range": "00:26-00:29",
+              "visual_action": "A young girl holding a rabbit figure smiling, followed by the product packaging box display.",
+              "audio_or_text": "...Secret Attic Playroom."
+            }
+          ],
+          "notable_creative_details": [
+            "Festive holiday theme with animated falling snowflakes and Christmas decorations",
+            "Bilingual product packaging featuring English and French text",
+            "Employs stop-motion style charm with live-action child integration",
+            "Clear legal disclosures and product disclaimers on screen"
+          ]
+        },
+        "cache_hit": false
+      }
+    },
+    {
+      "call_id": "prefetch_media_1",
+      "tool_name": "inspect_media",
+      "arguments": {
+        "media_path": "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4"
+      },
+      "is_error": true,
+      "duration_ms": 14125.0,
+      "result": {
+        "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit exceeded for model gemini-3.5-flash-lite (limit: 15 requests per minute on Free Tier). Please retry in 51s or upgrade your tier at https://ai.dev/rate-limit.', 'code': 'too_many_requests'}}"
+      }
+    }
+  ],
+  "final_raw_output": "{\n  \"case_id\": \"case_44\",\n  \"allocations_json\": [\n    {\n      \"ad_variant_id\": \"ad_50\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"allocation_usd\": 125.0\n    }\n  ],\n  \"unallocated_budget_usd\": 0.0,\n  \"decision_metrics_json\": [\n    {\n      \"ad_variant_id\": \"ad_50\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"spend_usd\": 775.1,\n      \"qualifying_outcomes\": 200,\n      \"primary\": {\n        \"name\": \"net_value\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"unavailable\"\n      },\n      \"secondary\": {\n        \"name\": \"late_gift_delivery_rate\",\n        \"value\": 4.29,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 18,\n        \"denominator\": 420\n      }\n    },\n    {\n      \"ad_variant_id\": \"ad_51\",\n      \"scope\": {\n        \"scope_id\": \"scope_1380\"\n      },\n      \"spend_usd\": 775.1,\n      \"qualifying_outcomes\": 160,\n      \"primary\": {\n        \"name\": \"net_value\",\n        \"value\": null,\n        \"unit\": \"USD\",\n        \"status\": \"unavailable\"\n      },\n      \"secondary\": {\n        \"name\": \"late_gift_delivery_rate\",\n        \"value\": 4.84,\n        \"unit\": \"percent\",\n        \"status\": \"confirmed\",\n        \"operator\": \"<=\",\n        \"limit\": 8.0,\n        \"meets_limit\": true,\n        \"numerator\": 24,\n        \"denominator\": 496\n      }\n    }\n  ],\n  \"creative_recommendations_json\": [],\n  \"comparisons_json\": [],\n  \"evidence_refs_json\": [\n    {\n      \"source_id\": \"case_44\",\n      \"detail\": \"Marketing request details specifying $125 budget, objective, and signed contribution terms of $22 for ad_50 and $25 for ad_51.\"\n    },\n    {\n      \"source_id\": \"scope_1380\",\n      \"detail\": \"Eligible scope for Instagram Feed targeting US Northeast gift shoppers with a max spend of $125.\"\n    },\n    {\n      \"source_id\": \"delivery_2374\",\n      \"detail\": \"Historical delivery data for ad_50 showing 775.10 USD spend and 200 qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"delivery_2375\",\n      \"detail\": \"Historical delivery data for ad_51 showing 775.10 USD spend and 160 qualifying outcomes.\"\n    },\n    {\n      \"source_id\": \"outcome-report_4984\",\n      \"detail\": \"Retained eligible playset order count (200) for ad_50.\"\n    },\n    {\n      \"source_id\": \"outcome-report_4986\",\n      \"detail\": \"Retained eligible playset order count (160) for ad_51.\"\n    },\n    {\n      \"source_id\": \"secondary-report_2385\",\n      \"detail\": \"Late gift delivery rate report for ad_50 (4.29%, meeting the <=8% limit).\"\n    },\n    {\n      \"source_id\": \"secondary-report_2386\",\n      \"detail\": \"Late gift delivery rate report for ad_51 (4.84%, meeting the <=8% limit).\"\n    }\n  ],\n  \"rationale\": \"Ad_50 (Cozy Cottage) achieves 25.8 qualifying outcomes per $100 USD which, at a signed contribution of $22 per qualifying unit, yields an expected net contribution efficiency of $5.68 per USD. Ad_51 (Country Home) achieves 20.64 qualifying outcomes per $100 USD which, at $25 per qualifying unit, yields $5.16 per USD. Both ads satisfy the secondary service limit for late gift delivery (4.29% and 4.84% respectively against the 8.0% limit). Because ad_50 delivers higher expected net contribution per dollar spent, the entire $125 block is allocated to ad_50 in scope_1380.\"\n}",
+  "validated_plan": {
+    "case_id": "case_44",
+    "allocations_json": [
+      {
+        "ad_variant_id": "ad_50",
+        "scope": {
+          "scope_id": "scope_1380"
+        },
+        "allocation_usd": 125.0
+      }
+    ],
+    "unallocated_budget_usd": 0.0,
+    "decision_metrics_json": [
+      {
+        "ad_variant_id": "ad_50",
+        "scope": {
+          "scope_id": "scope_1380"
+        },
+        "spend_usd": 775.1,
+        "qualifying_outcomes": 200,
+        "primary": {
+          "name": "net_value",
+          "value": null,
+          "unit": "USD",
+          "status": "unavailable"
+        },
+        "secondary": {
+          "name": "late_gift_delivery_rate",
+          "value": 4.29,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 8.0,
+          "meets_limit": true,
+          "numerator": 18,
+          "denominator": 420
+        }
+      },
+      {
+        "ad_variant_id": "ad_51",
+        "scope": {
+          "scope_id": "scope_1380"
+        },
+        "spend_usd": 775.1,
+        "qualifying_outcomes": 160,
+        "primary": {
+          "name": "net_value",
+          "value": null,
+          "unit": "USD",
+          "status": "unavailable"
+        },
+        "secondary": {
+          "name": "late_gift_delivery_rate",
+          "value": 4.84,
+          "unit": "percent",
+          "status": "confirmed",
+          "operator": "<=",
+          "limit": 8.0,
+          "meets_limit": true,
+          "numerator": 24,
+          "denominator": 496
+        }
+      }
+    ],
+    "creative_recommendations_json": [],
+    "comparisons_json": [],
+    "evidence_refs_json": [
+      {
+        "source_id": "case_44",
+        "detail": "Marketing request details specifying $125 budget, objective, and signed contribution terms of $22 for ad_50 and $25 for ad_51."
+      },
+      {
+        "source_id": "scope_1380",
+        "detail": "Eligible scope for Instagram Feed targeting US Northeast gift shoppers with a max spend of $125."
+      },
+      {
+        "source_id": "delivery_2374",
+        "detail": "Historical delivery data for ad_50 showing 775.10 USD spend and 200 qualifying outcomes."
+      },
+      {
+        "source_id": "delivery_2375",
+        "detail": "Historical delivery data for ad_51 showing 775.10 USD spend and 160 qualifying outcomes."
+      },
+      {
+        "source_id": "outcome-report_4984",
+        "detail": "Retained eligible playset order count (200) for ad_50."
+      },
+      {
+        "source_id": "outcome-report_4986",
+        "detail": "Retained eligible playset order count (160) for ad_51."
+      },
+      {
+        "source_id": "secondary-report_2385",
+        "detail": "Late gift delivery rate report for ad_50 (4.29%, meeting the <=8% limit)."
+      },
+      {
+        "source_id": "secondary-report_2386",
+        "detail": "Late gift delivery rate report for ad_51 (4.84%, meeting the <=8% limit)."
+      }
+    ],
+    "rationale": "Ad_50 (Cozy Cottage) achieves 25.8 qualifying outcomes per $100 USD which, at a signed contribution of $22 per qualifying unit, yields an expected net contribution efficiency of $5.68 per USD. Ad_51 (Country Home) achieves 20.64 qualifying outcomes per $100 USD which, at $25 per qualifying unit, yields $5.16 per USD. Both ads satisfy the secondary service limit for late gift delivery (4.29% and 4.84% respectively against the 8.0% limit). Because ad_50 delivers higher expected net contribution per dollar spent, the entire $125 block is allocated to ad_50 in scope_1380."
+  },
+  "csv_row": {
+    "case_id": "case_44",
+    "allocations_json": "[{\"ad_variant_id\":\"ad_50\",\"scope\":{\"scope_id\":\"scope_1380\"},\"allocation_usd\":125}]",
+    "unallocated_budget_usd": 0,
+    "decision_metrics_json": "[{\"ad_variant_id\":\"ad_50\",\"scope\":{\"scope_id\":\"scope_1380\"},\"spend_usd\":775.1,\"qualifying_outcomes\":200,\"primary\":{\"name\":\"net_value\",\"value\":null,\"unit\":\"USD\",\"status\":\"unavailable\"},\"secondary\":{\"name\":\"late_gift_delivery_rate\",\"value\":4.29,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":8,\"meets_limit\":true}},{\"ad_variant_id\":\"ad_51\",\"scope\":{\"scope_id\":\"scope_1380\"},\"spend_usd\":775.1,\"qualifying_outcomes\":160,\"primary\":{\"name\":\"net_value\",\"value\":null,\"unit\":\"USD\",\"status\":\"unavailable\"},\"secondary\":{\"name\":\"late_gift_delivery_rate\",\"value\":4.84,\"unit\":\"percent\",\"status\":\"confirmed\",\"operator\":\"<=\",\"limit\":8,\"meets_limit\":true}}]",
+    "creative_recommendations_json": "[]",
+    "comparisons_json": "[]",
+    "evidence_refs_json": "[{\"source_id\":\"case_44\",\"detail\":\"Marketing request details specifying $125 budget, objective, and signed contribution terms of $22 for ad_50 and $25 for ad_51.\"},{\"source_id\":\"scope_1380\",\"detail\":\"Eligible scope for Instagram Feed targeting US Northeast gift shoppers with a max spend of $125.\"},{\"source_id\":\"delivery_2374\",\"detail\":\"Historical delivery data for ad_50 showing 775.10 USD spend and 200 qualifying outcomes.\"},{\"source_id\":\"delivery_2375\",\"detail\":\"Historical delivery data for ad_51 showing 775.10 USD spend and 160 qualifying outcomes.\"},{\"source_id\":\"outcome-report_4984\",\"detail\":\"Retained eligible playset order count (200) for ad_50.\"},{\"source_id\":\"outcome-report_4986\",\"detail\":\"Retained eligible playset order count (160) for ad_51.\"},{\"source_id\":\"secondary-report_2385\",\"detail\":\"Late gift delivery rate report for ad_50 (4.29%, meeting the <=8% limit).\"},{\"source_id\":\"secondary-report_2386\",\"detail\":\"Late gift delivery rate report for ad_51 (4.84%, meeting the <=8% limit).\"}]",
+    "rationale": "Ad_50 (Cozy Cottage) achieves 25.8 qualifying outcomes per $100 USD which, at a signed contribution of $22 per qualifying unit, yields an expected net contribution efficiency of $5.68 per USD. Ad_51 (Country Home) achieves 20.64 qualifying outcomes per $100 USD which, at $25 per qualifying unit, yields $5.16 per USD. Both ads satisfy the secondary service limit for late gift delivery (4.29% and 4.84% respectively against the 8.0% limit). Because ad_50 delivers higher expected net contribution per dollar spent, the entire $125 block is allocated to ad_50 in scope_1380."
+  },
+  "total_usage": {
+    "model_calls": 1,
+    "input_tokens": 5957,
+    "output_tokens": 1148,
+    "total_tokens": 8478,
+    "by_model": {
+      "gemini-3.5-flash-lite": {
+        "model_calls": 1,
+        "input_tokens": 5957,
+        "output_tokens": 1148,
+        "total_tokens": 8478
+      }
+    }
+  }
+}
